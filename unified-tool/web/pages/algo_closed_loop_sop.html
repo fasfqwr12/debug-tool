@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法闭环 SOP</title>
+<style>
+  :root {
+    --bg: #0e1116; --card: #161b22; --card2: #1c2230; --border: #2a3140;
+    --txt: #d7e0ea; --muted: #8b97a7; --accent: #f5b76d; --accent2: #6db1f5;
+    --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 22px 26px 60px; background: var(--bg); color: var(--txt);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px; line-height: 1.7;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; color: #fff; }
+  h2 {
+    font-size: 17px; margin: 30px 0 12px; color: var(--accent);
+    border-left: 4px solid var(--accent); padding-left: 10px;
+  }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: var(--accent2); }
+  .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+  code {
+    background: #0a0d12; color: #ffd9a8; padding: 1px 6px; border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+  }
+  pre {
+    background: #0a0d12; border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 14px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55; color: #c9d4e0;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; margin: 12px 0;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--card2); color: #fff; font-weight: 600; }
+  td.mono, .mono { font-family: ui-monospace, Consolas, monospace; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .t-ok { background: rgba(52,211,153,.15); color: var(--ok); }
+  .t-warn { background: rgba(251,191,36,.15); color: var(--warn); }
+  .t-bad { background: rgba(248,113,113,.15); color: var(--bad); }
+  .t-info { background: rgba(109,177,245,.15); color: var(--accent2); }
+  .step {
+    display: flex; gap: 12px; margin: 8px 0; align-items: flex-start;
+  }
+  .step .n {
+    flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .step .body { flex: 1 1 auto; }
+  .step .body b { color: #fff; }
+  .flow {
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted);
+    background: #0a0d12; border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 14px; white-space: pre; overflow-x: auto;
+  }
+  .warn-box {
+    background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.4);
+    border-radius: 6px; padding: 12px 14px; margin: 12px 0;
+  }
+  .warn-box b { color: var(--bad); }
+  .ok-box {
+    background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.35);
+    border-radius: 6px; padding: 12px 14px; margin: 12px 0;
+  }
+  ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .kbd {
+    background: var(--card2); border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 7px; font-size: 12px; font-family: ui-monospace, Consolas, monospace;
+    color: #fff;
+  }
+  .meta-line { color: var(--muted); font-size: 12px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<h1>🔁 算法闭环 SOP</h1>
+<div class="sub">i2_tof_algo_core 可追溯迭代规程 · 实测 → 回放 → 分诊 → 归档 → registry · 下次照此快速上手</div>
+
+<div class="warn-box">
+  <b>⚠ 什么叫"闭环完成"</b><br>
+  一版算法只有满足以下三条才算正式闭环，否则只是"工作副本"：<br>
+  ① 源码 <code>source_hash</code> 已写入 registry（归档版本管理）<br>
+  ② 四组必测样本在固定 <code>run_id</code> 下重跑，分诊结果达标<br>
+  ③ 该版本带 <code>validation_id</code>（不是 pending）<br>
+  <br>
+  <b>当前状态：</b><span class="tag t-warn">未闭环</span>
+  当前 DLL <code>v8.86-noshell-maturelock</code>，<code>validation_id: pending</code>，
+  <code>source_hash 0ad02835…</code> <b>未写入 registry</b>。最近正式 registry 还停在 v8.63 那批（run 344/345/346，5月29日）。
+</div>
+
+<h2>一、闭环全景</h2>
+<div class="flow">实测真机 ──► debug_db (波形 wave_b64 + 结果, 按 session_id)
+                                  │
+算法源码 i2_tof_algo_core.c ──编译──► i2_wave_replay.dll
+                                  │
+        回放引擎 closure ◄── 测试集(sessions) ── 算法迭代台
+                                  │
+                                  ▼
+                       分诊 TP/TN/FP/FN (含"可救"类别)
+                                  │
+                                  ▼
+              算法版本管理(归档 = 源码 + DLL + source_hash + validation)</div>
+<div class="sub">回放全程<b>不碰硬件</b>：用 debug_db 里存档的波形重新喂给新 DLL 跑累加判决，所以同一批样本可以无限次复现。</div>
+
+<h2>二、必闭环样本（四组 + 专项）</h2>
+<div class="sub">在迭代台「① 选测试集」里这些都已是预设，直接选中跑即可。</div>
+<table>
+  <tr><th>组</th><th>测试集</th><th>sessions</th><th>通过标准</th></tr>
+  <tr>
+    <td>老基准</td>
+    <td>🛡️ 老基线守门</td>
+    <td class="mono">64,65,66,67,68</td>
+    <td>必须 <span class="tag t-ok">accept 100/100</span> 的释放保护，回归不许掉</td>
+  </tr>
+  <tr>
+    <td>对空/遮挡/倒扣</td>
+    <td>🚨 air/cover 守门</td>
+    <td class="mono">129,154,158,159,175,182,184,186,201,202,203</td>
+    <td>必须 <span class="tag t-bad">reject</span>；当前 <code>202/203/186</code> 有零星 accept，是要消的漏放</td>
+  </tr>
+  <tr>
+    <td>弱远距离/白天</td>
+    <td>🎯 弱目标</td>
+    <td class="mono">150,152,153,161,162,173</td>
+    <td>cap 内可能不可分；当前 <code>162≈37.5%</code>、<code>173≈28.3%</code> 不稳，盯住别更差</td>
+  </tr>
+  <tr>
+    <td>新问题样本</td>
+    <td>🧱 前端结构杂光/低端相连</td>
+    <td class="mono">210,211,212,214</td>
+    <td>前端结构杂光必须被忽略；后峰合格则接管，不合格则 reject</td>
+  </tr>
+</table>
+
+<div class="card">
+  <h3>专项重点：211 / 214</h3>
+  <ul>
+    <li><code>211</code> — 黑布，前有挡风</li>
+    <li><code>214</code> — 黑靶，前有遮挡 28m</li>
+  </ul>
+  这两个是「前端结构杂光 / 低端相连 / 后峰接管」的专项闭环样本。改算法（谷底判峰结束 + 前沿守门）必须以这两个为主验证目标。
+  <div class="sub" style="margin-top:8px;">注：slipway 那批 <code>195~200</code> 当时按 <code>max_accum=1</code> 跑，不具备最终判断价值，不要拿来当结论。</div>
+</div>
+
+<h2>三、改算法的纪律（必须照顺序）</h2>
+<div class="ok-box">核心原则：<b>先固定基线，再改 C，用同一批样本重跑，最后写 registry。</b>不许"改完直接看感觉"。</div>
+
+<div class="step"><div class="n">1</div><div class="body">
+  <b>归档当前版本做基线</b> — 在「算法版本」页 <span class="kbd">归档当前版本</span>，label 写 <code>baseline-vXXX-before-fix</code>。这样 source_hash 入册，随时能回滚。
+</div></div>
+<div class="step"><div class="n">2</div><div class="body">
+  <b>用当前版本导出样本基线</b> — 选四组测试集，各点一次 <span class="kbd">▶ 跑当前选中的测试集</span>。closure 带 <code>--export-steps --export-candidates</code>，把每条 trial 的 candidates/steps 写进 pk cache，<b>记下每次的 cache run_id</b>。这是"改之前长什么样"的铁证。
+</div></div>
+<div class="step"><div class="n">3</div><div class="body">
+  <b>改 C 源码</b> — 改 <code>i2_tof_algo_core.c</code>。加密源码必须走 tipray 安全链路（见第六节），不要 python 直写。
+</div></div>
+<div class="step"><div class="n">4</div><div class="body">
+  <b>编译 DLL</b> — <code>build_i2_wave_replay_dll()</code>（gcc mingw）。编译失败先修，别带病回放。
+</div></div>
+<div class="step"><div class="n">5</div><div class="body">
+  <b>同批样本重跑</b> — <u>同样的四组测试集、同样的 seed</u> 再各跑一次。seed 固定（默认 <code>20260527</code>）保证可比。
+</div></div>
+<div class="step"><div class="n">6</div><div class="body">
+  <b>对比分诊</b> — 在「② 回归历史」点新旧两次 run 看分诊。重点看：专项组 <code>FN_signal_present_but_missed</code> 有没有降（真峰被选上了）、air 组 <code>FP_signal_present</code> 有没有涨（别把杂光放出来）、老基线有没有掉。
+</div></div>
+<div class="step"><div class="n">7</div><div class="body">
+  <b>达标才写 registry</b> — 满意就 <span class="kbd">归档当前版本</span> 入册，note 写清楚改了什么、解决哪个 session。<b>变差就回滚</b>：「算法版本」页 <span class="kbd">恢复到此版本</span> 切回 baseline。
+</div></div>
+
+<h2>四、分诊指标怎么读</h2>
+<table>
+  <tr><th>指标</th><th>含义</th><th>怎么看</th></tr>
+  <tr><td class="mono">TP_ok</td><td>有目标且正确 accept</td><td>越高越好</td></tr>
+  <tr><td class="mono">TN_ok</td><td>对空/遮挡正确 reject</td><td>越高越好</td></tr>
+  <tr><td class="mono">success_rate</td><td>综合通过率</td><td><span class="tag t-ok">≥95 好</span> <span class="tag t-warn">70~95 警</span> <span class="tag t-bad">&lt;70 差</span></td></tr>
+  <tr><td class="mono">FP_signal_present</td><td>有信号但放错峰（误放）</td><td><b>硬伤</b>，必须降，211/214 属此类</td></tr>
+  <tr><td class="mono">FP_topset_indistinguishable</td><td>top 集里分不开（误放但可救）</td><td>靠多峰竞争/累加稳定可救</td></tr>
+  <tr><td class="mono">FN_signal_present_but_missed</td><td>有信号却漏检（可救）</td><td><b>"低端相连真峰被屏蔽"就落这里</b>，谷底修复要让它降</td></tr>
+  <tr><td class="mono">FN_no_signal</td><td>本就没信号的漏检</td><td>多数无解，别强救</td></tr>
+</table>
+
+<h2>五、在迭代台快速上手</h2>
+<div class="flow">① 选测试集    → 点中要跑的组 (老基线 / air / 弱目标 / 前端结构杂光)
+② ▶ 跑当前选中的测试集 → 等进度条跑完, 自动出分诊
+③ 回归历史    → 点两条 run 对比, 看 TP/TN/FP/FN 增减
+④ 📋 复制 AI 分析包 → 把分诊摘要丢给 AI 分析下一步
+⑤ 算法版本页  → 达标 [归档当前版本] 入 registry; 变差 [恢复到此版本] 回滚</div>
+<div class="sub">每次回归都会记录 <code>algo_version</code> + <code>algo_source_hash</code>，和分诊结果绑死——任何结果都能反查是哪版源码跑出来的，这就是可追溯。</div>
+
+<h2>六、改加密源码的安全流程（i2_tof_algo_core.c）</h2>
+<div class="warn-box">
+  <b>⚠ 加密源码不能 python/普通 shell 直写</b>，会把明文写进天锐加密容器导致损坏。必须走可信宿主（VSCode Code.exe）。
+</div>
+<pre># 1) 导出明文到可见临时文件
+powershell -ExecutionPolicy Bypass -File "C:\Users\Administrator\.claude\skills\tipray-vscode-file-access\scripts\dump_tipray.ps1" ^
+  "...\core\algo_c\i2_wave_replay\i2_tof_algo_core.c" "D:\tmp\core.plain.c"
+
+# 2) 在临时明文上改代码
+
+# 3) 写回受保护路径 (自动备份同目录 .bak, 只留最新)
+powershell -ExecutionPolicy Bypass -File "C:\Users\Administrator\.claude\skills\tipray-vscode-file-access\scripts\write_tipray.ps1" ^
+  "D:\tmp\core.plain.c" "...\core\algo_c\i2_wave_replay\i2_tof_algo_core.c"</pre>
+<div class="sub">读可用 <code>cat_tipray.ps1</code>（到 stdout）。已确认加密文件：<code>i2_tof_algo_core.c</code>、<code>slipway_api.py</code>。</div>
+
+<h2>七、当前待办（按优先级）</h2>
+<ul>
+  <li><span class="tag t-bad">P0</span> 211/214 专项：谷底判峰结束（修低端相连过屏蔽）+ 前沿守门（覆盖欠屏蔽），先上第1层验证再叠第2层</li>
+  <li><span class="tag t-bad">P0</span> 给 v8.86 补正式 registry：四组重跑达标后入册，去掉 pending</li>
+  <li><span class="tag t-warn">P1</span> air 组消零星 accept（202/203/186）</li>
+  <li><span class="tag t-warn">P1</span> 弱远距离 162/173 稳定性（盯住别更差）</li>
+</ul>
+
+<div class="meta-line">
+  文档位置：<code>web/pages/algo_closed_loop_sop.html</code> · 从「🧪 算法迭代台」工具栏 <span class="kbd">📖 闭环说明</span> 打开 ·
+  改算法前先读本页第三节纪律。
+</div>
+
+</body>
+</html>

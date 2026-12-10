@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OLED1312 仿真器 · 绑定驱动</title>
+<style>
+  :root { --bg:#0c0c14; --panel:#141420; --line:#2a2a3a; --txt:#c9d1d9; --dim:#8b949e; --ok:#00ff88; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif; }
+  .bar { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .bar h1 { font-size:14px; margin:0 12px 0 0; color:var(--ok); font-weight:700; }
+  .wrap { display:grid; grid-template-columns: 300px 1fr 320px; gap:10px; padding:12px; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .card h2 { font-size:12px; margin:0 0 8px; color:var(--dim); font-weight:600; letter-spacing:.5px; }
+  button { background:#1b1b28; color:var(--txt); border:1px solid var(--line); border-radius:6px;
+           padding:6px 10px; font-size:12px; cursor:pointer; }
+  button:hover { border-color:var(--ok); color:var(--ok); }
+  .keys { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .keys button { padding:10px 6px; font-size:13px; }
+  .keys .long { font-size:11px; opacity:.85; }
+  select { background:#1b1b28; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:12px; }
+  #screenBox { display:flex; justify-content:center; }
+  canvas { background:#000; border-radius:50%; border:1px solid var(--line); }
+  .mono { font-family:Consolas,monospace; font-size:11px; }
+  #params { color:var(--ok); min-height:18px; }
+  #log { max-height:420px; overflow:auto; font-family:Consolas,monospace; font-size:11px; color:var(--dim); }
+  #log div { padding:1px 0; border-bottom:1px dashed rgba(255,255,255,.04); }
+  .row { display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .tag { font-size:11px; color:var(--dim); }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>OLED1312 仿真器</h1>
+    <span class="tag">页面</span>
+    <select id="pageSel"></select>
+    <button id="btnReset">复位</button><button id="btnCheck">对照本页</button><button id="btnDiff">配置 vs 显示</button>
+    <button id="btnMode" style="margin-left:10px;font-weight:bold"></button>
+    <span class="tag" id="modeInfo"></span>
+    <span class="tag" id="hint">绑定驱动：按键 → 动作 → 参数/事件 → 字段 → 组件 → 段</span>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>仿真按键</h2>
+      <div class="keys">
+        <button data-key="SHOT">SHOT</button>
+        <button data-key="MODE">模式</button>
+        <button data-key="DIP" id="btnDip">拨码</button>
+        <button data-long="SHOT" class="long">SHOT 长按</button>
+<button data-up="SHOT">SHOT 抬起</button>
+<div style="margin-top:6px;color:#8fa;font-size:12px">目标码数
+  <input id="simTarget" type="number" min="0" max="500" value="150" style="width:64px">
+  等级
+  <select id="simLevel" style="width:96px">
+    <option value="0">男士专业</option>
+    <option value="1" selected>男士标准</option>
+    <option value="2">女士专业</option>
+    <option value="3">女士标准</option>
+  </select>
+</div>
+        <button data-long="MODE" class="long">模式 长按</button>
+        <button data-long="DIP" class="long">拨码 长按</button>
+        <button id="btnBatt" class="long">电量 -1 格</button>
+      </div>
+      <h2 style="margin-top:14px">全局参数</h2>
+      <div id="params" class="mono"></div>
+      <div style="margin-top:8px;max-height:200px;overflow:auto;">
+        <table id="paramTable" style="width:100%;border-collapse:collapse;font-size:12px;"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>屏幕</h2>
+      <div id="screenBox"><canvas id="screen" width="288" height="288"></canvas></div>
+      <div class="mono" id="litInfo" style="text-align:center;color:var(--dim);margin-top:6px;"></div>
+      <div style="margin-top:10px;max-height:230px;overflow:auto;">
+        <table id="compTable" style="width:100%;border-collapse:collapse;font-size:12px;"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>组合预览（club）</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px">
+        <label>档位 <select id="cvState"></select></label>
+        <label>第一行 <input id="cvR1" value="I4" size="4"></label>
+        <label>第二行 <input id="cvR2" value="W3" size="4"></label>
+        <button class="k" id="cvApply">应用</button>
+        <span id="cvInfo" style="color:#7a828c"></span>
+      </div>
+    </div>
+
+<div class="card">
+      <h2>执行日志</h2>
+      <div id="log" style="max-height:420px;overflow:auto"></div>
+    </div>
+  </div>
+
+<script src="/js/lcd_engine.js?v=15"></script>
+<script src="/js/golf_recommend.js?v=2"></script>
+<script src="/js/lcd_expect.js?v=2"></script>
+<script src="/js/lcd_sim_runtime.js?v=64"></script>
+<script>
+(function () {
+  const R = window.LCDSimRuntime;
+  const cv = document.getElementById('screen');
+  const ctx = cv.getContext('2d');
+  const SIZE = 288, SRC = 2400, K = SIZE / SRC;
+
+  let segRuns = [];      // seg -> [{idx,len}]
+  let imgW = SRC;
+
+  /* ---------- 固件仿真模式：?live=1 时改吃固件回传的 48 字节位图 ----------
+     用法：先跑 tools/oled_sim_bridge.py --port COM23
+           再开 /pages/oled_sim.html?live=1
+     不开这个开关时，页面还是原来的纯前端预览，行为完全不变。 */
+  const QP = new URLSearchParams(location.search);
+  const BRIDGE = (QP.get('bridge') || 'http://127.0.0.1:8899').replace(/\/$/, '');
+  let liveBuf = null;
+  let liveTimer = null;              // 固件状态轮询句柄
+  let liveOn = false;                // 当前是否固件仿真
+  let origBuildFrame = null;         // 前端原 buildFrame（切回时还原）
+  let origApplyParams = null;
+  let origApplyBinds = null;
+
+  /* ---------- 模式切换按钮：上位机仿真 ↔ 固件仿真（不刷新页面） ---------- */
+  function setModeUI() {
+    const b = document.getElementById('btnMode');
+    const info = document.getElementById('modeInfo');
+    if (b) b.textContent = liveOn ? '切到 上位机仿真' : '切到 固件仿真(串口)';
+    if (info) info.textContent = liveOn
+      ? '当前：固件仿真（串口真值，按键/测距都打板子）'
+      : '当前：上位机仿真（纯前端推演）';
+  }
+  document.getElementById('btnMode').addEventListener('click', () => {
+    liveOn ? disableLive() : enableLive();
+    setModeUI();
+  });
+
+  function enableLive() {
+    if (liveOn) return;
+    liveOn = true;
+    setModeUI();
+    liveBuf = null;
+    origBuildFrame = origBuildFrame || R.buildFrame.bind(R);
+    origApplyParams = origApplyParams || (typeof R.applyParams === 'function' ? R.applyParams.bind(R) : null);
+    origApplyBinds = origApplyBinds || (typeof R.applyBinds === 'function' ? R.applyBinds.bind(R) : null);
+    R.buildFrame = () => liveBuf || origBuildFrame();
+
+    /* 固件是唯一真值：live 模式下不让前端再按参数/绑定重算组件，
+       否则它会把我们刚灌进去的槽又覆盖回默认值（unit 显示成 M、电量显示成 EMPTY）。 */
+    R.applyParams = function () { };
+    R.applyBinds = function () { };
+    const hexToBytes = (h) => Uint8Array.from((h.match(/../g) || []).map(x => parseInt(x, 16)));
+    liveTimer = setInterval(async () => {
+      try {
+        const s = await (await fetch(BRIDGE + '/api/state', { cache: 'no-store' })).json();
+        if (s.fb && s.fb.length >= 96) liveBuf = hexToBytes(s.fb);
+
+        /* 把设备状态灌进 runtime：页面/参数/组件槽都跟固件对齐，
+           否则面板、参数列表、diff 还是前端自己那套，永远对不上。 */
+        if (s.params && R.state) {
+          Object.keys(s.params).forEach(k => { R.state.params[k] = s.params[k]; });
+        }
+        if (s.page && R.state) {
+          if (!R.state.page || R.state.page.id !== s.page) {
+            const pg = (R.pages || []).find(p => p.id === s.page);
+            if (pg) { R.state.page = pg; R._log && R._log('固件在 ' + s.page); }
+          }
+        }
+        if (s.slots && R.state) {
+          Object.keys(s.slots).forEach(n => {
+            const d = s.slots[n], cur = R.state.slots[n] || (R.state.slots[n] = {});
+            cur.state = d.state | 0;
+            cur.show = cur.state > 0;
+            if (d.text !== undefined) cur.text = d.text;
+            if (d.sel !== undefined) cur.sel = d.sel | 0;
+          });
+        }
+
+        const info = document.getElementById('litInfo');
+        if (info) info.textContent = `固件 ${s.page || '-'} 阶段${s.phase} 收${s.rx}/发${s.tx} 坏${s.bad} 槽${Object.keys(s.slots||{}).length} 参数${Object.keys(s.params||{}).length}`;
+        paint();
+        try { if (typeof draw === 'function') draw(); } catch (e) { }
+      } catch (e) {
+        const info = document.getElementById('litInfo');
+        if (info) info.textContent = '桥未启动：python tools/oled_sim_bridge.py --port COM10 --http 18990';
+      }
+    }, 100);
+  }
+
+  function disableLive() {
+    if (!liveOn) return;
+    setModeUI();
+    liveOn = false;
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (origBuildFrame) R.buildFrame = origBuildFrame;
+    if (origApplyParams) R.applyParams = origApplyParams;
+    if (origApplyBinds) R.applyBinds = origApplyBinds;
+    else delete R.applyBinds;                     /* runtime 本来就没有这个方法 */
+    liveBuf = null;
+    R.state.log.push('· 切回上位机仿真（前端推演）');
+    const info = document.getElementById('litInfo');
+    if (info) info.textContent = '';
+    draw();
+  }
+
+  /* 初始模式：?live=1 直接进固件仿真 */
+  if (QP.get('live')) { enableLive(); }
+  setModeUI();
+
+  /* 从 project.json 的 pixelMask.runs（RLE）建段→像素表 */
+  async function loadGeom() {
+    const j = await (await fetch('/data/devices/oled1312/lcd/project.json?t=' + Date.now())).json();
+    imgW = j.imageWidth || SRC;
+    (j.elements || []).forEach(el => {
+      if (!el.segments) return;
+      Object.keys(el.segments).forEach(k => {
+        const s = el.segments[k];
+        if (!s || s.seg === undefined) return;
+        const runs = (s.pixelMask && s.pixelMask.runs) || [];
+        segRuns[s.seg] = runs;
+      });
+    });
+  }
+
+  function paint() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    const buf = R.buildFrame();
+    let litSeg = 0, litPix = 0;
+    ctx.fillStyle = '#00ff88';
+    for (let seg = 0; seg < 384; seg++) {
+      if (!(buf[seg >> 3] & (1 << (seg & 7)))) continue;
+      const runs = segRuns[seg];
+      if (!runs) continue;
+      litSeg++;
+      for (let i = 0; i + 1 < runs.length; i += 2) {
+        const start = runs[i], len = runs[i + 1];
+        const y0 = Math.floor(start / imgW);
+        const x = start % imgW;
+        const segsPerLine = Math.ceil((x + len) / imgW);
+        for (let ly = 0; ly < segsPerLine; ly++) {
+          const from = ly === 0 ? x : 0;
+          const to = Math.min(imgW, (ly === 0 ? x + len : len - (imgW - x) - (ly - 1) * imgW));
+          const w = Math.max(0, to - from);
+          if (w > 0) {
+            ctx.fillRect(from * K, (y0 + ly) * K, Math.max(1, w * K), Math.max(1, K));
+            litPix += w;
+          }
+        }
+      }
+    }
+    const info = document.getElementById('litInfo');
+    if (info) info.textContent = `点亮 ${litSeg} 段 · ${litPix} 像素`;
+  }
+
+  function renderParamTable() {
+    const tb = document.getElementById('paramTable');
+    if (!tb || !R.state || !R.state.params) return;
+    const rules = (R.state.page && R.state.page.on_param) || [];
+    const th = ['参数', '值', '生效规则', '涉及组件'].map(x => `<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #2a3">${x}</th>`).join('');
+    const rows = ['<tr style="color:#8fa">' + th + '</tr>'];
+    Object.keys(R.state.params).forEach(k => {
+      const v = R.state.params[k];
+      const hit = rules.filter(r => r.param === k && String(r.when) === String(typeof v === 'number' ? v : (v ? 1 : 0)));
+      const comps = hit.flatMap(r => (r.ui || []).map(u => u.comp));
+      rows.push('<tr>'
+        + `<td style="padding:2px 4px">${k}</td>`
+        + `<td style="padding:2px 4px;color:#4ade80">${v}</td>`
+        + `<td style="padding:2px 4px">${hit.length ? '是' : '—'}</td>`
+        + `<td style="padding:2px 4px;color:#8fa">${comps.join(' ') || ''}</td>`
+        + '</tr>');
+    });
+    tb.innerHTML = rows.join('');
+  }
+
+  function initClubPreview() {
+    const st = document.getElementById('cvState');
+    const c = R.comps.club || {};
+    st.innerHTML = (c.states || []).map(x => `<option value="${x.value}">${x.note}（${x.value}）</option>`).join('');
+    const apply = () => {
+      const v = parseInt(st.value, 10) || 0;
+      const st0 = (c.states || []).find(x => x.value === v) || { rows: [0, 0] };
+      R.state.slots.club = { state: 1, show: true, sel: v, disabled: false };
+      /* 行的内容跟着档走：该档不用的行一律清空，杜绝上一档数字残留 */
+      (c.rows || []).forEach((r, i) => {
+        const on = !!(st0.rows && st0.rows[i]);
+        const s = R.state.slots[r.ref] || (R.state.slots[r.ref] = {});
+        s.text = on ? (document.getElementById(i ? 'cvR2' : 'cvR1').value || '') : '';
+        s.val = undefined;
+        s.state = on ? 1 : 0;
+        s.show = on;
+        s.disabled = !on;
+      });
+      const els = R._compElements(R.comps.club, R.state.slots.club);
+      const segs = new Set();
+      els.forEach(e => typeof e === 'number' ? segs.add(e) : R._segsOf(e).forEach(x => segs.add(x)));
+      const s = (c.states || []).find(x => x.value === v) || {};
+      document.getElementById('cvInfo').textContent =
+        `行1=${s.rows && s.rows[0] ? '亮' : '灭'} 行2=${s.rows && s.rows[1] ? '亮' : '灭'} 箭头=${s.arrow || 0} · ${els.length} 元素 / ${segs.size} 段`;
+      R.state.log.push(`组合预览 档${v}(${s.note || ''}) → ${els.length} 元素 / ${segs.size} 段`);
+      draw();
+    };
+    document.getElementById('cvApply').addEventListener('click', apply);
+    st.addEventListener('change', apply);
+    window.__applyClub = apply;
+  }
+
+  function selfCheck() {
+    const pg = R.state.page;
+    if (!pg) return;
+    const buf = [];
+    const origLog = R._log.bind(R);
+    R._log = (m) => { buf.push(m); };          // 对照期间日志先存本地，避免 enterPage 清空
+    R.reset(); R.enterPage(pg.id);
+    R._log('=== 对照开始：' + pg.id + ' ===');
+    (pg.loads || []).forEach(l => R._log(`装载 ${l.comp}  bind=${l.bind || '-'}  state=${l.state || '-'}  text=${JSON.stringify(l.text || '')}`));
+    const snap = () => JSON.stringify(R.state.params);
+    const shown = () => Object.keys(R.state.slots).filter(n => { const s = R.state.slots[n]; return (s.show !== undefined ? s.show : s.state > 0); }).length;
+    (pg.on_action || []).forEach(a => {
+      R.enterPage(pg.id);                       // 每个动作前回到本页，避免上一个动作跳页影响
+      const p0 = snap(), n0 = shown(), pg0 = R.state.page.id;
+      const m = String(a.act).match(/ACT_KEY_(\w+?)_(SHORT|LONG2S)/);
+      if (m) R.key(m[1], m[2]);
+      const p1 = snap(), n1 = shown(), pg1 = R.state.page.id;
+      const changed = [];
+      try {
+        const A = JSON.parse(p0), B = JSON.parse(p1);
+        Object.keys(B).forEach(k => { if (A[k] !== B[k]) changed.push(`${k} ${A[k]}→${B[k]}`); });
+      } catch (e) {}
+      const jump = pg0 !== pg1 ? ` 跳转 ${pg0}→${pg1}` : '';
+      const vs = n0 !== n1 ? ` 组件 ${n0}→${n1}` : '';
+      if (!changed.length && !jump && !vs) R._log(`⚠ 无反应 ${a.act}（配置里没绑参数/跳转/组件）`);
+      else R._log(`✓ ${a.act}${changed.length ? ' 参数: ' + changed.join(', ') : ''}${vs}${jump}`);
+    });
+    R.enterPage(pg.id);
+    R._log('=== 对照结束 ===');
+    R._log = origLog;
+    R.state.log = buf;                          // 一次性回填，全部可见
+    draw();
+  }
+
+  function renderCompTable() {
+    const tb = document.getElementById('compTable');
+    if (!tb || !R.state || !R.state.slots) return;
+    const rows = ['<tr style="color:#8fa">'
+      + ['组件', '显示', '内容', '档位', '来源'].map(x => `<th style="text-align:left;padding:2px 4px;border-bottom:1px solid #2a3">${x}</th>`).join('')
+      + '</tr>'];
+    Object.keys(R.state.slots).forEach(n => {
+      const s = R.state.slots[n];
+      const on = (s.show !== undefined ? s.show : s.state > 0);
+      const c = (R.comps || {})[n] || {};
+      let val = s.text ? s.text : (s.val !== undefined ? s.val : '');
+      if (c.type === 'Group') {
+        const st = (c.states || []).find(x => x.value === (s.sel | 0));
+        val = st ? st.note : ('档' + (s.sel | 0));
+      }
+      if (c.type === 'Selector') {
+        const idx = (s.sel !== undefined) ? s.sel : ((typeof c.default === 'number') ? c.default : 0);
+        const opts = c.options || [];
+        const o = opts.find(x => x.value === idx) || opts[idx];
+        val = o ? (o.key || o.note || ('档' + idx)) : ('档' + idx);
+      }
+      rows.push('<tr>'
+        + `<td style="padding:2px 4px">${n}</td>`
+        + `<td style="padding:2px 4px;color:${on ? '#4ade80' : '#7a6'}">${s.disabled ? '失能' : (on ? '使能' : '灭')}</td>`
+        + `<td style="padding:2px 4px">${val}</td>`
+        + `<td style="padding:2px 4px">${s.sel === undefined ? '' : s.sel}</td>`
+        + `<td style="padding:2px 4px;color:#8fa">${s.src || ''}</td>`
+        + '</tr>');
+    });
+    tb.innerHTML = rows.join('');
+  }
+
+  function draw() {
+    const sel = document.getElementById('pageSel');
+    if (sel && R.state.page && sel.value !== R.state.page.id) sel.value = R.state.page.id;
+    const p = document.getElementById('params');
+    if (p) p.textContent = Object.keys(R.state.params).map(k => `${k}=${R.state.params[k]}`).join('   ');
+    renderCompTable();
+    renderParamTable();
+    const l = document.getElementById('log');
+    if (l) { l.innerHTML = R.state.log.slice(-300).map(x => '<div>' + x + '</div>').join(''); l.scrollTop = l.scrollHeight; }
+    paint();
+  }
+
+  async function boot() {
+    await R.load();
+    await loadGeom();
+    const sel = document.getElementById('pageSel');
+    sel.innerHTML = (R.pages || []).map(p => `<option value="${p.id}">${p.id}（L${p.level ?? ''}）</option>`).join('');
+    sel.value = 'CLIENT_FLAG';
+    R.reset(); R.enterPage(sel.value);
+    sel.addEventListener('change', () => { R.enterPage(sel.value); draw(); });
+    document.getElementById('btnCheck').addEventListener('click', selfCheck);
+  document.getElementById('btnDiff').addEventListener('click', () => {
+    const d = R.diff();
+    R.state.log.push('=== 配置 vs 显示（' + (R.state.page || {}).id + '） ===');
+    if (!d.length) R.state.log.push('✓ 完全一致');
+    d.forEach(x => R.state.log.push(`✗ ${x.comp}: 配置${x.expect ? '使能' : '失能'} / 实际${x.actual ? '亮' : '灭'}（${x.src}）`));
+    const a = R.api();
+    Object.keys(a.comps).filter(n => a.comps[n].en).forEach(n => {
+      const c = a.comps[n];
+      R.state.log.push(`· ${n} 档=${c.sel !== undefined ? c.sel : '-'} 元素=${c.elements.length} 段=${c.segs.length}`);
+    });
+    draw();
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+      R.reset(); R.enterPage(sel.value); draw();
+    });
+    /* 按键：live 模式下打到真板子（0=SHOT 1=MODE 2=DIP，边沿 0=短 1=长2s 3=长0.8s）；
+       前端不再自己演一遍按键效果——板子回什么就画什么。 */
+    const KEYCODE = { SHOT: 0, MODE: 1, DIP: 2 };
+    const sendKey = (k, edge) => {
+      if (!liveOn) return false;              // 上位机仿真：不走板子
+      const code = KEYCODE[k];
+      if (code === undefined) return false;
+      fetch(BRIDGE + '/api/key?k=' + code + '&e=' + edge, { method: 'POST' }).catch(() => { });
+      R.state.log.push('· 按键 ' + k + (edge ? '（长）' : '') + ' → 板子');
+      return true;
+    };
+    document.querySelectorAll('[data-key]').forEach(b =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.key;
+        if (sendKey(k, 0)) { draw(); return; }
+        const emit = R.pressedEmit(k, 'SHORT');
+        if (!emit) { R.key(k, 'SHORT'); draw(); return; }
+        R.key(k, 'SHORT', { noEmit: true });        // 只做界面效果（光圈闪烁）
+        R.state.log.push('· 测距中…（0.5~1s）');
+        draw();
+        setTimeout(() => { R.evt(emit); draw(); }, 500 + Math.random() * 500);
+      }));
+    /* 长按：若该动作标了 repeat，则进入连续测量，抬起才停 */
+    document.querySelectorAll('[data-long]').forEach(b =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.long;
+        if (sendKey(k, 1)) { draw(); return; }   /* 长按 2s → 板子 */
+        const pg = R.state.page;
+        const act = (pg && pg.on_action || []).find(a => R._matchKey(a.act, k, 'LONG2S'));
+        R.key(k, 'LONG2S');
+        if (act && act.repeat) {
+          R.startRepeat(k, 'LONG2S', 600);
+          R.state.log.push('· 连续测量中…（抬起停止）');
+        }
+        draw();
+      }));
+
+    /* 目标距离 / 球手等级：直接影响推荐杆 */
+    const tgt = document.getElementById('simTarget');
+    const lvl = document.getElementById('simLevel');
+    if (tgt) tgt.addEventListener('change', () => {
+      R.state.target = Math.max(0, Math.min(500, parseInt(tgt.value, 10) || 0));
+      R.state.log.push(`目标 ${R.state.target} 码`);
+      draw();
+    });
+    if (lvl) lvl.addEventListener('change', () => {
+      R.state.params.club_model = parseInt(lvl.value, 10) || 0;   /* 模型 = 全局参数 */
+      R.state.log.push('球杆模型 ' + (window.GolfRecommend ? GolfRecommend.LEVELS[R.state.params.club_model] : R.state.params.club_model));
+      R.applyParams(); draw();
+    });
+
+    /* 抬起 */
+    document.querySelectorAll('[data-up]').forEach(b =>
+      b.addEventListener('click', () => { R.key(b.dataset.up, 'UP'); draw(); }));
+    R.onUpdate = draw;
+    const bb = document.getElementById('btnBatt');
+    if (bb) bb.addEventListener('click', () => {
+      R.state.params.battery = Math.max(0, (R.state.params.battery | 0) - 1);
+      R.state.log.push('电量 = ' + R.state.params.battery);
+      R.applyParams(); draw();
+    });
+    initClubPreview();
+    draw();
+    startAutoReload(sel);
+  }
+
+  /* 闪烁组件（state=2）按 220ms 分相，模拟真屏闪烁 */
+  setInterval(() => {
+    if (!R.state || !R.state.slots || !window.LCDEngine) return;
+    const blinking = Object.keys(R.state.slots).some(n => (R.state.slots[n] || {}).state === 2);
+    if (!blinking) return;
+    window.LCDEngine.blinkPhase = window.LCDEngine.blinkPhase === 0 ? 1 : 0;
+    paint();
+  }, 220);
+
+  /* 配置一变就自动重载（界面编辑保存后无需手动刷新） */
+  function startAutoReload(sel) {
+    let busy = false;
+    setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        if (await R.changed()) {
+          const cur = (R.state.page && R.state.page.id) || sel.value;
+          await R.load();
+          sel.innerHTML = (R.pages || []).map(p => `<option value="${p.id}">${p.id}（L${p.level ?? ''}）</option>`).join('');
+          sel.value = R.pages.some(p => p.id === cur) ? cur : (R.pages[0] || {}).id;
+          R.reset(); R.enterPage(sel.value);
+          R.state.log.push('· 配置已更新，自动重载');
+          draw();
+        }
+      } catch (e) { /* 忽略轮询异常 */ }
+      busy = false;
+    }, 3000);
+  }
+
+  boot().catch(e => {
+    document.getElementById('log').innerHTML = '<div style="color:#f66">启动失败：' + e.message + '</div>';
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

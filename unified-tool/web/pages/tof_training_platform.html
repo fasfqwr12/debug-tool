@@ -1,0 +1,818 @@
+<div class="tof-workbench tof-native-workbench">
+    <style media="not all">
+        .tof-workbench { --tof-border: rgba(148,163,184,.24); --tof-panel: rgba(15,23,42,.58); --tof-muted: rgba(226,232,240,.68); min-height:100%; padding:18px 20px 28px; color:var(--text-color,#e5edf7); box-sizing:border-box; }
+        .tof-workbench * { box-sizing:border-box; }
+        .tof-head { display:flex; justify-content:space-between; gap:18px; margin-bottom:14px; }
+        .tof-head h1 { margin:0 0 5px; font-size:22px; }
+        .tof-head p { margin:0; color:var(--tof-muted); font-size:13px; }
+        .tof-truth-banner { border:1px solid rgba(251,191,36,.62); background:rgba(120,53,15,.28); color:#fde68a; padding:11px 14px; margin-bottom:14px; display:flex; justify-content:space-between; gap:16px; }
+        .tof-truth-banner strong { font-size:15px; }
+        .tof-truth-banner span { font-size:12px; color:rgba(254,243,199,.78); }
+        .tof-toolbar { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px; padding:12px 14px; border:1px solid var(--tof-border); background:var(--tof-panel); margin-bottom:14px; }
+        .tof-run-btn { border:0; border-radius:5px; padding:10px 16px; cursor:pointer; background:#2563eb; color:#fff; font-weight:650; font-size:13px; }
+        .tof-run-btn:disabled { cursor:wait; opacity:.58; }
+        .tof-runtime { min-width:0; font-size:12px; color:var(--tof-muted); }
+        .tof-runtime code { color:#bfdbfe; overflow-wrap:anywhere; }
+        .tof-status { font-size:12px; white-space:nowrap; color:#93c5fd; }
+        .tof-status.good { color:#86efac; } .tof-status.bad { color:#fca5a5; }
+        .tof-section { border:1px solid var(--tof-border); background:var(--tof-panel); margin-bottom:14px; }
+        .tof-section-head { min-height:42px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-section-head h2 { margin:0; font-size:14px; } .tof-section-head span { font-size:11px; color:var(--tof-muted); }
+        .tof-section-title { min-width:0; }
+        .tof-section-title span { display:block; margin-top:4px; }
+        .tof-scan-btn { flex:0 0 auto; background:#0f766e; }
+        .tof-ingress-boundary { padding:10px 13px; border-bottom:1px solid var(--tof-border); color:#fde68a; background:rgba(120,53,15,.16); font-size:11px; line-height:1.65; }
+        .tof-ingress-status { padding:9px 13px; border-bottom:1px solid var(--tof-border); color:#93c5fd; font-size:12px; }
+        .tof-ingress-status.good { color:#86efac; } .tof-ingress-status.bad { color:#fca5a5; }
+        .tof-ingress-summary { display:grid; grid-template-columns:repeat(5,minmax(105px,1fr)); border-bottom:1px solid var(--tof-border); overflow-x:auto; }
+        .tof-ingress-metric { padding:11px 13px; border-right:1px solid var(--tof-border); }
+        .tof-ingress-metric:last-child { border-right:0; }
+        .tof-ingress-metric span { display:block; color:var(--tof-muted); font-size:10px; }
+        .tof-ingress-metric strong { display:block; margin-top:5px; font:17px Consolas,monospace; color:#e2e8f0; }
+        .tof-ingress-metric.h1 strong { color:#93c5fd; } .tof-ingress-metric.t1 strong { color:#86efac; } .tof-ingress-metric.reject strong { color:#fca5a5; }
+        .tof-ingress-identity { display:grid; grid-template-columns:150px minmax(0,1fr); margin:0; border-bottom:1px solid var(--tof-border); }
+        .tof-ingress-identity dt,.tof-ingress-identity dd { margin:0; padding:7px 13px; border-bottom:1px solid var(--tof-border); font-size:11px; }
+        .tof-ingress-identity dt { color:var(--tof-muted); } .tof-ingress-identity dd { font-family:Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-ingress-identity dt:last-of-type,.tof-ingress-identity dd:last-of-type { border-bottom:0; }
+        .tof-ingress-lists { display:grid; grid-template-columns:1fr 1fr; }
+        .tof-ingress-list { min-width:0; padding:10px 13px; border-right:1px solid var(--tof-border); }
+        .tof-ingress-list:last-child { border-right:0; }
+        .tof-ingress-list h3 { margin:0 0 7px; font-size:12px; }
+        .tof-ingress-list ul { margin:0; padding-left:18px; color:var(--tof-muted); font-size:11px; line-height:1.65; }
+        .tof-inventory-filters { display:grid; grid-template-columns:repeat(5,minmax(130px,1fr)) minmax(210px,1.5fr) auto; gap:8px; padding:10px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-inventory-filters select,.tof-inventory-filters input { min-width:0; width:100%; border:1px solid var(--tof-border); background:rgba(15,23,42,.72); color:#e2e8f0; padding:8px 9px; font:11px Consolas,monospace; }
+        .tof-inventory-filters button { border:1px solid var(--tof-border); background:rgba(51,65,85,.78); color:#e2e8f0; padding:8px 11px; cursor:pointer; }
+        .tof-inventory-count { padding:8px 13px; border-bottom:1px solid var(--tof-border); color:#93c5fd; font:11px Consolas,monospace; }
+        .tof-inventory-condition,.tof-inventory-detail { max-width:310px; white-space:normal !important; line-height:1.5; }
+        .tof-workflow { display:grid; grid-template-columns:repeat(8,minmax(105px,1fr)); overflow-x:auto; }
+        .tof-step { min-width:105px; padding:12px 10px 13px; border-right:1px solid var(--tof-border); }
+        .tof-step:last-child { border-right:0; }
+        .tof-step-index { display:inline-block; width:20px; height:20px; line-height:20px; text-align:center; border-radius:50%; background:rgba(59,130,246,.2); color:#93c5fd; font-size:11px; }
+        .tof-step-name { display:block; margin:8px 0 5px; font-size:12px; font-weight:650; white-space:nowrap; }
+        .tof-step-detail { display:block; min-height:31px; font-size:10px; line-height:1.45; color:var(--tof-muted); }
+        .tof-step-state { display:inline-block; margin-top:6px; font:10px Consolas,monospace; color:#86efac; }
+        .tof-step-state.pending { color:#fbbf24; }
+        .tof-qualification { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--tof-border); }
+        .tof-q-item { padding:10px 13px; border-right:1px solid var(--tof-border); display:flex; justify-content:space-between; }
+        .tof-q-item:last-child { border-right:0; } .tof-q-item b { font-size:12px; } .tof-q-item span { color:#fbbf24; font:11px Consolas,monospace; }
+        .tof-table-wrap { overflow-x:auto; }
+        .tof-table { width:100%; border-collapse:collapse; min-width:940px; font-size:12px; }
+        .tof-table th,.tof-table td { padding:9px 10px; border-bottom:1px solid var(--tof-border); text-align:right; white-space:nowrap; }
+        .tof-table th { color:var(--tof-muted); font-size:11px; font-weight:600; background:rgba(15,23,42,.38); }
+        .tof-table th:first-child,.tof-table td:first-child { text-align:left; }
+        .tof-action { display:inline-block; min-width:74px; text-align:center; padding:3px 7px; border-radius:3px; font:11px Consolas,monospace; background:rgba(59,130,246,.15); color:#bfdbfe; }
+        .tof-match { color:#86efac; }
+        .tof-grid-two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:14px; }
+        .tof-kv { display:grid; grid-template-columns:minmax(130px,.7fr) minmax(0,1.6fr); }
+        .tof-kv dt,.tof-kv dd { margin:0; padding:8px 12px; border-bottom:1px solid var(--tof-border); font-size:11px; }
+        .tof-kv dt { color:var(--tof-muted); } .tof-kv dd { font-family:Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-param-line { margin:0; padding:12px; min-height:82px; overflow-wrap:anywhere; white-space:pre-wrap; color:#bfdbfe; font:11px/1.55 Consolas,monospace; }
+        .tof-limit { padding:10px 13px; font-size:11px; line-height:1.7; color:var(--tof-muted); }
+        .tof-limit strong { color:#fca5a5; }
+        .tof-contract-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr); }
+        .tof-contract-side { padding:10px 13px; border-left:1px solid var(--tof-border); }
+        .tof-contract-side h3 { margin:0 0 7px; font-size:12px; }
+        .tof-contract-side ul { margin:0; padding-left:18px; color:var(--tof-muted); font-size:11px; line-height:1.65; }
+        .tof-profile-form { display:grid; grid-template-columns:minmax(220px,1fr) minmax(320px,1.4fr) auto; gap:10px; padding:12px 13px; align-items:center; }
+        .tof-profile-form input, .tof-profile-form select { min-width:0; width:100%; border:1px solid var(--tof-border); background:rgba(15,23,42,.7); color:#e2e8f0; padding:9px 10px; font:11px Consolas,monospace; }
+        .tof-preview-editor { width:100%; min-height:260px; resize:vertical; border:0; border-bottom:1px solid var(--tof-border); background:rgba(2,6,23,.58); color:#bfdbfe; padding:12px 13px; font:11px/1.55 Consolas,monospace; }
+        .tof-preview-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.72fr); }
+        .tof-preview-side { border-left:1px solid var(--tof-border); min-width:0; }
+        .tof-preview-side .tof-ingress-identity { grid-template-columns:135px minmax(0,1fr); }
+        .tof-dry-run-command { max-width:420px; white-space:normal !important; text-align:left !important; font:11px/1.6 Consolas,monospace; }
+        .tof-dry-run-safety.good { color:#86efac; border-color:rgba(34,197,94,.35); }
+        .tof-dry-run-safety.bad { color:#fca5a5; border-color:rgba(239,68,68,.45); }
+        .tof-replay-summary { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)); border-bottom:1px solid var(--tof-border); overflow-x:auto; }
+        .tof-replay-metric { min-width:150px; padding:10px 13px; border-right:1px solid var(--tof-border); }
+        .tof-replay-metric:last-child { border-right:0; }
+        .tof-replay-metric span { display:block; color:var(--tof-muted); font-size:10px; }
+        .tof-replay-metric strong { display:block; margin-top:5px; color:#bfdbfe; font:12px Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-replay-metric strong.good { color:#86efac; }
+        .tof-replay-metric strong.warn { color:#fbbf24; }
+        .tof-trace-cell { max-width:310px; white-space:normal !important; line-height:1.55; }
+        .tof-sprint-gate { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; margin-bottom:14px; padding:11px 14px; border:1px solid rgba(59,130,246,.42); background:rgba(30,64,175,.16); }
+        .tof-sprint-gate strong { display:block; color:#bfdbfe; font-size:13px; }
+        .tof-sprint-gate span { display:block; margin-top:4px; color:var(--tof-muted); font-size:11px; line-height:1.55; }
+        .tof-gate-state { padding:5px 9px; border:1px solid rgba(251,191,36,.5); border-radius:999px; color:#fde68a; font:11px Consolas,monospace; white-space:nowrap; }
+        .tof-tabs { display:flex; gap:6px; margin-bottom:14px; padding:6px; overflow-x:auto; border:1px solid var(--tof-border); background:rgba(15,23,42,.7); scrollbar-width:thin; }
+        .tof-tab { flex:0 0 auto; min-height:38px; padding:8px 12px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--tof-muted); cursor:pointer; font-size:12px; white-space:nowrap; }
+        .tof-tab:hover { color:#e2e8f0; background:rgba(51,65,85,.48); }
+        .tof-tab[aria-selected="true"] { border-color:rgba(96,165,250,.52); background:rgba(37,99,235,.24); color:#dbeafe; }
+        .tof-tab-panel[hidden] { display:none !important; }
+        .tof-tab-panel { min-width:0; }
+        .tof-tab-overview { margin-bottom:14px; border:1px solid rgba(96,165,250,.35); background:rgba(15,23,42,.66); }
+        .tof-tab-overview-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-tab-overview-head h2 { margin:0 0 4px; font-size:15px; }
+        .tof-tab-overview-head p { margin:0; color:var(--tof-muted); font-size:11px; }
+        .tof-workbench-refresh { flex:0 0 auto; padding:8px 11px; }
+        .tof-workbench-refresh:disabled { cursor:wait; opacity:.55; }
+        .tof-workbench-status { padding:8px 13px; border-bottom:1px solid var(--tof-border); color:#93c5fd; font:11px/1.55 Consolas,monospace; }
+        .tof-workbench-status.good { color:#86efac; } .tof-workbench-status.bad { color:#fca5a5; } .tof-workbench-status.warn { color:#fde68a; }
+        .tof-fact-grid { display:grid; grid-template-columns:repeat(4,minmax(180px,1fr)); }
+        .tof-fact-card { min-width:0; min-height:112px; padding:11px 13px; border-right:1px solid var(--tof-border); border-bottom:1px solid var(--tof-border); }
+        .tof-fact-card:nth-child(4n) { border-right:0; }
+        .tof-fact-card h3 { margin:0 0 8px; color:#cbd5e1; font-size:11px; }
+        .tof-fact-card p { margin:0; color:var(--tof-muted); font:11px/1.65 Consolas,monospace; overflow-wrap:anywhere; white-space:pre-wrap; }
+        .tof-fact-card.blockers p { color:#fca5a5; }
+        .tof-auth-actions { display:flex; flex-wrap:wrap; gap:8px; padding:12px 13px; border-top:1px solid var(--tof-border); }
+        .tof-auth-actions button { padding:8px 11px; border:1px solid rgba(148,163,184,.28); border-radius:4px; background:rgba(51,65,85,.38); color:rgba(226,232,240,.48); cursor:not-allowed; }
+        .tof-auth-note { flex-basis:100%; color:#fde68a; font-size:11px; line-height:1.55; }
+        .tof-training-console { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); }
+        .tof-training-input { min-width:0; border-right:1px solid var(--tof-border); }
+        .tof-training-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-training-actions input[type=file] { min-width:220px; max-width:100%; color:var(--tof-muted); font-size:11px; }
+        .tof-training-actions .tof-run-btn.secondary { background:#475569; }
+        .tof-trace-auto-form { display:grid; grid-template-columns:minmax(260px,1.4fr) minmax(260px,1fr) minmax(220px,.8fr); gap:8px; padding:10px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-trace-auto-form select,.tof-trace-auto-form input { min-width:0; width:100%; border:1px solid var(--tof-border); background:rgba(15,23,42,.72); color:#e2e8f0; padding:9px 10px; font:11px Consolas,monospace; }
+        .tof-trace-auto-form .tof-firmware-file { grid-column:1 / span 2; min-width:0; color:var(--tof-muted); font-size:11px; }
+        .tof-trace-auto-form .tof-run-btn { min-width:0; }
+        .tof-trace-diagnostic { padding:8px 13px; border-bottom:1px solid var(--tof-border); color:var(--tof-muted); font-size:11px; line-height:1.6; }
+        .tof-training-editor { width:100%; min-height:250px; resize:vertical; border:0; background:rgba(2,6,23,.58); color:#bfdbfe; padding:12px 13px; font:11px/1.55 Consolas,monospace; }
+        .tof-training-output { min-width:0; }
+        .tof-training-result { margin:0; min-height:250px; max-height:520px; overflow:auto; padding:12px 13px; color:#cbd5e1; background:rgba(2,6,23,.38); white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.55 Consolas,monospace; }
+        .tof-capture-facts-console { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+        .tof-capture-facts-pane { min-width:0; border-right:1px solid var(--tof-border); }
+        .tof-capture-facts-pane:last-child { border-right:0; }
+        .tof-capture-facts-pane h3 { margin:0; padding:8px 13px; border-bottom:1px solid var(--tof-border); font-size:12px; }
+        .tof-capture-facts-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 13px; border-bottom:1px solid var(--tof-border); }
+        .tof-capture-facts-actions input[type=file] { min-width:210px; max-width:100%; color:var(--tof-muted); font-size:11px; }
+        .tof-capture-facts-editor { width:100%; min-height:210px; resize:vertical; border:0; background:rgba(2,6,23,.58); color:#bfdbfe; padding:12px 13px; font:11px/1.55 Consolas,monospace; }
+        .tof-capture-facts-file { padding:7px 13px; border-bottom:1px solid var(--tof-border); color:var(--tof-muted); font:11px/1.45 Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-capture-facts-summary { display:grid; grid-template-columns:repeat(4,minmax(135px,1fr)); margin:0; border-bottom:1px solid var(--tof-border); overflow-x:auto; }
+        .tof-capture-facts-summary > div { min-width:135px; padding:8px 13px; border-right:1px solid var(--tof-border); }
+        .tof-capture-facts-summary > div:last-child { border-right:0; }
+        .tof-capture-facts-summary dt,.tof-capture-facts-summary dd { margin:0; }
+        .tof-capture-facts-summary dt { color:var(--tof-muted); font-size:10px; }
+        .tof-capture-facts-summary dd { margin-top:4px; color:#bfdbfe; font:11px/1.45 Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-capture-facts-results { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(280px,.55fr); }
+        .tof-capture-facts-lists { min-width:0; border-left:1px solid var(--tof-border); }
+        @media (max-width:1250px) { .tof-fact-grid{grid-template-columns:repeat(2,minmax(220px,1fr))}.tof-fact-card:nth-child(4n){border-right:1px solid var(--tof-border)}.tof-fact-card:nth-child(2n){border-right:0} }
+        @media (max-width:1050px) { .tof-grid-two{grid-template-columns:1fr}.tof-toolbar{grid-template-columns:1fr}.tof-status{white-space:normal}.tof-ingress-lists{grid-template-columns:1fr}.tof-ingress-list{border-right:0;border-bottom:1px solid var(--tof-border)}.tof-inventory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tof-preview-grid{grid-template-columns:1fr}.tof-preview-side{border-left:0;border-top:1px solid var(--tof-border)}.tof-sprint-gate{grid-template-columns:1fr}.tof-gate-state{justify-self:start}.tof-training-console,.tof-capture-facts-console,.tof-capture-facts-results{grid-template-columns:1fr}.tof-training-input,.tof-capture-facts-pane{border-right:0;border-bottom:1px solid var(--tof-border)}.tof-capture-facts-lists{border-left:0;border-top:1px solid var(--tof-border)}.tof-trace-auto-form{grid-template-columns:1fr}.tof-trace-auto-form .tof-firmware-file{grid-column:auto} }
+        @media (max-width:650px) { .tof-fact-grid{grid-template-columns:1fr}.tof-fact-card,.tof-fact-card:nth-child(2n),.tof-fact-card:nth-child(4n){border-right:0}.tof-tab-overview-head{align-items:flex-start;flex-direction:column}.tof-workbench-refresh{width:100%} }
+    </style>
+    <style id="tof-instrument-theme" media="not all">
+        .tof-workbench {
+            --tof-blue:#2563eb; --tof-blue-soft:#eff6ff; --tof-green:#15803d; --tof-green-soft:#f0fdf4;
+            --tof-yellow:#b45309; --tof-yellow-soft:#fffbeb; --tof-red:#b91c1c; --tof-red-soft:#fef2f2;
+            --tof-gray:#64748b; --tof-text:#172033; --tof-muted:#64748b; --tof-border:#dbe2ea;
+            --tof-panel:#fff; --tof-app:#f3f6f9; min-height:calc(100vh - 68px); height:calc(100vh - 68px);
+            padding:0; overflow:hidden; color:var(--tof-text); background:var(--tof-app);
+            font:14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;
+            display:grid; grid-template-rows:56px minmax(0,1fr);
+        }
+        .tof-workbench button,.tof-workbench input,.tof-workbench select,.tof-workbench textarea { font-family:inherit; }
+        .tof-head { height:56px; min-width:0; margin:0; padding:0 12px 0 14px; display:grid;
+            grid-template-columns:minmax(238px,.78fr) minmax(390px,1.42fr) auto; align-items:center; gap:12px; background:#fff;
+            border-bottom:1px solid var(--tof-border); box-shadow:0 1px 2px rgba(15,23,42,.04); z-index:4; }
+        .tof-brand { min-width:0; display:flex; align-items:center; gap:11px; }
+        .tof-brand-mark { width:30px; height:30px; display:grid; place-items:center; border-radius:6px;
+            background:#1d4ed8; color:#fff; font:700 12px/1 Consolas,monospace; letter-spacing:-.5px; }
+        .tof-brand-copy { min-width:0; }
+        .tof-head h1 { margin:0; color:#111827; font-size:16px; font-weight:700; white-space:nowrap; }
+        .tof-head p { margin:1px 0 0; color:var(--tof-muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tof-top-state { min-width:0; height:40px; display:grid; grid-template-columns:repeat(5,minmax(72px,1fr));
+            align-items:stretch; border:1px solid #dbe2ea; border-radius:5px; overflow:hidden; background:#f8fafc; }
+        .tof-state-pill { min-width:0; padding:5px 7px; display:grid; grid-template-columns:7px minmax(0,1fr);
+            grid-template-rows:auto auto; column-gap:6px; align-content:center; border-right:1px solid #e2e8f0; background:#f8fafc; }
+        .tof-state-pill:last-child { border-right:0; }
+        .tof-state-dot { grid-row:1 / span 2; align-self:center; width:7px; height:7px; border-radius:50%; background:#94a3b8; }
+        .tof-state-label { min-width:0; color:#94a3b8; font:600 9px/1.1 "Segoe UI","Microsoft YaHei UI",sans-serif;
+            letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tof-state-value { min-width:0; margin-top:2px; color:#475569; font:700 10px/1.15 Consolas,monospace;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tof-state-pill.tone-good { background:var(--tof-green-soft); } .tof-state-pill.tone-good .tof-state-dot { background:#22c55e; }
+        .tof-state-pill.tone-good .tof-state-value { color:var(--tof-green); }
+        .tof-state-pill.tone-warn { background:var(--tof-yellow-soft); } .tof-state-pill.tone-warn .tof-state-dot { background:#f59e0b; }
+        .tof-state-pill.tone-warn .tof-state-value { color:var(--tof-yellow); }
+        .tof-state-pill.tone-bad { background:var(--tof-red-soft); } .tof-state-pill.tone-bad .tof-state-dot { background:#ef4444; }
+        .tof-state-pill.tone-bad .tof-state-value { color:var(--tof-red); }
+        .tof-state-pill.tone-info { background:var(--tof-blue-soft); } .tof-state-pill.tone-info .tof-state-dot { background:#3b82f6; }
+        .tof-state-pill.tone-info .tof-state-value { color:#1d4ed8; }
+        .tof-primary-shortcut { height:34px; padding:0 13px; border:1px solid #1d4ed8; border-radius:4px;
+            background:#2563eb; color:#fff; cursor:pointer; font-size:12px; font-weight:700; box-shadow:0 1px 2px rgba(37,99,235,.18); }
+        .tof-primary-shortcut:hover { background:#1d4ed8; }
+        .tof-shell { min-height:0; display:grid; grid-template-columns:208px minmax(0,1fr) 300px; }
+        .tof-process-rail { min-height:0; overflow:auto; display:flex; flex-direction:column; background:#172033; border-right:1px solid #111827; }
+        .tof-rail-label { padding:12px 13px 7px; color:#8190a5; font-size:10px; font-weight:700; letter-spacing:.12em; }
+        .tof-flow-nav { display:flex; flex-direction:column; gap:2px; padding:0 8px; }
+        .tof-flow-step { width:100%; min-height:46px; padding:6px 8px; border:1px solid transparent; border-radius:5px;
+            display:grid; grid-template-columns:26px minmax(0,1fr) 8px; align-items:center; gap:7px; text-align:left;
+            background:transparent; color:#cbd5e1; cursor:pointer; }
+        .tof-flow-step:hover { background:#202c40; color:#f8fafc; }
+        .tof-flow-step[aria-current="step"] { border-color:#3b82f6; background:#203a63; color:#fff; box-shadow:inset 3px 0 0 #60a5fa; }
+        .tof-flow-index { width:24px; height:24px; display:grid; place-items:center; border-radius:5px;
+            background:#2b374a; color:#aab7c9; font:700 11px/1 Consolas,monospace; }
+        .tof-flow-step[aria-current="step"] .tof-flow-index { background:#2563eb; color:#fff; }
+        .tof-flow-copy { min-width:0; }
+        .tof-flow-copy strong { display:block; font-size:13px; line-height:1.25; }
+        .tof-flow-copy span { display:block; margin-top:2px; color:#8190a5; font-size:11px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tof-flow-step[aria-current="step"] .tof-flow-copy span { color:#bfdbfe; }
+        .tof-flow-state { width:7px; height:7px; border-radius:50%; background:#94a3b8; }
+        .tof-flow-step.tone-good .tof-flow-state { background:#22c55e; } .tof-flow-step.tone-warn .tof-flow-state { background:#f59e0b; }
+        .tof-flow-step.tone-bad .tof-flow-state { background:#ef4444; } .tof-flow-step.tone-info .tof-flow-state { background:#3b82f6; }
+        .tof-rail-safety { margin:auto 8px 10px; padding:9px 10px; border:1px solid #59451e; border-radius:4px; background:#2d291f; }
+        .tof-rail-safety strong { display:block; color:#fbbf24; font-size:11px; }
+        .tof-rail-safety span { display:block; margin-top:3px; color:#d6b76b; font-size:10px; line-height:1.4; }
+        .tof-main { min-width:0; min-height:0; overflow:auto; padding:10px 12px 20px; scrollbar-gutter:stable; }
+        .tof-context-strip { margin-bottom:8px; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr); gap:8px; }
+        .tof-truth-banner,.tof-sprint-gate { min-height:42px; margin:0; padding:7px 10px; border-radius:4px; box-shadow:none; }
+        .tof-truth-banner { display:block; border:1px solid #d8e0e9; background:#f8fafc; color:#475569; }
+        .tof-truth-banner strong { display:block; font-size:12px; } .tof-truth-banner span { display:block; margin-top:2px; color:#64748b; font-size:11px; }
+        .tof-sprint-gate { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; border:1px solid #93c5fd; border-left:3px solid #2563eb; background:#eff6ff; }
+        .tof-sprint-gate strong { color:#1e40af; font-size:12px; } .tof-sprint-gate span { margin-top:2px; color:#4b6b9a; font-size:11px; line-height:1.35; }
+        .tof-gate-state { align-self:center; padding:3px 7px; border:1px solid #fde68a; border-radius:999px; color:#92400e; background:#fffbeb; font-size:10px; }
+        .tof-tabs { position:sticky; top:-10px; z-index:3; min-height:40px; margin:0 0 8px; padding:4px; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; overflow:hidden;
+            border:1px solid var(--tof-border); border-radius:5px; background:rgba(255,255,255,.97); box-shadow:0 1px 2px rgba(15,23,42,.04); }
+        .tof-tab { min-width:0; min-height:34px; padding:5px 4px; border:1px solid transparent; border-radius:4px; color:#64748b; font-size:11px; font-weight:600; line-height:1.2; white-space:normal; }
+        .tof-tab:hover { color:#1f2937; background:#f1f5f9; }
+        .tof-tab[aria-selected="true"] { border-color:#bfdbfe; background:#eff6ff; color:#1d4ed8; }
+        .tof-tab-panel { min-width:0; }
+        .tof-tab-overview,.tof-section { margin:0 0 8px; border:1px solid var(--tof-border); border-radius:5px; background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.025); }
+        .tof-tab-overview { border-left:3px solid #60a5fa; }
+        .tof-tab-overview-head,.tof-section-head { min-height:38px; padding:7px 10px; border-bottom:1px solid #e7ebf0; background:#fbfcfe; }
+        .tof-tab-overview-head h2,.tof-section-head h2 { margin:0; color:#1f2937; font-size:13px; font-weight:700; }
+        .tof-tab-overview-head p,.tof-section-title span,.tof-section-head span { margin-top:2px; color:#64748b; font-size:11px; line-height:1.35; }
+        .tof-workbench-status,.tof-ingress-status { padding:6px 10px; border-bottom:1px solid #e7ebf0; background:#f8fafc; color:#1d4ed8; font:600 11px/1.45 Consolas,monospace; }
+        .tof-workbench-status.good,.tof-ingress-status.good,.tof-status.good { color:var(--tof-green); background:var(--tof-green-soft); }
+        .tof-workbench-status.warn { color:var(--tof-yellow); background:var(--tof-yellow-soft); }
+        .tof-workbench-status.bad,.tof-ingress-status.bad,.tof-status.bad { color:var(--tof-red); background:var(--tof-red-soft); }
+        .tof-inline-action,.tof-section-toggle { flex:0 0 auto; height:28px; padding:0 8px; border:1px solid #d6dee8; border-radius:4px; background:#fff; color:#475569; cursor:pointer; font-size:11px; }
+        .tof-inline-action:hover,.tof-section-toggle:hover { border-color:#93c5fd; color:#1d4ed8; }
+        .tof-tab-overview:not(.is-expanded) .tof-fact-grid { display:none; }
+        .tof-fact-grid { grid-template-columns:1fr; }
+        .tof-fact-card { min-height:0; padding:7px 10px; display:grid; grid-template-columns:120px minmax(0,1fr); gap:10px; border-right:0; border-bottom:1px solid #edf0f4; }
+        .tof-fact-card:last-child { border-bottom:0; } .tof-fact-card h3 { margin:0; color:#475569; font-size:11px; }
+        .tof-fact-card p { margin:0; color:#475569; font:11px/1.45 Consolas,monospace; } .tof-fact-card.blockers p { color:var(--tof-red); }
+        .tof-section.is-collapsed > :not(.tof-section-head) { display:none !important; }
+        .tof-section-head { gap:8px; } .tof-section-head > .tof-section-title,.tof-section-head > h2 { min-width:0; }
+        .tof-run-btn { min-height:32px; padding:6px 11px; border:1px solid #1d4ed8; border-radius:4px; background:#2563eb; color:#fff; font-size:12px; font-weight:650; }
+        .tof-run-btn:hover { background:#1d4ed8; } .tof-run-btn:disabled { cursor:not-allowed; opacity:.52; }
+        .tof-training-actions .tof-run-btn.secondary,.tof-run-btn.secondary { border-color:#cbd5e1; background:#fff; color:#475569; }
+        .tof-training-actions .tof-run-btn.secondary:hover,.tof-run-btn.secondary:hover { border-color:#93c5fd; color:#1d4ed8; background:#eff6ff; }
+        .tof-scan-btn { border-color:#047857; background:#059669; } .tof-scan-btn:hover { background:#047857; }
+        .tof-toolbar { min-height:40px; margin:0 0 8px; padding:4px 8px; border:1px solid var(--tof-border); border-radius:5px; background:#fff; }
+        .tof-runtime,.tof-status { color:#64748b; font-size:11px; } .tof-runtime code { color:#1d4ed8; }
+        .tof-profile-form,.tof-training-actions,.tof-trace-auto-form,.tof-inventory-filters { padding:7px 10px; gap:7px; }
+        .tof-inventory-filters { grid-template-columns:repeat(4,minmax(0,1fr)); }
+        .tof-profile-form input,.tof-profile-form select,.tof-inventory-filters select,.tof-inventory-filters input,
+        .tof-trace-auto-form select,.tof-trace-auto-form input { height:32px; padding:5px 8px; border:1px solid #d6dee8; border-radius:4px; background:#fff; color:#1f2937; font-size:12px; }
+        .tof-inventory-filters button { height:32px; border:1px solid #d6dee8; border-radius:4px; background:#fff; color:#475569; }
+        .tof-ingress-boundary,.tof-limit,.tof-trace-diagnostic { padding:7px 10px; border-bottom:1px solid #e7ebf0; background:#fffbeb; color:#92400e; font-size:11px; line-height:1.45; }
+        .tof-limit { background:#fff; color:#64748b; } .tof-limit strong { color:var(--tof-red); }
+        .tof-ingress-summary,.tof-replay-summary { background:#fff; }
+        .tof-ingress-metric,.tof-replay-metric { padding:7px 10px; border-color:#e7ebf0; }
+        .tof-ingress-metric span,.tof-replay-metric span { color:#64748b; font-size:10px; }
+        .tof-ingress-metric strong { margin-top:2px; color:#1f2937; font-size:15px; }
+        .tof-replay-metric strong { margin-top:2px; color:#1d4ed8; font-size:11px; }
+        .tof-ingress-identity { grid-template-columns:145px minmax(0,1fr); border-color:#e7ebf0; background:#fff; }
+        .tof-ingress-identity dt,.tof-ingress-identity dd,.tof-kv dt,.tof-kv dd { padding:5px 9px; border-color:#edf0f4; color:#475569; font-size:11px; }
+        .tof-ingress-identity dt,.tof-kv dt { color:#64748b; background:#fbfcfe; }
+        .tof-param-line { min-height:72px; padding:9px 10px; background:#fbfcfe; color:#1e3a5f; font:12px/1.5 Consolas,monospace; }
+        .tof-inventory-count { padding:6px 10px; border-color:#e7ebf0; background:#f8fafc; color:#1d4ed8; font-size:11px; }
+        .tof-dry-run-safety.good { color:var(--tof-green); border-color:#bbf7d0; background:var(--tof-green-soft); }
+        .tof-dry-run-safety.bad { color:var(--tof-red); border-color:#fecaca; background:var(--tof-red-soft); }
+        .tof-table-wrap { max-width:100%; overflow:auto; }
+        .tof-table { min-width:820px; color:#334155; font-size:12px; }
+        .tof-table th,.tof-table td { height:34px; padding:5px 8px; border-bottom:1px solid #e7ebf0; }
+        .tof-table th { position:sticky; top:0; z-index:1; color:#475569; background:#f8fafc; font-size:11px; }
+        .tof-action { background:#eff6ff; color:#1d4ed8; } .tof-match { color:var(--tof-green); }
+        .tof-training-console { grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr); }
+        .tof-training-input { border-color:#e7ebf0; }
+        .tof-training-actions input[type=file],.tof-trace-auto-form .tof-firmware-file { color:#64748b; font-size:11px; }
+        .tof-training-editor,.tof-preview-editor { min-height:190px; padding:9px 10px; border-color:#e7ebf0; background:#f8fafc; color:#1e3a5f; font:12px/1.5 Consolas,monospace; }
+        .tof-training-result { min-height:190px; max-height:430px; padding:9px 10px; background:#fbfcfe; color:#334155; font:12px/1.5 Consolas,monospace; }
+        .tof-capture-facts-console,.tof-capture-facts-pane,.tof-capture-facts-file,.tof-capture-facts-summary,.tof-capture-facts-summary > div,.tof-capture-facts-results,.tof-capture-facts-lists { border-color:#e7ebf0; }
+        .tof-capture-facts-pane h3 { padding:6px 10px; color:#334155; background:#fbfcfe; font-size:11px; }
+        .tof-capture-facts-actions { padding:7px 10px; gap:7px; border-color:#e7ebf0; }
+        .tof-capture-facts-actions input[type=file] { color:#64748b; font-size:11px; }
+        .tof-capture-facts-file { padding:6px 10px; color:#64748b; background:#f8fafc; }
+        .tof-capture-facts-editor { min-height:176px; padding:9px 10px; background:#f8fafc; color:#1e3a5f; font:12px/1.5 Consolas,monospace; }
+        .tof-capture-facts-summary > div { padding:6px 10px; }
+        .tof-capture-facts-summary dt { color:#64748b; }
+        .tof-capture-facts-summary dd { margin-top:2px; color:#1d4ed8; }
+        .tof-preview-editor { min-height:200px; } .tof-preview-side,.tof-contract-side { border-color:#e7ebf0; }
+        .tof-ingress-list { padding:7px 10px; border-color:#e7ebf0; } .tof-ingress-list h3 { color:#334155; font-size:11px; }
+        .tof-ingress-list ul { color:#64748b; font-size:11px; line-height:1.5; }
+        .tof-workflow { grid-template-columns:repeat(8,minmax(92px,1fr)); } .tof-step { min-width:92px; padding:8px; border-color:#e7ebf0; }
+        .tof-step-index { background:#eff6ff; color:#1d4ed8; } .tof-step-name { margin:5px 0 3px; color:#334155; font-size:11px; }
+        .tof-step-detail,.tof-step-state { font-size:10px; } .tof-step-state { color:var(--tof-green); } .tof-step-state.pending { color:var(--tof-yellow); }
+        .tof-qualification,.tof-q-item { border-color:#e7ebf0; } .tof-q-item span { color:var(--tof-yellow); }
+        .tof-auth-actions { padding:8px 10px; border-color:#e7ebf0; } .tof-auth-actions button { padding:5px 8px; border-color:#dbe2ea; background:#f1f5f9; color:#94a3b8; }
+        .tof-auth-note { color:#b45309; font-size:11px; }
+        .tof-evidence-rail { min-width:0; min-height:0; overflow:auto; background:#fff; border-left:1px solid var(--tof-border); }
+        .tof-evidence-head { padding:11px 12px; border-bottom:1px solid var(--tof-border); background:#fbfcfe; }
+        .tof-evidence-kicker { color:#2563eb; font:700 10px/1.2 Consolas,monospace; letter-spacing:.08em; }
+        .tof-evidence-head h2 { margin:4px 0 2px; color:#172033; font-size:14px; }
+        .tof-evidence-head p { margin:0; color:#64748b; font-size:11px; line-height:1.4; }
+        .tof-side-status { margin:9px 12px; padding:7px 8px; border:1px solid #bfdbfe; border-radius:4px; background:#eff6ff; color:#1d4ed8; font:600 11px/1.4 Consolas,monospace; overflow-wrap:anywhere; }
+        .tof-side-status.tone-good { border-color:#bbf7d0; background:#f0fdf4; color:#15803d; }
+        .tof-side-status.tone-warn { border-color:#fde68a; background:#fffbeb; color:#b45309; }
+        .tof-side-status.tone-bad { border-color:#fecaca; background:#fef2f2; color:#b91c1c; }
+        .tof-side-group { border-top:1px solid var(--tof-border); }
+        .tof-side-group summary { height:35px; padding:0 12px; display:flex; align-items:center; justify-content:space-between;
+            color:#334155; background:#fbfcfe; cursor:pointer; font-size:12px; font-weight:700; list-style:none; }
+        .tof-side-group summary::-webkit-details-marker { display:none; } .tof-side-group summary::after { content:"+"; color:#94a3b8; font:16px/1 Consolas; }
+        .tof-side-group[open] summary::after { content:"−"; }
+        .tof-side-list { margin:0; padding:0; }
+        .tof-side-row { display:grid; grid-template-columns:76px minmax(0,1fr); gap:7px; padding:7px 12px; border-top:1px solid #edf0f4; }
+        .tof-side-row dt,.tof-side-row dd { margin:0; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+        .tof-side-row dt { color:#64748b; } .tof-side-row dd { color:#334155; font-family:Consolas,monospace; }
+        .tof-side-blockers { margin:0; padding:8px 12px 11px 27px; color:#b91c1c; font-size:11px; line-height:1.5; }
+        .tof-side-blockers li + li { margin-top:4px; }
+        @media (min-width:1700px) { .tof-shell { grid-template-columns:216px minmax(0,1fr) 320px; } .tof-main { padding-left:14px; padding-right:14px; } }
+        @media (max-width:1220px) { .tof-shell { grid-template-columns:192px minmax(0,1fr) 270px; } .tof-context-strip { grid-template-columns:1fr; }
+            .tof-head { grid-template-columns:minmax(210px,.7fr) minmax(340px,1.3fr) auto; gap:8px; } .tof-state-pill { padding-left:5px; padding-right:5px; } }
+        @media (max-width:980px) { .tof-shell { grid-template-columns:184px minmax(0,1fr); } .tof-evidence-rail { display:none; } .tof-top-state { display:none; } .tof-head { grid-template-columns:minmax(0,1fr) auto; } }
+        @media (max-width:720px) { .tof-workbench { height:auto; min-height:100vh; overflow:visible; grid-template-rows:56px auto; } .tof-shell { display:block; }
+            .tof-process-rail { border-right:0; border-bottom:1px solid var(--tof-border); } .tof-flow-nav { flex-direction:row; overflow:auto; padding-bottom:7px; }
+            .tof-flow-step { flex:0 0 158px; } .tof-rail-safety { display:none; } .tof-main { overflow:visible; } .tof-head p { display:none; }
+            .tof-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .tof-inventory-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .tof-training-console,.tof-preview-grid,.tof-grid-two { grid-template-columns:1fr; } .tof-training-input { border-right:0; border-bottom:1px solid #e7ebf0; } }
+    </style>
+    <!-- 旧样式保留为组件兼容底座；V2 只负责统一骨架、层级与可读性。 -->
+    <!-- 独立预览和主上位机内嵌统一使用同一套全局皮肤；浏览器缓存由版本号隔离。 -->
+    <link rel="stylesheet" href="../css/style.css?v=20260527-i2-bias-live-1">
+    <link rel="stylesheet" href="../css/themes.css?v=20260317-global-protocol-hub-1">
+    <link rel="stylesheet" href="../css/themes_pro.css?v=20260317-global-protocol-hub-1">
+    <link rel="stylesheet" href="../css/theme_lite.css?v=20260317-global-protocol-hub-1">
+    <link rel="stylesheet" href="../css/tof_training_platform_v2.css?v=20260731-stage-flow-2">
+    <header class="tof-head" hidden>
+        <div class="tof-brand"><div class="tof-brand-mark">ToF</div><div class="tof-brand-copy"><h1>统一 ToF 标定与训练台</h1><p>采集 · 训练 · 回放 · 发布门禁</p></div></div>
+        <div class="tof-top-state" aria-label="设备、数据、Profile、公共 DLL 与当前任务状态">
+            <span id="tof-top-device" class="tof-state-pill tone-warn"><i class="tof-state-dot"></i><small class="tof-state-label">设备</small><b class="tof-state-value">未授权</b></span>
+            <span id="tof-top-data" class="tof-state-pill tone-warn"><i class="tof-state-dot"></i><small class="tof-state-label">数据批次</small><b class="tof-state-value">待准入</b></span>
+            <span id="tof-top-profile" class="tof-state-pill tone-warn"><i class="tof-state-dot"></i><small class="tof-state-label">PROFILE</small><b class="tof-state-value">未绑定</b></span>
+            <span id="tof-top-runtime" class="tof-state-pill tone-info"><i class="tof-state-dot"></i><small class="tof-state-label">DLL / ABI</small><b class="tof-state-value">检查中</b></span>
+            <span id="tof-top-task" class="tof-state-pill tone-info"><i class="tof-state-dot"></i><small class="tof-state-label">当前步骤</small><b class="tof-state-value">01 数据采集</b></span>
+        </div>
+        <button id="tof-primary-shortcut" class="tof-primary-shortcut" type="button">回归总览</button>
+    </header>
+    <div class="tof-shell">
+        <aside class="panel tof-process-rail tof-data-rail" aria-label="统一训练会话选择">
+            <div class="panel-header tof-rail-label"><span class="panel-title">三段数据池</span><small>AUTO ROUTER</small></div>
+            <div class="tabs tof-data-source-tabs" role="tablist" hidden>
+                <button class="tab-item" type="button" data-tof-data-source="live">实时</button>
+                <button class="tab-item active" type="button" data-tof-data-source="history" aria-selected="true">历史</button>
+                <button class="tab-item" type="button" data-tof-data-source="validation">验证</button>
+            </div>
+            <div class="tof-session-tools">
+                <input id="tof-session-search" class="input" type="search" placeholder="搜索会话名或编号" autocomplete="off">
+                <button id="tof-session-refresh" class="btn" type="button">刷新</button>
+            </div>
+            <div class="tof-session-actions" aria-label="当前三段会话操作">
+                <button id="tof-session-preview" class="btn" type="button" disabled>预览选中数据</button>
+                <button id="tof-session-regress" class="btn primary" type="button" disabled>一键回归选中数据</button>
+            </div>
+            <div class="tof-data-tree">
+                <div id="tof-session-current" class="tof-session-current">正在查询实时面板会话…</div>
+                <div id="tof-session-list" class="tof-session-list" role="listbox" aria-label="完整三段采集会话"></div>
+                <div id="tof-session-route-summary" class="tof-session-route-summary">统一数据池：自动实机完成后回绑新会话；选中既有完整三段会话后可单独只读回归。</div>
+                <div id="tof-data-tree-summary" class="tof-data-tree-summary">等待选择会话：位置 → 重复号 → S0/S1/S2</div>
+            </div>
+            <div class="tof-rail-safety"><strong>THREE-STAGE ROUTER</strong><span>一个数据池自动分配：实时任务自动建会话，历史任务只回归完整三段组；波形查看统一打开实时数据浮窗。</span></div>
+        </aside>
+        <main class="tof-main">
+            <div class="tof-context-strip">
+                <div class="tof-sprint-gate">
+                    <div class="tof-task-context">
+                        <div class="tof-task-heading"><strong id="tof-current-task-title">01 · 数据采集</strong><span id="tof-current-task-detail">等待后端返回采集、身份与准入事实。</span></div>
+                        <dl class="tof-step-contract" aria-label="当前步骤目标、必需输入和预期输出">
+                            <div><dt>目标</dt><dd id="tof-step-goal">形成可追溯的滑台 × 反射率 × S0/S1/S2 原子数据组</dd></div>
+                            <div><dt>输入</dt><dd id="tof-step-input">Profile 身份、位置真值、反射率、重复次数与设备事实</dd></div>
+                            <div><dt>输出</dt><dd id="tof-step-output">三段 FrameBundle、VersionChain 与采集准入结果</dd></div>
+                        </dl>
+                    </div>
+                    <div class="tof-gate-state">WAIT_AUTH / READ_ONLY</div>
+                </div>
+                <div class="tof-truth-banner"><strong id="tof-truth-title">仿真证据不可发布</strong><span id="tof-truth-detail">真实 T1 / V1 / Trace / F1 未闭合</span></div>
+            </div>
+            <div class="tof-step-viewport" aria-label="当前步骤工作区">
+    <nav class="tof-tabs tof-training-tabs" role="tablist" aria-label="统一 ToF 训练流程">
+        <button id="tof-tab-button-capture-admission" class="tof-tab" type="button" role="tab" aria-selected="true" aria-controls="tof-tab-capture-admission" data-tof-tab="capture-admission">01 分段策略及参数确认</button>
+        <button id="tof-tab-button-signal-judge" class="tof-tab" type="button" role="tab" aria-selected="false" aria-controls="tof-tab-signal-judge" data-tof-tab="signal-judge" tabindex="-1">02 信号判别</button>
+        <button id="tof-tab-button-distance-model" class="tof-tab" type="button" role="tab" aria-selected="false" aria-controls="tof-tab-distance-model" data-tof-tab="distance-model" tabindex="-1">03 拟合与补偿</button>
+        <button id="tof-tab-button-regression-release" class="tof-tab" type="button" role="tab" aria-selected="false" aria-controls="tof-tab-regression-release" data-tof-tab="regression-release" tabindex="-1">04 整体数据集回归与验证</button>
+    </nav>
+    <nav id="tof-subtabs" class="tof-subtabs" role="tablist" aria-label="当前训练阶段章节"></nav>
+    <section id="tof-tab-capture-admission" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-capture-admission" data-tof-tab-panel="capture-admission">
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>采集/导入与数据准入</h2><p>统一查看采集契约、Profile 冻结、离线任务包、事务预演和只读库存。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="capture-admission">刷新后端事实</button></div><div id="tof-workbench-status-capture-admission" class="tof-workbench-status">NOT_REFRESHED / 未执行任何设备动作</div><div id="tof-workbench-facts-capture-admission" class="tof-fact-grid" aria-label="采集与准入七类事实"></div></div>
+    <section class="panel tof-section tof-stage-workbench" id="tof-stage-calibration-plan">
+        <div class="panel-header tof-stage-tabbar"><strong class="panel-title">分段策略及参数确认</strong><span>最多5轮 · 最佳硬件工作点 + 三条跳段门限</span></div>
+        <div id="tof-stage-execution-bar" class="tof-stage-execution-bar" aria-label="分段闭环固定状态执行栏">
+            <div class="tof-stage-execution-row">
+                <select id="tof-stage-exec-source" hidden><option value="history">历史数据</option><option value="live">实时数据</option><option value="validation">验证数据</option></select>
+                <span>数据 <strong id="tof-stage-data-mode">自动分配</strong></span>
+                <label><span>执行方式</span><select id="tof-stage-exec-mode"><option value="auto">自动实机</option><option value="simulation">仿真演练</option><option value="manual">手动单步</option></select></label>
+                <span>会话 <strong id="tof-stage-current-session">--</strong></span>
+                <span>轮次 <strong id="tof-stage-round">0 / 5</strong></span>
+                <span>当前/最佳 <strong id="tof-stage-current-best">-- / --</strong></span>
+                <span>状态 <strong id="tof-stage-flow-status">IDLE</strong></span>
+                <button id="tof-stage-one-click" class="btn primary" type="button">一键自动执行</button>
+                <button id="tof-stage-pause" class="btn" type="button" disabled>暂停</button>
+                <button id="tof-stage-stop" class="btn danger" type="button" disabled>停止</button>
+                <details class="tof-stage-tools"><summary class="btn">工具</summary><div>
+                    <button id="tof-stage-open-voltage" class="btn" type="button">三段电压配置</button>
+                    <button id="tof-stage-open-slipway" class="btn" type="button">滑台测试</button>
+                    <button id="tof-stage-open-live-data" class="btn" type="button">在实时数据中查看</button>
+                    <button id="tof-stage-show-config" class="btn" type="button">高级配置</button>
+                </div></details>
+            </div>
+            <div class="tof-stage-progress"><ol id="tof-stage-progress-list"><li class="is-current" data-step="parameter">参数<small>冻结配置</small></li><li data-step="calibration">标定<small>电压工具</small></li><li data-step="capture">采集<small>滑台矩阵</small></li><li data-step="organize">整理<small>三段配对</small></li><li data-step="coverage">覆盖<small>锚点/盲区</small></li><li data-step="training">训练<small>三条门限</small></li><li data-step="replay">回放<small>递归选段</small></li><li data-step="compare">比较<small>保留最佳轮</small></li></ol><div id="tof-stage-progress-copy">历史模式：电压标定与滑台采集均为 SKIP；选择左侧三段会话后点“一键历史回放”。</div></div>
+            <div id="tof-stage-flow-guide" class="tof-stage-flow-guide" aria-label="分段策略自动闭环提示">
+                <article><b>怎么开始</b><span id="tof-stage-start-hint">左侧选择完整 S0/S1/S2 会话，确认初始参数后点击一键历史回放。</span></article>
+                <article><b>自动会做什么</b><span id="tof-stage-auto-hint">生成计划 → 整理三段组 → 覆盖分析 → 训练门限 → 状态机回放 → 记录最佳轮。</span></article>
+                <article><b>当前下一步</b><span id="tof-stage-next-hint">等待选择数据会话。</span></article>
+            </div>
+            <div class="tof-stage-runtime-strip"><span>数据路由 <strong id="tof-stage-route-state">WAIT_SESSION</strong></span><span>当前动作 <strong id="tof-stage-current-action">等待执行</strong></span><span>本次组/路由组 · 准入/阻塞/改善 <strong id="tof-stage-key-summary">-- / 等待数据 / --</strong></span></div>
+        </div>
+
+        <section class="tof-stage-tab-section" data-tof-stage-section="initial">
+            <div class="panel-header tof-section-head tof-stage-detail-head"><div class="tof-section-title"><h2>初始参数</h2><span>只定义本轮起点、物理盲区、覆盖锚点和调整边界</span></div><div class="tof-stage-section-actions"><button id="tof-stage-calibration-build" class="btn" type="button">确认并生成计划</button></div></div>
+            <div class="tof-ingress-boundary"><strong>硬约束：</strong>物理盲区不生成任务；每个有效位置强制采齐S0/S1/S2；S0/S1候选LD仅允许相对基准正负20；S2固定最高资源档。</div>
+            <div id="tof-stage-config-content" class="tof-stage-config-content">
+                <div id="tof-stage-config-fields" class="tof-matrix-command-bar tof-stage-config-fields">
+                    <label><span>物理盲区终点 mm</span><input id="tof-stage-blind-end" type="number" value="2000" min="0" step="100"><small>范围内不生成采集点</small></label>
+                    <label><span>有效采集起点 mm</span><input id="tof-stage-effective-start" type="number" value="3000" min="0" step="100"><small>S0区间起点；低于盲区时自动抬升</small></label>
+                    <label><span>每区间点数</span><input id="tof-stage-points-per-stage" type="number" value="5" min="3" max="20" step="1"><small>含区间起点和终点，其他点自动等距</small></label>
+                    <label><span>反射率 %</span><input id="tof-stage-reflectance" type="text" value="10"><small>可填写多个反射率，逗号分隔</small></label>
+                    <label class="tof-matrix-repeat"><span>每点重复</span><input id="tof-stage-repeat" type="number" value="3" min="1" max="100" step="1"><small>每次均采S0/S1/S2</small></label>
+                    <label><span>采集模式</span><select id="tof-stage-capture-mode"><option value="s0s1s2" selected>S0 → S1 → S2（训练）</option><option value="s0">只采 S0（诊断）</option><option value="s1">只采 S1（诊断）</option><option value="s2">只采 S2（诊断）</option><option value="s0s1">S0 → S1（诊断）</option></select><small>非完整三段只采集，不进入门限训练</small></label>
+                    <label><span>数据会话</span><input id="tof-stage-history-session" type="text" value="" readonly><small id="tof-stage-session-hint">自动实机会新建；历史回归从左侧选择</small></label>
+                </div>
+                <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>阶段</th><th>区间起点</th><th>覆盖锚点 mm</th><th>冗余 mm</th><th>区间终点</th><th>自动等距点 mm</th><th>基准 LD</th><th>候选 LD</th><th>固定 APD</th><th>调整规则</th></tr></thead><tbody>
+                    <tr><td>S0</td><td><output id="tof-stage-s0-start-preview" class="tof-stage-point-output">3000</output></td><td><input id="tof-stage-s0-anchor" type="number" value="12000"></td><td><input id="tof-stage-s0-redundancy" type="number" value="2000"></td><td><output id="tof-stage-s0-end-preview" class="tof-stage-point-output">14000</output></td><td><output id="tof-stage-s0-points-preview" class="tof-stage-point-output">3000, 5750, 8500, 11250, 14000</output></td><td><input id="tof-stage-s0-base-ld" type="number" value="11"></td><td><input id="tof-stage-s0-candidate-ld" type="number" value="11"></td><td><input id="tof-stage-s0-apd" type="number" value="120"></td><td>LD基准正负20；APD冻结</td></tr>
+                    <tr><td>S1</td><td><output id="tof-stage-s1-start-preview" class="tof-stage-point-output">12000</output></td><td><input id="tof-stage-s1-anchor" type="number" value="28000"></td><td><input id="tof-stage-s1-redundancy" type="number" value="2000"></td><td><output id="tof-stage-s1-end-preview" class="tof-stage-point-output">30000</output></td><td><output id="tof-stage-s1-points-preview" class="tof-stage-point-output">12000, 16500, 21000, 25500, 30000</output></td><td><input id="tof-stage-s1-base-ld" type="number" value="21"></td><td><input id="tof-stage-s1-candidate-ld" type="number" value="21"></td><td><input id="tof-stage-s1-apd" type="number" value="120"></td><td>LD基准正负20；APD冻结</td></tr>
+                    <tr><td>S2</td><td><output id="tof-stage-s2-start-preview" class="tof-stage-point-output">28000</output></td><td><input id="tof-stage-s2-anchor" type="number" value="35000"></td><td><input id="tof-stage-s2-redundancy" type="number" value="0"></td><td><output id="tof-stage-s2-end-preview" class="tof-stage-point-output">35000</output></td><td><output id="tof-stage-s2-points-preview" class="tof-stage-point-output">28000, 29750, 31500, 33250, 35000</output></td><td><input id="tof-stage-s2-base-ld" type="number" value="60"></td><td><input id="tof-stage-s2-candidate-ld" type="number" value="60" readonly></td><td><input id="tof-stage-s2-apd" type="number" value="120"></td><td>LD固定最高档；APD冻结</td></tr>
+                </tbody></table></div>
+                <div id="tof-stage-position-preview" class="tof-ingress-boundary"><strong>滑台执行预览：</strong>等待计算自动等距点。</div>
+            </div>
+            <div id="tof-stage-calibration-status" class="tof-ingress-status">NOT_RUN / 自动实机会新建会话；历史数据从左侧单独回归</div>
+            <dl id="tof-stage-calibration-summary" class="tof-ingress-identity"><dt>计划状态</dt><dd>NOT_GENERATED</dd></dl>
+        </section>
+
+        <section class="tof-stage-tab-section" data-tof-stage-section="coverage" hidden>
+            <div class="panel-header tof-section-head tof-stage-detail-head"><div class="tof-section-title"><h2>数据与覆盖分析</h2><span>只看公共C输出的结构化特征与S0/S1/S2覆盖，不在训练台重复画原始波形</span></div><div class="tof-stage-section-actions"><select id="tof-stage-coverage-metric"><option value="height_adc">height_adc</option><option value="freq_raw">freq_raw</option><option value="usable">覆盖状态</option></select><button id="tof-stage-calibration-history" class="btn" type="button">执行覆盖分析</button></div></div>
+            <div id="tof-stage-coverage-grid" class="tof-coverage-grid"><article data-stage="S0"><header><strong>S0覆盖</strong><span>等待数据</span></header><div class="tof-coverage-placeholder">距离 × 强度</div></article><article data-stage="S1"><header><strong>S1覆盖</strong><span>等待数据</span></header><div class="tof-coverage-placeholder">距离 × 强度</div></article><article data-stage="S2"><header><strong>S2覆盖</strong><span>等待数据</span></header><div class="tof-coverage-placeholder">距离 × 强度</div></article></div>
+            <div class="tof-stage-metrics"><div><span>本次组 / 路由组 · 重复</span><strong id="tof-metric-groups">--</strong></div><div><span>S2前峰屏蔽</span><strong id="tof-metric-s2-mask">--</strong></div><div><span>字段候选 / 可训练</span><strong id="tof-metric-gates">0 / 0</strong></div><div><span>证据与准入</span><strong id="tof-metric-evidence">NOT_RUN</strong></div></div>
+            <div id="tof-stage-s2-mask-result" class="tof-ingress-boundary"><strong>S2搜索屏蔽：</strong><span>等待远端S2完整波形回归</span><small>结果将明确显示忽略bin范围和第一可搜索点。</small></div>
+            <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>阶段</th><th>覆盖结论</th><th>LD范围</th><th>锚点/冗余</th><th>下一动作</th></tr></thead><tbody id="tof-stage-calibration-coverage"><tr><td colspan="5">尚未执行覆盖分析</td></tr></tbody></table></div>
+            <details><summary>S2前部固定杂散峰、缺失组和递归事实</summary><pre id="tof-stage-calibration-detail" class="tof-training-result">尚未运行</pre></details>
+        </section>
+
+        <section class="tof-stage-tab-section" data-tof-stage-section="training" hidden>
+            <div class="panel-header tof-section-head tof-stage-detail-head"><div class="tof-section-title"><h2>门限训练与同步</h2><span>仅提取S0→S1、S0→S2、S1→S2；调频使用实际整数height_adc + freq_raw</span></div><div class="tof-stage-section-actions"><button id="tof-stage-show-params" class="btn" type="button">候选参数浮窗</button></div></div>
+            <div class="tof-stage-result-grid tof-policy-result-grid"><section class="panel tof-result-panel tof-boundary-panel"><header class="panel-header"><strong>二维跳段边界</strong><span>频率边界向上增加10%冗余</span></header><div id="tof-stage-boundary-view" class="tof-boundary-placeholder"><span>等待三段数据</span><small>距离和反射率只作为离线标签，不进入MCU在线判断</small></div></section><section class="panel tof-result-panel"><header class="panel-header"><strong>状态机回放</strong><span>S0可跳S1/S2；S1只跳S2</span></header><div id="tof-stage-replay-summary" class="tof-replay-compact">NOT_RUN</div></section></div>
+            <div id="tof-stage-public-c-summary" class="tof-ingress-boundary"><strong>公共C执行：</strong><span>NOT_RUN</span><small>等待完整同帧S0/S1/S2事务</small></div>
+            <details open><summary>公共C模块结果与RangeTrace</summary><pre id="tof-stage-public-c-detail" class="tof-training-result">尚未运行</pre></details>
+            <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>边界</th><th>当前公共参数</th><th>本轮候选</th><th>公共C波形证据</th><th>状态</th></tr></thead><tbody id="tof-stage-policy-body"><tr><td colspan="5">尚未提取</td></tr></tbody></table></div>
+            <div class="tof-stage-sync-bar"><span id="tof-stage-sync-status">先快速回归形成候选；审核后只更新公共Profile中的三条STG2门限。</span><input id="tof-stage-public-reviewer" type="text" maxlength="128" autocomplete="off" placeholder="审核人（姓名或工号）"><label><input id="tof-stage-public-approved" type="checkbox">已核对三条当前值与候选值</label><button id="tof-stage-fast-regression" class="btn" type="button">快速回归门限</button><button id="tof-stage-commit-public-policy" class="btn primary" type="button" disabled>审核并更新公共C参数</button></div>
+            <div id="tof-stage-derived-status" class="tof-ingress-boundary"><strong>三端派生：</strong><span>等待读取公共参数源</span><small>i2保留高度＋频率；J58只复用高度门并关闭频率轴。</small></div>
+        </section>
+
+        <section class="tof-stage-tab-section" data-tof-stage-section="history" hidden>
+            <div class="panel-header tof-section-head tof-stage-detail-head"><div class="tof-section-title"><h2>闭环记录</h2><span>记录每轮参数、数据、覆盖、门限、改善和停止原因</span></div><div class="tof-stage-section-actions"><button id="tof-stage-export-history" class="btn" type="button">导出记录</button></div></div>
+            <div class="tof-closure-summary"><span>当前轮 <strong id="tof-closure-current-round">0 / 5</strong></span><span>合格最佳轮 <strong id="tof-closure-best-round">无合格轮</strong></span><span>流程 / 训练状态 <strong id="tof-closure-state">IDLE</strong></span><span>相对上轮 <strong id="tof-closure-improvement">--</strong></span></div>
+            <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>轮次</th><th>会话</th><th>S0/S1/S2 LD</th><th>本次/路由完整组</th><th>三段覆盖</th><th>字段候选/训练门限</th><th>相对上轮</th><th>决策</th></tr></thead><tbody id="tof-closure-round-body"><tr><td colspan="8">尚无闭环轮次</td></tr></tbody></table></div>
+            <div id="tof-closure-trend" class="tof-closure-trend">趋势将在两轮及以上时显示；不使用虚构的改善值。</div>
+            <details class="tof-stage-run-log" open><summary>流程记录</summary><ol id="tof-stage-run-log"><li>流程：选数据 → 参数计划 → 覆盖分析 → 门限训练 → 递归回放 → 记录最佳轮；历史模式自动跳过电压和滑台。</li></ol></details>
+        </section>
+    </section>
+    <div id="tof-stage-config-drawer" class="tof-stage-drawer modal-overlay" hidden><div class="tof-stage-overlay" data-tof-stage-close></div><aside class="modal-card"><header class="modal-header"><strong>高级配置</strong><button class="close-btn" type="button" data-tof-stage-close>×</button></header><div id="tof-stage-config-slot" class="modal-body"></div><footer class="modal-footer"><button class="btn" type="button" data-tof-stage-close>完成</button></footer></aside></div>
+    <div id="tof-stage-param-dialog" class="tof-stage-dialog modal-overlay" hidden><div class="tof-stage-overlay" data-tof-param-close></div><section class="modal-card"><header class="modal-header"><strong>分段候选参数</strong><button class="close-btn" type="button" data-tof-param-close>×</button></header><table><thead><tr><th>边界</th><th>height_adc</th><th>freq原始</th><th>freq +10%</th></tr></thead><tbody id="tof-stage-param-body"><tr><td colspan="4">尚未回放</td></tr></tbody></table><div id="tof-stage-param-note">H1公共C波形诊断候选不可发布</div></section></div>
+    <section id="tof-profile-validation-section" class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>权威 Profile 离线校验</h2><span>文件内部身份与配方单外部 SHA 双重绑定；校验成功仍不会自动发布或写设备</span></div></div>
+        <div class="tof-profile-form"><input id="tof-profile-file" type="file" accept=".json,application/json"><input id="tof-profile-sha256" type="text" maxlength="64" placeholder="输入配方单保存的 64 位 Profile SHA-256"><button id="tof-validate-profile" class="tof-run-btn" type="button">校验并预览</button></div>
+        <div id="tof-profile-status" class="tof-ingress-status">尚未选择 Profile 快照</div>
+        <dl id="tof-profile-identity" class="tof-ingress-identity"><dt>冻结资格</dt><dd>未校验</dd></dl>
+        <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>路由</th><th>模型</th><th>输入位</th><th>参数块</th><th>参数 SHA-256</th></tr></thead><tbody id="tof-profile-models"><tr><td colspan="5">校验后显示普通/饱和模型路由</td></tr></tbody></table></div>
+    </section>
+    <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>固件只读 C99 Profile 候选包</h2><span>把已校验快照转换为 i2/J58 的 C/H/INC/Manifest；下载后仍需人工加入 Keil 工程并编译验证</span></div><button id="tof-build-firmware-profile-export" class="tof-run-btn" type="button">生成候选包</button></div>
+        <div class="tof-profile-review" aria-label="固件只读 Profile 人工审核门">
+            <select id="tof-firmware-profile-target" aria-label="固件候选包目标"><option value="i2">i2 调频固件</option><option value="j58">J58 调压固件</option></select>
+            <input id="tof-firmware-profile-reviewer" type="text" maxlength="128" autocomplete="off" spellcheck="false" placeholder="审核人（姓名或工号）" aria-label="固件候选包审核人">
+            <label class="tof-profile-review-confirm" for="tof-firmware-profile-review-approved"><input id="tof-firmware-profile-review-approved" type="checkbox"><span>我已核对目标、Profile SHA-256、CRC32 和版本，并批准安装只读固件 Provider</span></label>
+        </div>
+        <div class="tof-ingress-boundary"><strong>安全边界：</strong>SHA-256、CRC32 和版本自动取自上方已校验 Profile；只在内存生成下载内容，不写固件工程、不连接设备、不移动滑台、不写数据库、不写 Flash。</div>
+        <div id="tof-firmware-profile-export-status" class="tof-ingress-status">请先完成上方权威 Profile 校验</div>
+        <dl id="tof-firmware-profile-export-summary" class="tof-ingress-identity"><dt>候选状态</dt><dd>NOT_GENERATED</dd></dl>
+        <div class="tof-ingress-list"><h3>可下载文件</h3><ul id="tof-firmware-profile-files"><li>未生成 C/H/INC/Manifest</li></ul></div>
+        <div class="tof-profile-install-head">
+            <div><h3>Provider 工程安装</h3><span>先只读预检候选四件套、工程摘要和唯一源条目；写入后仍需单独编译验证</span></div>
+            <div class="tof-profile-install-actions"><button id="tof-preflight-firmware-profile-install" class="tof-run-btn secondary" type="button" disabled>只读预检</button><button id="tof-install-firmware-profile-package" class="tof-run-btn" type="button" disabled>写入固件工程</button></div>
+        </div>
+        <div class="tof-profile-install-auth" aria-label="固件 Provider 工程写入授权">
+            <input id="tof-firmware-profile-install-operator" type="text" maxlength="128" autocomplete="off" spellcheck="false" placeholder="安装操作者（姓名或工号）" aria-label="固件 Provider 安装操作者">
+            <label for="tof-firmware-profile-install-approved"><input id="tof-firmware-profile-install-approved" type="checkbox"><span>我授权把当前审核候选四件套写入目标固件工程（AUTHORIZE_INSTALL_READ_ONLY_TOF_PROFILE_PROVIDER）</span></label>
+        </div>
+        <div id="tof-firmware-profile-install-status" class="tof-ingress-status">WAIT_CANDIDATE / 尚无可预检候选包</div>
+        <dl id="tof-firmware-profile-install-summary" class="tof-ingress-identity"><dt>安装状态</dt><dd>NOT_PREFLIGHTED</dd></dl>
+        <div class="tof-ingress-boundary"><strong>安装边界：</strong>预检零写入；正式安装会备份并原子更新 C/H/INC/Manifest 与 Keil 源条目，但不启用 Shadow、不编译、不连接设备、不写 Flash。候选、工程或操作者变化都会使旧计划与授权失效。</div>
+    </section>
+    <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>新三段采集契约</h2><span>S0发起前冻结身份与配置；现场actual字段只能由采集结果提供</span></div><button id="tof-check-capture-contract" class="tof-run-btn" type="button">检查三段采集契约</button></div>
+        <div class="tof-ingress-boundary"><strong>边界：</strong>本预检只检查代码链和缺失输入，不连接设备、不移动滑台、不写数据库，也不创建真实T1。</div>
+        <div id="tof-capture-contract-status" class="tof-ingress-status">尚未预检</div>
+        <div class="tof-contract-grid"><div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>步骤</th><th>实现</th><th>运行状态</th><th>输出</th></tr></thead><tbody id="tof-capture-contract-flow"><tr><td colspan="4">点击上方按钮检查</td></tr></tbody></table></div><div class="tof-contract-side"><h3>正式采集阻塞项</h3><ul id="tof-capture-contract-blockers"><li>尚未预检</li></ul><h3>每段必须实测返回</h3><ul id="tof-capture-contract-actual"><li>尚未预检</li></ul></div></div>
+    </section>
+    <section class="tof-section" aria-labelledby="tof-capture-facts-title">
+        <div class="tof-section-head"><div class="tof-section-title"><h2 id="tof-capture-facts-title">TCF1采集事实导入与仿真</h2><span>浏览器只传输 TCF1；解码、CRC、三段一致性与事实准入全部由后端严格执行</span></div><span>STRICT / READ_ONLY</span></div>
+        <div class="tof-ingress-boundary"><strong>安全边界：</strong>仿真固定标记 SYNTHETIC_ONLY / NEVER_RELEASE；command_sent=false；device_connected=false；slipway_moved=false；capture_started=false；production_database_written=false；flash_written=false；training_started=false；regression_started=false；release_eligible=false。</div>
+        <div class="tof-capture-facts-console">
+            <div class="tof-capture-facts-pane">
+                <h3>严格导入 · TCF1 .bin + 冻结上下文</h3>
+                <div class="tof-capture-facts-actions"><input id="tof-capture-facts-wire-file" type="file" accept=".bin,application/octet-stream"><button id="tof-capture-facts-use-profile" class="tof-run-btn secondary" type="button">带入已校验Profile身份</button><button id="tof-import-capture-facts" class="tof-run-btn" type="button">严格导入</button></div>
+                <div id="tof-capture-facts-file-status" class="tof-capture-facts-file">未选择 .bin；单文件上限 16 MiB</div>
+                <textarea id="tof-capture-facts-context" class="tof-capture-facts-editor" spellcheck="false" aria-label="TCF1 严格导入上下文 JSON"></textarea>
+            </div>
+            <div class="tof-capture-facts-pane">
+                <h3>合成观测 · 仅验证控制与接口</h3>
+                <div class="tof-capture-facts-actions"><button id="tof-load-capture-facts-simulation-template" class="tof-run-btn secondary" type="button">载入合成模板</button><button id="tof-run-capture-facts-simulation" class="tof-run-btn" type="button">运行仿真</button><button id="tof-download-capture-facts-wire" class="tof-run-btn secondary" type="button" disabled>下载TCF1</button></div>
+                <div class="tof-capture-facts-file">模板不含距离结论；生成 wire 只能作为 SYNTHETIC_ONLY 接口证据</div>
+                <textarea id="tof-capture-facts-simulation" class="tof-capture-facts-editor" spellcheck="false" aria-label="TCF1 合成观测 JSON"></textarea>
+            </div>
+        </div>
+        <div id="tof-capture-facts-status" class="tof-ingress-status bad">BLOCKED / 请显式填写 capture_plan、version_chain、expected_request_id，并选择 .bin 或运行合成仿真</div>
+        <dl id="tof-capture-facts-summary" class="tof-capture-facts-summary"><div><dt>准入状态</dt><dd>BLOCKED</dd></div><div><dt>证据等级</dt><dd>NOT_RUN</dd></div><div><dt>Wire</dt><dd>NOT_AVAILABLE</dd></div><div><dt>安全与发布</dt><dd>all actions=false</dd></div></dl>
+        <div class="tof-capture-facts-results">
+            <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>阶段</th><th>sequence</th><th>request</th><th>semantics</th><th>sample_count</th><th>CRC（payload / header / record）</th></tr></thead><tbody id="tof-capture-facts-stage-body"><tr><td>S0</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr><tr><td>S1</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr><tr><td>S2</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr></tbody></table></div>
+            <div class="tof-capture-facts-lists"><div class="tof-ingress-list"><h3>missing_fields</h3><ul id="tof-capture-facts-missing-fields"><li>尚未执行</li></ul></div><div class="tof-ingress-list"><h3>issues</h3><ul id="tof-capture-facts-issues"><li>尚未执行</li></ul></div></div>
+        </div>
+    </section>
+    <section class="tof-section tof-device-session" aria-labelledby="tof-device-session-title">
+        <div class="tof-section-head">
+            <div class="tof-section-title">
+                <h2 id="tof-device-session-title">真实设备三段采集会话</h2>
+                <span>复用当前串口，按 AF → E9 → S0/S1/S2 → E9关闭 → EB 的冻结顺序接收 TCF1</span>
+            </div>
+            <span id="tof-device-session-badge" class="tof-device-session-badge tone-warn">WAIT_AUTH</span>
+        </div>
+        <div class="tof-ingress-boundary"><strong>显式授权：</strong>页面初始化和“只读计划”均保持零设备写入；只有三项授权全部勾选并输入固定确认文本后，真实执行按钮才会解锁。会话不创建串口连接、不移动滑台、不写正式数据库、不写 Flash，也不自动提升为 T1。</div>
+        <div class="tof-device-session-grid">
+            <div class="tof-device-session-request">
+                <div class="tof-device-session-toolbar">
+                    <button id="tof-device-session-use-context" class="tof-run-btn secondary" type="button">带入当前采集上下文</button>
+                    <button id="tof-plan-device-session" class="tof-run-btn secondary" type="button">生成只读计划</button>
+                    <button id="tof-run-device-session" class="tof-run-btn danger" type="button" disabled>执行真实三段采集</button>
+                </div>
+                <textarea id="tof-device-session-request" class="tof-capture-facts-editor tof-device-session-editor" spellcheck="false" aria-label="真实设备三段采集会话请求 JSON"></textarea>
+                <fieldset class="tof-device-session-auth">
+                    <legend>真实设备动作授权</legend>
+                    <label><input id="tof-device-allow-device" type="checkbox">允许使用当前已连接设备</label>
+                    <label><input id="tof-device-allow-command" type="checkbox">允许发送冻结命令序列</label>
+                    <label><input id="tof-device-allow-capture" type="checkbox">允许强制采集 S0/S1/S2</label>
+                    <label class="tof-device-session-confirm" for="tof-device-session-confirmation">确认文本
+                        <input id="tof-device-session-confirmation" type="text" autocomplete="off" spellcheck="false" placeholder="AUTHORIZE_CAPTURE_FACTS_DEVICE_SESSION">
+                    </label>
+                </fieldset>
+            </div>
+            <div class="tof-device-session-monitor">
+                <div id="tof-device-session-status" class="tof-ingress-status bad">WAIT_AUTH / 尚未生成计划；未发送任何设备命令</div>
+                <ol id="tof-device-session-timeline" class="tof-device-session-timeline" aria-label="真实设备三段会话状态机">
+                    <li data-device-session-step="ENTER_AF"><span>01</span><strong>进入采集模式</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="ENABLE_E9"><span>02</span><strong>打开 TCF1 输出</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="CAPTURE_S0"><span>03</span><strong>强制采集 S0</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="CAPTURE_S1"><span>04</span><strong>强制采集 S1</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="CAPTURE_S2"><span>05</span><strong>强制采集 S2</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="DISABLE_E9"><span>06</span><strong>关闭 TCF1 输出</strong><em>NOT_RUN</em></li>
+                    <li data-device-session-step="EXIT_EB"><span>07</span><strong>退出采集模式</strong><em>NOT_RUN</em></li>
+                </ol>
+                <dl id="tof-device-session-summary" class="tof-ingress-identity">
+                    <dt>会话模式</dt><dd>WAIT_AUTH</dd>
+                    <dt>Request / 三段</dt><dd>NOT_BOUND / 0 of 3</dd>
+                    <dt>命令与采集</dt><dd>command_sent=false / capture_started=false</dd>
+                    <dt>清理与发布</dt><dd>cleanup=NOT_RUN / release=false</dd>
+                </dl>
+                <div class="tof-ingress-list tof-device-session-issues"><h3>会话问题与阻塞</h3><ul id="tof-device-session-issues"><li>等待只读计划或显式授权</li></ul></div>
+                <details class="tof-device-session-raw"><summary>查看后端原始会话事实</summary><pre id="tof-device-session-result" class="tof-training-result">尚未调用设备会话接口。</pre></details>
+            </div>
+        </div>
+    </section>
+    <section class="tof-section tof-matrix-workspace" aria-labelledby="tof-matrix-title">
+        <div class="tof-section-head tof-matrix-head">
+            <div class="tof-section-title"><h2 id="tof-matrix-title">滑台 × 多反射率 × 强制三段采集矩阵</h2><span>一次设置位置、反射率和重复次数；每个真值组按 S0 → S1 → S2 原子采集</span></div>
+            <div class="tof-matrix-head-actions"><span id="tof-matrix-gate" class="tof-device-session-badge tone-warn">WAIT_CONTRACT</span><button id="tof-build-slipway-dry-run-package" class="tof-run-btn" type="button">生成采集计划</button><button id="tof-run-matrix-simulation" class="tof-run-btn secondary" type="button" disabled>仿真状态机</button><button id="tof-run-matrix-device" class="tof-run-btn danger" type="button" disabled title="等待计划、现场模板、逐组事实与矩阵授权全部闭合">执行整批</button></div>
+        </div>
+        <div class="tof-matrix-command-bar" aria-label="采集矩阵主要参数">
+            <label><span>位置 mm</span><input id="tof-matrix-positions" type="text" value="1000, 10000, 25000" inputmode="decimal" autocomplete="off" spellcheck="false"><small>逗号分隔，按输入顺序运行</small></label>
+            <label><span>反射率 %</span><input id="tof-matrix-reflectances" type="text" value="10, 90" inputmode="decimal" autocomplete="off" spellcheck="false"><small>默认 10/90；最终能力以后端为准</small></label>
+            <label class="tof-matrix-repeat"><span>每点重复</span><input id="tof-matrix-repeats" type="number" value="3" min="1" max="1000" step="1"><small>每次均强制采 S0/S1/S2</small></label>
+            <button id="tof-apply-matrix-inputs" class="tof-run-btn secondary" type="button">应用到计划</button>
+        </div>
+        <div class="tof-matrix-live" aria-label="采集矩阵运行状态">
+            <div class="tof-matrix-live-primary">
+                <div class="tof-matrix-state-line"><span>矩阵状态</span><strong id="tof-matrix-state" aria-live="polite">NOT_PLANNED</strong><em id="tof-matrix-progress-text">0 / 0 组</em></div>
+                <div class="tof-matrix-progress" role="progressbar" aria-label="采集矩阵进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="tof-matrix-progress-bar"></i></div>
+                <div class="tof-matrix-facts">
+                    <div><span>计划位置</span><strong id="tof-matrix-planned-position">-- mm</strong></div>
+                    <div><span>滑台实测</span><strong id="tof-matrix-actual-position">等待回读</strong></div>
+                    <div><span>计划反射率</span><strong id="tof-matrix-planned-reflectance">-- %</strong></div>
+                    <div><span>反射率实测</span><strong id="tof-matrix-actual-reflectance">等待反馈/人工确认</strong></div>
+                </div>
+                <div id="tof-matrix-fact-provenance" class="tof-matrix-fact-provenance">事实来源：等待滑台、转靶与逐组现场事实；POSITION_MAPPED 仅表示转靶脉冲位置映射，不是光学实测。</div>
+            </div>
+            <div class="tof-matrix-stages" aria-label="当前真值组三段状态">
+                <div data-matrix-stage="S0"><span>S0</span><strong>WAIT</strong><small>预测距</small></div>
+                <div data-matrix-stage="S1"><span>S1</span><strong>WAIT</strong><small>承接段</small></div>
+                <div data-matrix-stage="S2"><span>S2</span><strong>WAIT</strong><small>最终段</small></div>
+            </div>
+        </div>
+        <div id="tof-slipway-dry-run-safety" class="tof-ingress-boundary tof-dry-run-safety"><strong>安全边界：</strong>command_sent=false；device_connected=false；slipway_moved=false；capture_started=false；production_database_written=false；release_eligible=false。</div>
+        <div id="tof-slipway-dry-run-status" class="tof-ingress-status">请先完成权威 Profile 校验，再复核采集矩阵并生成离线任务包</div>
+        <details class="tof-matrix-advanced">
+            <summary><span>高级计划、现场合同与授权</span><small>JSON、Profile、现场版本链、逐组事实与独立矩阵授权</small></summary>
+            <div class="tof-matrix-advanced-plan">
+                <div class="tof-matrix-contract-pane"><h3>只读采集计划 JSON</h3><textarea id="tof-slipway-dry-run-request" class="tof-preview-editor" spellcheck="false" aria-label="滑台三段采集 dry-run 请求 JSON"></textarea></div>
+                <div class="tof-preview-side"><dl id="tof-slipway-dry-run-summary" class="tof-ingress-identity"><dt>Profile绑定</dt><dd>NOT_VALIDATED</dd><dt>任务包ID</dt><dd>NOT_CREATED</dd><dt>组数 / 命令意图数</dt><dd>0 / 0</dd><dt>资格</dt><dd>T1/V1/F1 = NOT_RUN</dd></dl><div class="tof-ingress-list"><h3>任务包问题</h3><ul id="tof-slipway-dry-run-issues"><li>尚未生成</li></ul></div></div>
+            </div>
+            <div class="tof-matrix-contract-shell" aria-labelledby="tof-matrix-contract-title">
+                <div class="tof-matrix-contract-head"><div><h3 id="tof-matrix-contract-title">真实矩阵执行合同 · schema_version=1</h3><p>Profile 身份来自已校验快照；现场 VersionChain 必须由操作者明确确认。页面不会把 version_chain_candidate、planned_position、滑台 actual 或 truth 互相复制。</p></div><span id="tof-matrix-contract-status" class="tof-device-session-badge tone-warn" role="status" aria-live="polite">BLOCKED</span></div>
+                <div class="tof-matrix-contract-grid">
+                    <section class="tof-matrix-contract-pane" aria-labelledby="tof-matrix-template-title">
+                        <h3 id="tof-matrix-template-title">capture_session_template</h3>
+                        <dl class="tof-matrix-contract-summary"><div><dt>Profile 模板身份</dt><dd id="tof-matrix-template-profile">NOT_BOUND</dd></div><div><dt>现场版本链</dt><dd id="tof-matrix-version-chain-state">NOT_CONFIRMED</dd></div></dl>
+                        <div class="tof-matrix-timeouts"><label><span>ACK 超时 ms</span><input id="tof-matrix-ack-timeout" type="number" value="1500" min="10" max="10000" step="1"></label><label><span>阶段超时 ms</span><input id="tof-matrix-stage-timeout" type="number" value="15000" min="100" max="120000" step="1"></label></div>
+                        <label class="tof-matrix-editor-label" for="tof-matrix-version-chain">现场 VersionChain JSON（不是候选值）</label>
+                        <textarea id="tof-matrix-version-chain" class="tof-matrix-contract-editor" spellcheck="false" aria-label="真实矩阵现场版本链 JSON"></textarea>
+                        <label class="tof-matrix-version-confirm"><input id="tof-matrix-version-chain-confirmed" type="checkbox">我已从现场设备/运行环境核对以上版本链，确认它是 actual，而不是候选自动值</label>
+                    </section>
+                    <section class="tof-matrix-contract-pane" aria-labelledby="tof-matrix-facts-title">
+                        <div class="tof-matrix-pane-head"><h3 id="tof-matrix-facts-title">group_facts · 每个 truth_group_id + repeat_id</h3><button id="tof-matrix-sync-group-facts" class="tof-run-btn secondary" type="button">按计划同步组身份</button></div>
+                        <div class="tof-matrix-fact-tools"><input id="tof-matrix-batch-temperature" type="number" min="-100000" max="200000" step="1" placeholder="统一温度 millic（可选）"><input id="tof-matrix-batch-truth-source" type="text" autocomplete="off" spellcheck="false" placeholder="统一 truth_source（可选）"><input id="tof-matrix-batch-temperature-source" type="text" autocomplete="off" spellcheck="false" placeholder="统一 temperature_source（可选）"><button id="tof-matrix-apply-fact-batch" class="tof-run-btn secondary" type="button">批量应用显式值</button></div>
+                        <div class="tof-matrix-facts-note">truth_mm 必须逐组明确填写或导入；同步组身份不会从 planned_position 或滑台 actual 推导 truth。</div>
+                        <textarea id="tof-matrix-group-facts" class="tof-matrix-contract-editor tof-matrix-facts-editor" spellcheck="false" aria-label="真实矩阵逐组现场事实 JSON 数组"></textarea>
+                        <div id="tof-matrix-group-fact-count" class="tof-matrix-contract-count">完整事实 0 / 0 组</div>
+                    </section>
+                </div>
+                <fieldset class="tof-matrix-authorization">
+                    <legend>独立矩阵 authorization（单组 device_session_authorization 由服务端在本门通过后内部生成）</legend>
+                    <label><input id="tof-matrix-allow-device" type="checkbox">allow_device</label>
+                    <label><input id="tof-matrix-allow-command" type="checkbox">allow_command</label>
+                    <label><input id="tof-matrix-allow-capture" type="checkbox">allow_capture</label>
+                    <label><input id="tof-matrix-allow-slipway" type="checkbox">allow_slipway</label>
+                    <label><input id="tof-matrix-allow-database-write" type="checkbox">allow_database_write（原子写入当前活动会话）</label>
+                    <label class="tof-matrix-authorization-confirm" for="tof-matrix-confirmation"><span>固定确认文本</span><input id="tof-matrix-confirmation" type="text" autocomplete="off" spellcheck="false" placeholder="AUTHORIZE_CAPTURE_MATRIX_SESSION"></label>
+                </fieldset>
+                <div class="tof-matrix-contract-blockers"><strong>准入阻塞</strong><ul id="tof-matrix-contract-blockers"><li>等待有效采集计划</li><li>等待现场模板与逐组事实</li><li>等待当前活动会话、五项授权和固定确认文本</li></ul></div>
+            </div>
+        </details>
+        <div class="tof-table-wrap tof-matrix-table"><table class="tof-table"><thead><tr><th>真值组</th><th>计划位置 mm</th><th>计划反射率 %</th><th>重复号</th><th>S0-S2 命令意图</th><th>actual / fact 来源</th></tr></thead><tbody id="tof-slipway-dry-run-groups"><tr><td colspan="6">尚未生成采集计划</td></tr></tbody></table></div>
+    </section>
+    <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>离线三段事务预演</h2><span>已校验 Profile + CapturePlan + VersionChain + S0/S1/S2 现场载荷</span></div><button id="tof-preview-capture-transaction" class="tof-run-btn" type="button">运行离线事务预演</button></div>
+        <div class="tof-ingress-boundary"><strong>安全边界：</strong>仅写自动清理的临时 SQLite；不连接设备、不写正式数据库、不创建真实 T1、不训练、不发布、不烧录或写 Flash。</div>
+        <div id="tof-capture-preview-status" class="tof-ingress-status">请先完成上方权威 Profile 校验，再粘贴三段现场载荷</div>
+        <div class="tof-preview-grid">
+            <div><textarea id="tof-capture-preview-request" class="tof-preview-editor" spellcheck="false" aria-label="离线三段事务预演请求 JSON"></textarea></div>
+            <div class="tof-preview-side"><dl id="tof-capture-preview-summary" class="tof-ingress-identity"><dt>Profile绑定</dt><dd>NOT_VALIDATED</dd><dt>临时事务</dt><dd>NOT_RUN</dd><dt>DataRouter</dt><dd>NOT_RUN</dd><dt>资格</dt><dd>T1/V1/F1 = NOT_RUN</dd></dl><div class="tof-ingress-list"><h3>问题与补采字段</h3><ul id="tof-capture-preview-issues"><li>尚未预演</li></ul></div></div>
+        </div>
+        <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>阶段</th><th>状态</th><th>缺失字段</th><th>契约问题</th></tr></thead><tbody id="tof-capture-preview-stages"><tr><td colspan="4">尚未预演</td></tr></tbody></table></div>
+    </section>
+    <section class="tof-section tof-data-inventory">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>采集 / 导入与数据准入</h2><span>默认扫描正式 i2 数据库；结果只用于诊断与补采规划</span></div><button id="tof-scan-i2-data" class="tof-run-btn tof-scan-btn" type="button">一键只读扫描现有 i2 数据</button></div>
+        <div class="tof-ingress-boundary"><strong>边界：</strong>老数据诊断不等于 T1；本扫描不写数据库、不连接设备，也不会采集新波形或生成可发布参数。</div>
+        <div id="tof-ingress-status" class="tof-ingress-status">尚未扫描</div>
+        <dl id="tof-ingress-identity" class="tof-ingress-identity"><dt>数据库身份</dt><dd>扫描后显示路径、摘要与只读状态</dd></dl>
+        <div class="tof-ingress-summary">
+            <div class="tof-ingress-metric"><span>总帧</span><strong id="tof-ingress-total-frames">--</strong></div>
+            <div class="tof-ingress-metric"><span>三段候选组</span><strong id="tof-ingress-candidate-groups">--</strong></div>
+            <div class="tof-ingress-metric h1"><span>H1 诊断</span><strong id="tof-ingress-h1">--</strong></div>
+            <div class="tof-ingress-metric t1"><span>T1 待复核</span><strong id="tof-ingress-t1">--</strong></div>
+            <div class="tof-ingress-metric reject"><span>REJECT</span><strong id="tof-ingress-reject">--</strong></div>
+        </div>
+        <div class="tof-inventory-filters" aria-label="诊断库存筛选">
+            <select id="tof-inventory-session-filter"><option value="">全部 Session</option></select>
+            <select id="tof-inventory-classification-filter"><option value="">全部分级</option></select>
+            <select id="tof-inventory-reason-filter"><option value="">全部原因码</option></select>
+            <select id="tof-inventory-missing-filter"><option value="">全部缺失字段</option></select>
+            <select id="tof-inventory-reflectance-filter"><option value="">全部反射率</option></select>
+            <input id="tof-inventory-search" type="search" placeholder="库存ID / 真值 / 反射率 / 帧号">
+            <button id="tof-inventory-reset" type="button">清空筛选</button>
+        </div>
+        <div id="tof-inventory-visible-count" class="tof-inventory-count">当前可见 0 / 0 组；旧库存禁止训练和发布</div>
+        <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>库存组 / Session</th><th>真值条件</th><th>阶段 / 帧</th><th>分级 / 路由</th><th>稳定原因码</th><th>缺失字段</th><th>补采动作</th></tr></thead><tbody id="tof-ingress-group-body"><tr><td colspan="7">点击上方按钮开始只读扫描</td></tr></tbody></table></div>
+        <div class="tof-ingress-lists"><div class="tof-ingress-list"><h3>汇总缺失字段</h3><ul id="tof-ingress-missing-fields"><li>尚未扫描</li></ul></div><div class="tof-ingress-list"><h3>汇总补采建议</h3><ul id="tof-ingress-recapture"><li>尚未扫描</li></ul></div></div>
+    </section>
+    </section>
+    <section id="tof-tab-near-field" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-near-field" data-tof-tab-panel="near-field" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>盲区/近端保护</h2><p>分别呈现验证盲区、协议输出下限、物理时序、逻辑窗口和动态尾迹保护。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="near-field">刷新后端事实</button></div><div id="tof-workbench-status-near-field" class="tof-workbench-status">NOT_REFRESHED / 读取训练器与证据缺口</div><div id="tof-workbench-facts-near-field" class="tof-fact-grid" aria-label="盲区与近端保护七类事实"></div></div>
+        <section class="tof-section"><div class="tof-section-head"><div class="tof-section-title"><h2>近端保护参数训练</h2><span>输入近端干扰、有效近目标、空场/尾迹观测；输出每段 NEAR_FIELD 候选 Delta</span></div><span>OFFLINE / 不写设备</span></div><div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input type="file" accept=".json,application/json" data-tof-training-file="near-field"><button class="tof-run-btn secondary" type="button" data-tof-training-template="near-field">载入请求模板</button><button class="tof-run-btn" type="button" data-tof-training-run="near-field">执行离线训练</button></div><textarea id="tof-training-request-near-field" class="tof-training-editor" spellcheck="false" aria-label="近端保护训练请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-training-status-near-field" class="tof-ingress-status">NOT_RUN / 等待已准入训练数据</div><pre id="tof-training-result-near-field" class="tof-training-result">尚未执行；候选参数默认不可发布。</pre></div></div></section>
+    </section>
+    <section id="tof-tab-signal-judge" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-signal-judge" data-tof-tab-panel="signal-judge" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>信号判别</h2><p>固定链路 NearFieldGuard → WaveProcess → SignalJudge → EnvironmentGate；B/L 只消费已判真候选。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="signal-judge">刷新后端事实</button></div><div id="tof-workbench-status-signal-judge" class="tof-workbench-status">NOT_REFRESHED / 读取训练器与证据缺口</div><div id="tof-workbench-facts-signal-judge" class="tof-fact-grid" aria-label="信号判别七类事实"></div></div>
+        <section class="tof-section"><div class="tof-section-head"><div class="tof-section-title"><h2>真实信号门限训练</h2><span>输入公共 C 候选特征及真实/噪声/普通/饱和/环境标签；输出 SIGNAL_JUDGE/ENVIRONMENT Delta</span></div><span>OFFLINE / B/L 不参与判真</span></div><div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input type="file" accept=".json,application/json" data-tof-training-file="signal-judge"><button class="tof-run-btn secondary" type="button" data-tof-training-template="signal-judge">载入请求模板</button><button class="tof-run-btn" type="button" data-tof-training-run="signal-judge">执行离线训练</button></div><textarea id="tof-training-request-signal-judge" class="tof-training-editor" spellcheck="false" aria-label="信号判别训练请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-training-status-signal-judge" class="tof-ingress-status">NOT_RUN / 等待公共 C 特征和受控标签</div><pre id="tof-training-result-signal-judge" class="tof-training-result">尚未执行；前端不找峰、不判真。</pre></div></div></section>
+    </section>
+    <section id="tof-tab-stage-policy" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-stage-policy" data-tof-tab-panel="stage-policy" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>分段策略</h2><p>只展示公共 DLL 的五维输入、S0/S1/S2 动作、候选 Delta 和 Trace，不在前端决定跳段。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="stage-policy">刷新后端事实</button></div><div id="tof-workbench-status-stage-policy" class="tof-workbench-status">NOT_REFRESHED / 只读状态</div><div id="tof-workbench-facts-stage-policy" class="tof-fact-grid" aria-label="分段策略七类事实"></div></div>
+        <div class="tof-toolbar"><button id="tof-run-synthetic" class="tof-run-btn" type="button">一键运行合成 STP1 骨架</button><div id="tof-runtime" class="tof-runtime">正在读取公共 DLL 身份...</div><div id="tof-run-status" class="tof-status">初始化中</div></div>
+        <section class="tof-section"><div class="tof-section-head"><h2>统一闭环的 8 个步骤</h2><span>未运行不会伪装为通过</span></div><div id="tof-workflow" class="tof-workflow"></div><div id="tof-qualification" class="tof-qualification"></div></section>
+        <section class="tof-section"><div class="tof-section-head"><h2>真实公共 C 特征与 DLL 动作</h2><span>特征来自 analyze；动作来自 decide</span></div><div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>合成点</th><th>strength Q16</th><th>SNR Q16</th><th>width Q16</th><th>frequency Q16</th><th>stability Q16</th><th>期望动作</th><th>实际动作</th><th>匹配</th></tr></thead><tbody id="tof-sample-body"><tr><td colspan="9">尚未运行合成 STP1</td></tr></tbody></table></div></section>
+        <div class="tof-grid-two"><section class="tof-section"><div class="tof-section-head"><h2>最佳 STP1 参数</h2><span>有限整数 Q16 候选</span></div><pre id="tof-winner" class="tof-param-line">尚未产生 winner</pre></section><section class="tof-section"><div class="tof-section-head"><h2>候选 Delta 身份</h2><span>只读、不可发布</span></div><dl id="tof-delta" class="tof-kv"><dt>状态</dt><dd>尚未产生 Delta</dd></dl></section></div>
+    </section>
+    <section id="tof-tab-distance-model" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-distance-model" data-tof-tab-panel="distance-model" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>精度拟合（普通/饱和）</h2><p>按产品、阶段、信号类和特征版本路由模型；覆盖、距离有效和输出量程分别呈现。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="distance-model">刷新后端事实</button></div><div id="tof-workbench-status-distance-model" class="tof-workbench-status">NOT_REFRESHED / 读取训练器与证据缺口</div><div id="tof-workbench-facts-distance-model" class="tof-fact-grid" aria-label="精度拟合七类事实"></div></div>
+        <section class="tof-section"><div class="tof-section-head"><div class="tof-section-title"><h2>普通/饱和精度拟合</h2><span>按 product_mode + stage_id + signal_class + feature_schema_version 路由并独立拟合</span></div><span>OFFLINE / 模型与阶段解耦</span></div><div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input type="file" accept=".json,application/json" data-tof-training-file="distance-model"><button class="tof-run-btn secondary" type="button" data-tof-training-template="distance-model">载入请求模板</button><button class="tof-run-btn" type="button" data-tof-training-run="distance-model">执行离线拟合</button></div><textarea id="tof-training-request-distance-model" class="tof-training-editor" spellcheck="false" aria-label="距离模型训练请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-training-status-distance-model" class="tof-ingress-status">NOT_RUN / 等待普通与饱和训练矩阵</div><pre id="tof-training-result-distance-model" class="tof-training-result">尚未执行；模型覆盖、距离有效、输出量程将分别显示。</pre></div></div></section>
+    </section>
+    <section id="tof-tab-compensation" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-compensation" data-tof-tab-panel="compensation" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>温度/电压补偿</h2><p>只消费后端给出的补偿候选、适用域和回放事实，不在页面拟合或计算距离。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="compensation">刷新后端事实</button></div><div id="tof-workbench-status-compensation" class="tof-workbench-status">NOT_REFRESHED / 读取训练器与证据缺口</div><div id="tof-workbench-facts-compensation" class="tof-fact-grid" aria-label="温度与电压补偿七类事实"></div></div>
+        <section class="tof-section"><div class="tof-section-head"><div class="tof-section-title"><h2>温度/电压残差补偿训练</h2><span>基础距离模型冻结后，输入温度/电压网格和残差；输出版本绑定的 COMPENSATION Delta</span></div><span>OFFLINE / 不修改基础模型</span></div><div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input type="file" accept=".json,application/json" data-tof-training-file="compensation"><button class="tof-run-btn secondary" type="button" data-tof-training-template="compensation">载入请求模板</button><button class="tof-run-btn" type="button" data-tof-training-run="compensation">执行离线训练</button></div><textarea id="tof-training-request-compensation" class="tof-training-editor" spellcheck="false" aria-label="温压补偿训练请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-training-status-compensation" class="tof-ingress-status">NOT_RUN / 等待基础模型身份和温压网格</div><pre id="tof-training-result-compensation" class="tof-training-result">尚未执行；缺温度/电压跨度或模型身份漂移将明确阻塞。</pre></div></div></section>
+    </section>
+    <section id="tof-tab-regression-release" class="tof-tab-panel" role="tabpanel" aria-labelledby="tof-tab-button-regression-release" data-tof-tab-panel="regression-release" hidden>
+        <div class="tof-tab-overview"><div class="tof-tab-overview-head"><div><h2>整体回归与发布</h2><p>同组 S0→S1→S2 Trace、T1/V1/F1 资格、阻塞和授权门集中呈现。</p></div><button class="tof-run-btn tof-workbench-refresh" type="button" data-tof-workbench-refresh="regression-release">刷新后端事实</button></div><div id="tof-workbench-status-regression-release" class="tof-workbench-status">NOT_REFRESHED / 发布资格默认阻断</div><div id="tof-workbench-facts-regression-release" class="tof-fact-grid" aria-label="整体回归与发布七类事实"></div><div class="tof-auth-actions" aria-label="真实动作授权门"><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：未授权连接真实设备">连接真实设备</button><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：未授权移动滑台">移动滑台</button><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：未授权开始正式采集">开始正式采集</button><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：未授权写正式数据库">写正式数据库</button><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：未授权写 Flash">写入 Flash</button><button type="button" disabled aria-disabled="true" title="WAIT_AUTH：T1/V1/F1 未闭合">发布候选 Profile</button><div class="tof-auth-note">WAIT_AUTH：按钮仅显示门状态，不绑定事件；设备、滑台、命令、采集、正式数据库、Flash 和发布均保持 false。</div></div></div>
+        <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>真实 TRAIN/T1 与独立 VALIDATE/V1 文件导入</h2><span>两个外部 JSON 独立选择；原始字节 SHA 由浏览器计算、后端复算</span></div><span>OFFLINE / PRIMARY ENTRY</span></div>
+        <div class="tof-ingress-boundary"><strong>生产边界：</strong>每份文件必须包含固定角色、权威 Profile 快照与身份、完整三段 Bundle manifests、route_context 和可选 must-pass anchors。入口只输出导入预检、qualification 请求和资格结果；不创建持久 T1/V1 身份，不扫描或写正式数据库，不连接设备、移动滑台或写 Flash。</div>
+        <div class="tof-trace-auto-form" aria-label="真实 TRAIN 与独立 VALIDATE 外部证据文件">
+            <label for="tof-real-evidence-train-file"><strong>TRAIN / T1 外部 JSON</strong></label>
+            <input id="tof-real-evidence-train-file" type="file" accept=".json,application/json" aria-label="独立选择 TRAIN T1 外部证据 JSON">
+            <label for="tof-real-evidence-validate-file"><strong>VALIDATE / V1 外部 JSON</strong></label>
+            <input id="tof-real-evidence-validate-file" type="file" accept=".json,application/json" aria-label="独立选择 VALIDATE V1 外部证据 JSON">
+            <button id="tof-run-real-evidence-import" class="tof-run-btn" type="button" disabled>导入预检并执行资格</button>
+        </div>
+        <dl id="tof-real-evidence-summary" class="tof-ingress-identity"><dt>TRAIN/T1 文件</dt><dd>NOT_SELECTED</dd><dt>TRAIN SHA-256 / 组数</dt><dd>-- / --</dd><dt>VALIDATE/V1 文件</dt><dd>NOT_SELECTED</dd><dt>VALIDATE SHA-256 / 组数</dt><dd>-- / --</dd><dt>共同 Profile SHA/CRC/version</dt><dd>NOT_BOUND</dd><dt>四维隔离</dt><dd>等待后端复验</dd></dl>
+        <div id="tof-real-evidence-blockers" class="tof-limit"><strong>失败关闭：</strong>必须分别选择 TRAIN 与 VALIDATE 文件；两侧内容、角色及四个隔离维度不可复用。</div>
+        <div id="tof-real-evidence-status" class="tof-ingress-status bad">INPUT_BLOCKED / 等待独立 TRAIN 与 VALIDATE 外部 JSON</div>
+        <pre id="tof-real-evidence-result" class="tof-training-result">尚未执行；结果只包含 import_precheck、qualification_request 与 qualification_result。</pre>
+        </section>
+        <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>完整 qualification 请求诊断后备</h2><span>保留第67节既有单 JSON 入口，用于已组装请求的离线诊断</span></div><span>OFFLINE / DIAGNOSTIC FALLBACK</span></div>
+        <div class="tof-ingress-boundary"><strong>证据边界：</strong>只接受带权威 Profile、完整 Bundle manifests 和 DataRouter 角色证据的完整 qualification 请求 JSON；缺少隔离身份或出现训练/验证泄漏时只返回 BLOCKED，不创建 T1/V1，也不写数据库。</div>
+        <div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input id="tof-dataset-qualification-file" type="file" accept=".json,application/json"><button id="tof-run-dataset-qualification" class="tof-run-btn" type="button">审计 T1/V1 资格</button></div><textarea id="tof-dataset-qualification-request" class="tof-training-editor" spellcheck="false" aria-label="T1/V1 数据资格审计请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-dataset-qualification-status" class="tof-ingress-status">NOT_RUN / 等待真实 T1 与独立 V1 证据包</div><pre id="tof-dataset-qualification-result" class="tof-training-result">尚未执行；合成数据、H0/H1 和采后人工改角色均不能通过。</pre></div></div>
+        </section>
+        <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>公共 DLL / 固件跨端 Trace 比较</h2><span>最近一键闭环自动带入逐帧 DLL envelope；用户只导入同帧固件 Trace 并填写固件 SHA/build_id</span></div><span>OFFLINE / EXACT / FAIL-CLOSED</span></div>
+        <div class="tof-ingress-boundary"><strong>证据边界：</strong>自动路径只复制后端显式返回的 <code>dll_trace_envelopes</code>，不从普通 Trace 推导 envelope；frame、stage、Profile hash/version、ABI、envelope/Trace schema 或二进制身份缺失/冲突时禁止提交。页面不找峰、不判真、不算距离/补偿、不决定跳段，且不连接设备。</div>
+        <div class="tof-trace-auto-form" aria-label="跨端 Trace 自动配对输入">
+            <select id="tof-dll-trace-envelope-select" aria-label="最近闭环 DLL Trace envelope"><option value="">最近闭环无 dll_trace_envelopes</option></select>
+            <input id="tof-firmware-sha256" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="固件 SHA-256（64 位，需与 Trace 一致）">
+            <input id="tof-firmware-build-id" type="text" autocomplete="off" spellcheck="false" placeholder="固件 build_id（需与 Trace 一致）">
+            <input id="tof-firmware-trace-file" class="tof-firmware-file" type="file" accept=".json,application/json" aria-label="导入同帧固件 Trace envelope">
+            <button id="tof-use-auto-cross-end-trace" class="tof-run-btn secondary" type="button">使用最近闭环自动配对</button>
+        </div>
+        <dl id="tof-cross-end-trace-identity" class="tof-ingress-identity"><dt>输入模式</dt><dd>AUTO / 等待最近闭环结果</dd><dt>Frame / Stage</dt><dd>NOT_BOUND</dd><dt>Profile / ABI / schema</dt><dd>NOT_BOUND</dd><dt>证据资格</dt><dd>T1=NOT_RUN；V1=NOT_RUN；F1=NOT_RUN；release=false</dd></dl>
+        <div id="tof-cross-end-trace-blockers" class="tof-limit"><strong>失败关闭：</strong>最近闭环尚无可带入的 DLL envelope，且尚未导入固件 Trace/SHA/build_id。</div>
+        <div class="tof-training-console"><div class="tof-training-input"><div class="tof-training-actions"><input id="tof-cross-end-trace-file" type="file" accept=".json,application/json" aria-label="导入手工完整跨端 Trace 请求"><button id="tof-run-cross-end-trace" class="tof-run-btn" type="button">精确比较已绑定 Trace</button></div><div class="tof-trace-diagnostic"><strong>诊断后备：</strong>下方编辑器由自动路径生成；也可导入/编辑包含 context、dll_trace、firmware_trace、ignore_paths 的完整手工 JSON。编辑即切换到手工诊断模式，不提升 T1/V1/F1 或发布资格。</div><textarea id="tof-cross-end-trace-request" class="tof-training-editor" spellcheck="false" aria-label="公共 DLL 与固件跨端 Trace 比较请求 JSON"></textarea></div><div class="tof-training-output"><div id="tof-cross-end-trace-status" class="tof-ingress-status bad">AUTO_PAIR_BLOCKED / 等待最近闭环 DLL envelope 与同帧固件证据</div><pre id="tof-cross-end-trace-result" class="tof-training-result">尚未执行；身份先闭合，比较结果再显示首错模块、字段路径和两端值。</pre></div></div>
+        </section>
+        <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>一键软件闭环</h2><span>完整三段数据 → 四类训练 → STP1 → 候选 Profile/Binding → 固定公共 DLL 回放；浏览器只汇集请求与展示事实</span></div><span>OFFLINE / FAIL-CLOSED</span></div>
+        <div class="tof-ingress-boundary"><strong>输入边界：</strong>可导入包含 Profile、Bundle manifests、四类训练观测、分段标签与搜索空间的完整闭环 JSON 包；也可从已校验 Profile 和四个训练 Tab 自动汇集。缺少任一身份或训练依赖时禁止调用后端，不会补造波形、标签或参数。</div>
+        <div class="tof-training-console">
+            <div class="tof-training-input">
+                <div class="tof-training-actions"><input id="tof-one-click-package-file" type="file" accept=".json,application/json"><button id="tof-load-one-click-contract" class="tof-run-btn secondary" type="button">载入固定契约</button><button id="tof-assemble-one-click-request" class="tof-run-btn secondary" type="button">汇集当前各 Tab</button><button id="tof-run-one-click-closure" class="tof-run-btn" type="button">执行一键闭环</button></div>
+                <textarea id="tof-one-click-request" class="tof-training-editor" spellcheck="false" aria-label="统一 ToF 一键软件闭环请求 JSON"></textarea>
+            </div>
+            <div class="tof-training-output">
+                <div id="tof-one-click-status" class="tof-ingress-status">NOT_READY / 等待完整闭环包或当前 Tab 数据</div>
+                <dl id="tof-one-click-summary" class="tof-ingress-identity"><dt>执行状态</dt><dd>尚未执行</dd><dt>固定运行时</dt><dd>读取契约后显示 DLL 路径与 SHA-256</dd><dt>发布资格</dt><dd>false / T1、V1、F1 保持独立门禁</dd></dl>
+                <div id="tof-one-click-blockers" class="tof-limit"><strong>当前阻塞：</strong>尚未形成完整请求。</div>
+            </div>
+        </div>
+        <div class="tof-section-head"><h2>一键闭环结构化结果</h2><span>训练集合、五类 Delta、候选、回滚、Binding、公共 DLL 与发布阻塞原样展示</span></div>
+        <pre id="tof-one-click-result" class="tof-training-result">尚未执行一键软件闭环。</pre>
+        </section>
+        <section class="tof-section">
+        <div class="tof-section-head"><div class="tof-section-title"><h2>完整三段状态机回放</h2><span>FrameBundle → Canonicalizer → 公共 Pipeline → RangeController；逐帧事实直接复制公共 DLL 输出</span></div><span>SYNTHETIC / NEVER / 不可发布</span></div>
+        <div class="tof-ingress-boundary"><strong>证据边界：</strong>本区只证明完整三段接口、递归动作和 Trace 闭合；不证明真实覆盖率、精度、T1、V1 或 F1。</div>
+        <div id="tof-recursive-status" class="tof-ingress-status">尚未运行完整三段回放</div>
+        <div class="tof-replay-summary">
+            <div class="tof-replay-metric"><span>回放状态</span><strong id="tof-recursive-state">NOT_RUN</strong></div>
+            <div class="tof-replay-metric"><span>消费帧</span><strong id="tof-recursive-consumed">--</strong></div>
+            <div class="tof-replay-metric"><span>Pipeline 步数</span><strong id="tof-recursive-pipeline-steps">--</strong></div>
+            <div class="tof-replay-metric"><span>最终结果</span><strong id="tof-recursive-final">--</strong></div>
+        </div>
+        <dl id="tof-recursive-identity" class="tof-ingress-identity"><dt>Profile 绑定</dt><dd>运行后显示采集/应用 Profile、训练 Delta、回放 Delta 和公共 DLL 身份</dd></dl>
+        <div class="tof-section-head"><h2>逐帧公共 Pipeline 事实</h2><span>不在 JavaScript/Python 中重新找峰、判真、算距离或决定动作</span></div>
+        <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>帧/阶段</th><th>采集身份</th><th>累加</th><th>信号/可用</th><th>候选</th><th>距离</th><th>五维策略输入</th><th>Controller 动作</th></tr></thead><tbody id="tof-recursive-frame-body"><tr><td colspan="8">尚未运行完整三段回放</td></tr></tbody></table></div>
+        <div class="tof-section-head"><h2>公共 Controller Trace</h2><span>动作在 STAGE_DECIDE 原子提交后记录</span></div>
+        <div class="tof-table-wrap"><table class="tof-table"><thead><tr><th>序号/阶段</th><th>动作</th><th>原因</th><th>状态迁移</th><th>实际下一段</th><th>判真/模型</th><th>距离</th><th>累加</th></tr></thead><tbody id="tof-recursive-controller-body"><tr><td colspan="8">尚未运行完整三段回放</td></tr></tbody></table></div>
+        </section>
+        <section class="tof-section"><div class="tof-section-head"><h2>真实性边界与下一入口</h2><span>所有真实动作均由授权门阻断</span></div><div class="tof-limit"><strong>当前未证明：</strong>物理覆盖率、测距精度、J58 调压普通/饱和拟合、B/L、雨雾和整机性能。必须汇合工作包 B/C、真实 T1/V1 数据和 F1 现场验收；合成结果、H0/H1 或离线预演都不能生成发布资格。</div></section>
+    </section>
+            <details class="tof-diagnostics-dock">
+                <summary><span>运行日志与原始状态</span><small>只读诊断 · 默认折叠</small></summary>
+                <div class="tof-diagnostics-grid">
+                    <section aria-labelledby="tof-diagnostic-log-title"><h2 id="tof-diagnostic-log-title">当前任务日志</h2><pre id="tof-diagnostic-log">NOT_REFRESHED / 未执行设备动作</pre></section>
+                    <section aria-labelledby="tof-diagnostic-raw-title"><h2 id="tof-diagnostic-raw-title">原始状态摘要</h2><pre id="tof-diagnostic-raw">{"release_eligible":false}</pre></section>
+                </div>
+            </details>
+            </div>
+            <footer class="tof-command-bar" aria-label="当前步骤固定主操作区">
+                <div class="tof-command-result"><span>当前结果</span><strong id="tof-command-result">NOT_REFRESHED</strong></div>
+                <div class="tof-command-guidance"><span id="tof-command-blocker">阻塞：等待后端事实</span><strong id="tof-command-next">下一动作：校验 Profile 并生成只读采集计划</strong></div>
+                <div class="tof-command-actions"><button id="tof-command-secondary" class="tof-command-secondary" type="button">刷新准入事实</button><button id="tof-command-primary" class="tof-command-primary" type="button">生成采集计划</button></div>
+            </footer>
+        </main>
+        <aside class="tof-evidence-rail" aria-label="当前证据、参数和阻塞摘要">
+            <div class="tof-evidence-head"><div class="tof-evidence-kicker">准入总览</div><h2 id="tof-side-step">01 · 数据采集</h2><p id="tof-side-domain">采集/导入与数据准入</p></div>
+            <div id="tof-side-status" class="tof-side-status" role="status" aria-live="polite">NOT_REFRESHED / 等待后端事实</div>
+            <div class="tof-side-release-gate"><div><span>发布资格</span><strong id="tof-side-release">false</strong></div><small id="tof-side-gate-reason">T1 / V1 / Trace / F1 未闭合</small></div>
+            <details class="tof-side-group tof-side-progress" open><summary>执行进度</summary><div id="tof-side-progressbar" class="tof-progress-track" role="progressbar" aria-label="七步标定完成度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tof-side-progressfill"></span></div><div class="tof-progress-copy"><strong id="tof-side-progress-text">0 / 7 已就绪</strong><span id="tof-side-progress-state">当前 01 · 数据采集</span></div></details>
+            <details class="tof-side-group" open><summary>运行与身份</summary><dl class="tof-side-list"><div class="tof-side-row"><dt>公共 DLL</dt><dd id="tof-side-runtime">CHECKING</dd></div><div class="tof-side-row"><dt>Profile</dt><dd id="tof-side-profile">NOT_BOUND</dd></div><div class="tof-side-row"><dt>数据角色</dt><dd id="tof-side-role">NOT_QUALIFIED</dd></div></dl></details>
+            <details class="tof-side-group" open><summary>验收资格</summary><dl class="tof-side-list"><div class="tof-side-row"><dt>T1</dt><dd id="tof-side-t1">NOT_RUN</dd></div><div class="tof-side-row"><dt>V1</dt><dd id="tof-side-v1">NOT_RUN</dd></div><div class="tof-side-row"><dt>F1</dt><dd id="tof-side-f1">NOT_RUN</dd></div><div class="tof-side-row"><dt>候选参数</dt><dd id="tof-side-candidate">NOT_GENERATED</dd></div></dl></details>
+            <div class="tof-side-next"><span>下一动作</span><strong id="tof-side-next-action">校验 Profile 并生成只读采集计划</strong></div>
+            <details class="tof-side-group" open><summary>当前阻塞</summary><ul id="tof-side-blockers" class="tof-side-blockers"><li>Profile 尚未绑定</li><li>T1、V1、F1 尚未闭合</li><li>真实设备动作保持未授权</li></ul></details>
+            <details class="tof-side-group"><summary>安全边界</summary><dl class="tof-side-list"><div class="tof-side-row"><dt>设备</dt><dd>默认禁用</dd></div><div class="tof-side-row"><dt>滑台</dt><dd>默认禁用</dd></div><div class="tof-side-row"><dt>正式采集</dt><dd>五项授权后执行</dd></div><div class="tof-side-row"><dt>数据库写</dt><dd>仅当前活动会话</dd></div><div class="tof-side-row"><dt>Flash 写</dt><dd>false</dd></div></dl></details>
+        </aside>
+    </div>
+</div>

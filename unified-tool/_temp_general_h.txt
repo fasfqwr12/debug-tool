@@ -1,0 +1,101 @@
+﻿#ifndef __GENERAL_H__
+#define __GENERAL_H__
+
+#include "osconfig.h"
+
+#ifdef USING_GENERAL_ALG
+
+#include "os_def.h"
+#include <math.h>
+
+#ifdef __cplusplus
+extern "C"{
+#endif
+
+/**
+ *  �� �� �� : ����ֵת��
+ *  ��    �� : (in) num ��ת������
+ *  �� �� ֵ : ����ֵ����
+ */
+int _absolute(int num);
+
+/**
+ *  �� �� �� : ������ָ����
+ *  ��    �� : (in) x ��
+ *           : (in) y ��
+ *  �� �� ֵ : x^y
+ */
+double _ispower(double x, double y);
+
+/**
+ *  �� �� �� : ����
+ *  ��    �� : (in) numerator   ����
+ *           : (in) denominator ��ĸ
+ *  �� �� ֵ : ��ֵ
+ */
+int _quotient(float numerator, int denominator);
+
+/**
+ *  �� �� �� : ���ɶ���
+ *  ��    �� : (in) a �߳�a
+ *           : (in) b �߳�b
+ *  �� �� ֵ : �߳�c
+ */
+float pythagoras_theorem(float a, float b);
+
+/**
+ *  �� �� �� : ���Ҷ���
+ *  ��    �� : (in) a     �߳�a
+ *           : (in) b     �߳�b
+ *           : (in) angle �Ƕ�ֵ
+ *  �� �� ֵ : �߳�c
+ */
+float cosine_theorem(float a, float b, float angle);
+
+/**
+ *  �� �� �� : �����Ǻ���
+ *  ��    �� : (in) a   �߳�a
+ *           : (in) b   �߳�b
+ *           : (in) opt ѡ�� //1- arcsin; 2- arccos; 3- arctan;
+ *  �� �� ֵ : �߳�c
+ */
+float Inverse_OF_trigonometric(float a, float b, os_uint8_t opt);
+
+/**
+ *  �� �� �� : ������С����λ�������
+ *  ��    �� : (in) data �����������
+ *           : (in) bit  С����λ����ϵ��(0.0- ����0λ; 1.0- ����1λ; 2.0- ����2λ...)
+ *  �� �� ֵ : ����󸡵���
+ */
+double Retain_float(float data, float bit);
+
+/**
+ *  �� �� �� : M/Ydת��
+ *  ��    �� : (in) data ��ת������
+ *  �� �� ֵ : Ydֵ
+ */
+os_int32_t M_Yd(os_uint32_t data);
+
+/**
+ *  �� �� �� : ����ˮƽ����
+ *  ��    �� : (in) dist  ����ֵ
+ *           : (in) angle �Ƕ�ֵ
+ *  �� �� ֵ : ˮƽ����ֵ
+ */
+float calculation_horizontal(float dist, float angle);
+
+/**
+ *  �� �� �� : ����߶�
+ *  ��    �� : (in) dist  ����ֵ
+ *           : (in) angle �Ƕ�ֵ
+ *  �� �� ֵ : �߶�ֵ
+ */
+float calculation_vertical(float dist, float angle);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* end of USING_GENERAL_ALG */
+
+#endif /* end of __GENERAL_H__ */

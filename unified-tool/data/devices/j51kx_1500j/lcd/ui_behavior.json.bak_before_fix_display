@@ -1,0 +1,1222 @@
+{
+ "schemaVersion": 1,
+ "deviceId": "j51kx_1500j",
+ "note": "产品行为模型 v1：源 = 01_docs/spec/UNDERSTAND_产品定义理解.html 内嵌 PT（由 build_understand_v1.py 从 spec_mode2.json 生成）。左栏 LCD 仿真与 UNDERSTAND 页共用此行为表。禁止手改；改 spec 后重新生成。",
+ "keys": [
+  "shot.short",
+  "shot.long",
+  "mode.short",
+  "mode.long",
+  "slope.toggle"
+ ],
+ "keyAlias": {
+  "shot": "Shot/Measure 键（机身）",
+  "mode": "Mode 键（前侧）",
+  "slope": "坡度拨码开关（侧面）"
+ },
+ "states": [
+  "power_off",
+  "set_unit_y",
+  "set_unit_m",
+  "set_br_0",
+  "set_br_1",
+  "set_br_2",
+  "set_br_3",
+  "pinseek",
+  "m1_ready",
+  "m1_measuring",
+  "m1_result",
+  "m1_off_ready",
+  "m1_off_measuring",
+  "m1_off_result",
+  "mode_display",
+  "ball_ready",
+  "ball_measuring",
+  "ball_display",
+  "pin_ready",
+  "pin_measuring",
+  "pin_display",
+  "ball_to_pin",
+  "dec_max999",
+  "dec_overflow",
+  "dec_batt_empty",
+  "dec_batt_one",
+  "dec_batt_two",
+  "dec_batt_three",
+  "cal_main",
+  "cal_sys_ver",
+  "cal_opt_power",
+  "cal_apd_vbr",
+  "cal_ld_vbr",
+  "cal_ld_apd",
+  "cal_dist",
+  "cal_angle"
+ ],
+ "stateMeta": {
+  "power_off": {
+   "name": "关机屏",
+   "mode": "关机",
+   "seq": 1,
+   "src": "FS_Mode2 P2",
+   "note": ""
+  },
+  "set_unit_y": {
+   "name": "单位设置 Y",
+   "mode": "设置",
+   "seq": 1,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "set_unit_m": {
+   "name": "单位设置 M",
+   "mode": "设置",
+   "seq": 2,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "set_br_0": {
+   "name": "亮度 0",
+   "mode": "设置",
+   "seq": 3,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "set_br_1": {
+   "name": "亮度 1",
+   "mode": "设置",
+   "seq": 4,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "set_br_2": {
+   "name": "亮度 2",
+   "mode": "设置",
+   "seq": 5,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "set_br_3": {
+   "name": "亮度 3",
+   "mode": "设置",
+   "seq": 6,
+   "src": "FS_Mode2 P3",
+   "note": ""
+  },
+  "pinseek": {
+   "name": "扫描中（实时）",
+   "mode": "Pin Seek",
+   "seq": 1,
+   "src": "FS_Mode2 P4",
+   "note": ""
+  },
+  "m1_ready": {
+   "name": "就绪屏",
+   "mode": "Mode1 · 坡度ON",
+   "seq": 1,
+   "src": "FS_Mode2 P5（Slope Switch ON 框）",
+   "note": ""
+  },
+  "m1_measuring": {
+   "name": "测量中",
+   "mode": "Mode1 · 坡度ON",
+   "seq": 2,
+   "src": "FS_Mode2 P5（Slope Switch ON 框）",
+   "note": ""
+  },
+  "m1_result": {
+   "name": "测量结果",
+   "mode": "Mode1 · 坡度ON",
+   "seq": 3,
+   "src": "FS_Mode2 P5（Slope Switch ON 框）",
+   "note": ""
+  },
+  "m1_off_ready": {
+   "name": "就绪屏",
+   "mode": "Mode1 · 坡度OFF",
+   "seq": 1,
+   "src": "FS_Mode2 P5（Slope Switch OFF 框）",
+   "note": ""
+  },
+  "m1_off_measuring": {
+   "name": "测量中",
+   "mode": "Mode1 · 坡度OFF",
+   "seq": 2,
+   "src": "FS_Mode2 P5（Slope Switch OFF 框）",
+   "note": ""
+  },
+  "m1_off_result": {
+   "name": "测量结果",
+   "mode": "Mode1 · 坡度OFF",
+   "seq": 3,
+   "src": "FS_Mode2 P5（Slope Switch OFF 框）",
+   "note": ""
+  },
+  "mode_display": {
+   "name": "Mode 显示屏",
+   "mode": "Mode2",
+   "seq": 1,
+   "src": "FS_Mode2 P6",
+   "note": "球、旗、击球点、球→旗三角全显（full ball-to-pin icon shown）；上排 ---；下排仅电池"
+  },
+  "ball_ready": {
+   "name": "球距离就绪屏",
+   "mode": "Mode2",
+   "seq": 2,
+   "src": "FS_Mode2 P6",
+   "note": "球图标闪烁（蓝色=正在瞄准），分划板保持常亮，上排 ---，下排仅电池"
+  },
+  "ball_measuring": {
+   "name": "测球中",
+   "mode": "Mode2",
+   "seq": 3,
+   "src": "FS_Mode2 P6",
+   "note": "球图标继续闪烁，分划板保持常亮，上排 ---，下排仅电池"
+  },
+  "ball_display": {
+   "name": "球距离显示屏",
+   "mode": "Mode2",
+   "seq": 4,
+   "src": "FS_Mode2 P6",
+   "note": "下排显示球距离（例 50）+ 单位，上排 ---"
+  },
+  "pin_ready": {
+   "name": "旗距离就绪屏",
+   "mode": "Mode2",
+   "seq": 5,
+   "src": "FS_Mode2 P6",
+   "note": "下排保留球距离（例 50）+ 单位，旗图标闪烁，分划板保持常亮，上排 ---"
+  },
+  "pin_measuring": {
+   "name": "测旗中",
+   "mode": "Mode2",
+   "seq": 6,
+   "src": "FS_Mode2 P6",
+   "note": "旗图标继续闪烁，球→旗箭头开始闪烁，下排保留 50，上排 ---"
+  },
+  "pin_display": {
+   "name": "旗距离显示屏",
+   "mode": "Mode2",
+   "seq": 7,
+   "src": "FS_Mode2 P6",
+   "note": "下排更新为旗距离（例 120）+ 单位，三角顶边仍闪烁，上排 ---"
+  },
+  "ball_to_pin": {
+   "name": "两点间距离结果屏",
+   "mode": "Mode2",
+   "seq": 8,
+   "src": "FS_Mode2 P6",
+   "note": "上排显示球到旗距离（例 135）+ 单位，三角顶边转常亮；★ 下排已清空，只剩电池图标"
+  },
+  "dec_max999": {
+   "name": "C1 · 正常读数 999（量程上限）",
+   "mode": "裁决演示",
+   "seq": 1,
+   "src": "用户裁决 C1（2026-12-05）",
+   "note": "三位数显能表示的最大值。正常测距到达上限时显示 999。"
+  },
+  "dec_overflow": {
+   "name": "C1 · 超量程显示 ---",
+   "mode": "裁决演示",
+   "seq": 2,
+   "src": "用户裁决 C1（2026-12-05 追加）",
+   "note": "★ 超过 999 的读数显示 ---，不钳位成 999——钳位会给出错误的可测距离。与「测量失败无数据」同一表现形式。"
+  },
+  "dec_batt_empty": {
+   "name": "C2 · 电量 空",
+   "mode": "裁决演示",
+   "seq": 3,
+   "src": "用户裁决 C2（2026-12-05）",
+   "note": "电量 4 档之「空」。物理只有 T2/T3/T4 三格，加上全灭状态构成 4 档。"
+  },
+  "dec_batt_one": {
+   "name": "C2 · 电量 1格",
+   "mode": "裁决演示",
+   "seq": 4,
+   "src": "用户裁决 C2（2026-12-05）",
+   "note": "电量 4 档之「1格」。物理只有 T2/T3/T4 三格，加上全灭状态构成 4 档。"
+  },
+  "dec_batt_two": {
+   "name": "C2 · 电量 2格",
+   "mode": "裁决演示",
+   "seq": 5,
+   "src": "用户裁决 C2（2026-12-05）",
+   "note": "电量 4 档之「2格」。物理只有 T2/T3/T4 三格，加上全灭状态构成 4 档。"
+  },
+  "dec_batt_three": {
+   "name": "C2 · 电量 3格",
+   "mode": "裁决演示",
+   "seq": 6,
+   "src": "用户裁决 C2（2026-12-05）",
+   "note": "电量 4 档之「3格」。物理只有 T2/T3/T4 三格，加上全灭状态构成 4 档。"
+  },
+  "cal_main": {
+   "name": "校准主菜单",
+   "mode": "后台校准",
+   "scene": "SCENE_CAL_MAIN",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "CAL_ID",
+   "note": ""
+  },
+  "cal_sys_ver": {
+   "name": "系统版本",
+   "mode": "后台校准",
+   "scene": "SCENE_SYS_VER",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "Sys_Ver",
+   "note": ""
+  },
+  "cal_opt_power": {
+   "name": "同轴光功率",
+   "mode": "后台校准",
+   "scene": "SCENE_OPT_POWER",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "OPT_PWM",
+   "note": ""
+  },
+  "cal_apd_vbr": {
+   "name": "APD 偏置电压",
+   "mode": "后台校准",
+   "scene": "SCENE_APD_VBR",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "APD_Vbr",
+   "note": ""
+  },
+  "cal_ld_vbr": {
+   "name": "LD 电压",
+   "mode": "后台校准",
+   "scene": "SCENE_LD_VBR",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "LD_Vbr",
+   "note": ""
+  },
+  "cal_ld_apd": {
+   "name": "LD/APD 共用",
+   "mode": "后台校准",
+   "scene": "SCENE_LD_APD_VBR",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "LD_APD_Vbr",
+   "note": ""
+  },
+  "cal_dist": {
+   "name": "标距",
+   "mode": "后台校准",
+   "scene": "SCENE_CAL_DIST",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "Dist",
+   "note": ""
+  },
+  "cal_angle": {
+   "name": "标角",
+   "mode": "后台校准",
+   "scene": "SCENE_CAL_ANGLE",
+   "src": "k3 GUI_List.h:28-36 + GUI_CAL_STATE",
+   "field": "Angle",
+   "note": ""
+  }
+ },
+ "variants": {
+  "m1_ready": {
+   "slopeOn": "m1_ready",
+   "slopeOff": "m1_off_ready"
+  },
+  "m1_measuring": {
+   "slopeOn": "m1_measuring",
+   "slopeOff": "m1_off_measuring"
+  },
+  "m1_result": {
+   "slopeOn": "m1_result",
+   "slopeOff": "m1_off_result"
+  }
+ },
+ "slotByState": {
+  "power_off": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "OFF",
+   "reticle_arms": "OFF",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "OFF"
+  },
+  "set_unit_y": {
+   "line_top": "SEt",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "set_unit_m": {
+   "line_top": "SEt",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "M",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "set_br_0": {
+   "line_top": "SEt",
+   "line_bot": "0",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "set_br_1": {
+   "line_top": "SEt",
+   "line_bot": "1",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "set_br_2": {
+   "line_top": "SEt",
+   "line_bot": "2",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "set_br_3": {
+   "line_top": "SEt",
+   "line_bot": "3",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "pinseek": {
+   "line_top": "888",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "BLINK",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "sel_battery": "THREE"
+  },
+  "m1_ready": {
+   "line_top": "---",
+   "line_bot": "---",
+   "slope_pct": "--%",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "SHOW",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "SHOW",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "m1_measuring": {
+   "line_top": "---",
+   "line_bot": "---",
+   "slope_pct": "--%",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "SHOW",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "BLINK",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "m1_result": {
+   "line_top": "888",
+   "line_bot": "888",
+   "slope_pct": "+88%",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "SHOW",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "SHOW",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "m1_off_ready": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "SHOW",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "m1_off_measuring": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "SHOW",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "m1_off_result": {
+   "line_top": "888",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "SHOW",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "mode_display": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "SHOW",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "SHOW"
+  },
+  "ball_ready": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "BLINK",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "BLINK",
+   "ico_slope_r": "SHOW"
+  },
+  "ball_measuring": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "BLINK",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "BLINK",
+   "ico_slope_r": "SHOW"
+  },
+  "ball_display": {
+   "line_top": "---",
+   "line_bot": "50",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "SHOW"
+  },
+  "pin_ready": {
+   "line_top": "---",
+   "line_bot": "50",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "BLINK",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "BLINK"
+  },
+  "pin_measuring": {
+   "line_top": "---",
+   "line_bot": "50",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "BLINK",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "SHOW"
+  },
+  "pin_display": {
+   "line_top": "---",
+   "line_bot": "120",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "BLINK",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "BLINK",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "SHOW"
+  },
+  "ball_to_pin": {
+   "line_top": "135",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "SHOW",
+   "ico_flag": "SHOW",
+   "ico_golfer": "SHOW",
+   "ico_ball_pin": "SHOW",
+   "ico_slope_l": "SHOW",
+   "ico_slope_r": "SHOW"
+  },
+  "dec_max999": {
+   "line_top": "999",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "dec_overflow": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "dec_batt_empty": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "EMPTY",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "dec_batt_one": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "ONE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "dec_batt_two": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "TWO",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "dec_batt_three": {
+   "line_top": "---",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "Y",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_main": {
+   "line_top": "CA",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_sys_ver": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_opt_power": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_apd_vbr": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_ld_vbr": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_ld_apd": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_dist": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  },
+  "cal_angle": {
+   "line_top": "",
+   "line_bot": "",
+   "slope_pct": "",
+   "unit": "",
+   "reticle_ring": "SHOW",
+   "reticle_arms": "SHOW",
+   "ico_slope": "OFF",
+   "sel_battery": "THREE",
+   "ico_bolt": "OFF",
+   "ico_ball": "OFF",
+   "ico_flag": "OFF",
+   "ico_golfer": "OFF",
+   "ico_ball_pin": "OFF",
+   "ico_slope_l": "OFF",
+   "ico_slope_r": "OFF"
+  }
+ },
+ "keyByState": {
+  "power_off": {
+   "shot.short": "m1_ready",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "m1_ready": {
+   "shot.short": "m1_measuring",
+   "shot.long": "pinseek",
+   "mode.short": "mode_display",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "m1_ready"
+  },
+  "m1_measuring": {
+   "shot.short": "m1_measuring",
+   "shot.long": "pinseek",
+   "mode.short": "mode_display",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "m1_measuring"
+  },
+  "m1_result": {
+   "shot.short": "m1_measuring",
+   "shot.long": "pinseek",
+   "mode.short": "mode_display",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "m1_result"
+  },
+  "mode_display": {
+   "shot.short": "ball_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "ball_ready": {
+   "shot.short": "ball_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "ball_measuring": {
+   "shot.short": "ball_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "ball_display": {
+   "shot.short": "pin_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "pin_ready": {
+   "shot.short": "pin_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "pin_measuring": {
+   "shot.short": "pin_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "pin_display": {
+   "shot.short": "pin_measuring",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "ball_to_pin": {
+   "shot.short": "mode_display",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "set_unit_y": {
+   "shot.short": "set_unit_m",
+   "shot.long": "-",
+   "mode.short": "set_br_0",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "set_unit_m": {
+   "shot.short": "set_unit_y",
+   "shot.long": "-",
+   "mode.short": "set_br_0",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "set_br_0": {
+   "shot.short": "set_br_1",
+   "shot.long": "-",
+   "mode.short": "set_unit_y",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "set_br_1": {
+   "shot.short": "set_br_2",
+   "shot.long": "-",
+   "mode.short": "set_unit_y",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "set_br_2": {
+   "shot.short": "set_br_3",
+   "shot.long": "-",
+   "mode.short": "set_unit_y",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "set_br_3": {
+   "shot.short": "set_br_0",
+   "shot.long": "-",
+   "mode.short": "set_unit_y",
+   "mode.long": "m1_ready",
+   "slope.toggle": "-"
+  },
+  "pinseek": {
+   "shot.short": "m1_result",
+   "shot.long": "-",
+   "mode.short": "m1_ready",
+   "mode.long": "set_unit_y",
+   "slope.toggle": "-"
+  },
+  "dec_max999": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "dec_overflow": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "dec_batt_empty": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "dec_batt_one": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "dec_batt_two": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "dec_batt_three": {
+   "shot.short": "-",
+   "shot.long": "-",
+   "mode.short": "-",
+   "mode.long": "-",
+   "slope.toggle": "-"
+  },
+  "cal_main": {
+   "shot.short": "cal_sys_ver",
+   "shot.long": "cal_main",
+   "mode.short": "cal_sys_ver",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_main"
+  },
+  "cal_sys_ver": {
+   "shot.short": "cal_sys_ver",
+   "shot.long": "cal_sys_ver",
+   "mode.short": "cal_opt_power",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_sys_ver"
+  },
+  "cal_opt_power": {
+   "shot.short": "cal_opt_power",
+   "shot.long": "cal_opt_power",
+   "mode.short": "cal_apd_vbr",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_opt_power"
+  },
+  "cal_apd_vbr": {
+   "shot.short": "cal_apd_vbr",
+   "shot.long": "cal_apd_vbr",
+   "mode.short": "cal_ld_vbr",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_apd_vbr"
+  },
+  "cal_ld_vbr": {
+   "shot.short": "cal_ld_vbr",
+   "shot.long": "cal_ld_vbr",
+   "mode.short": "cal_ld_apd",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_ld_vbr"
+  },
+  "cal_ld_apd": {
+   "shot.short": "cal_ld_apd",
+   "shot.long": "cal_ld_apd",
+   "mode.short": "cal_dist",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_ld_apd"
+  },
+  "cal_dist": {
+   "shot.short": "cal_dist",
+   "shot.long": "cal_dist",
+   "mode.short": "cal_angle",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_dist"
+  },
+  "cal_angle": {
+   "shot.short": "cal_angle",
+   "shot.long": "cal_angle",
+   "mode.short": "cal_sys_ver",
+   "mode.long": "m1_ready",
+   "slope.toggle": "cal_angle"
+  }
+ },
+ "autoTransitions": [
+  {
+   "from": "m1_measuring",
+   "to": "m1_result",
+   "afterMs": 700,
+   "why": "测距完成"
+  },
+  {
+   "from": "ball_measuring",
+   "to": "ball_display",
+   "afterMs": 700,
+   "why": "球到障碍测距完成"
+  },
+  {
+   "from": "ball_display",
+   "to": "pin_ready",
+   "afterMs": 2000,
+   "why": "结果停留后转入旗杆就绪"
+  },
+  {
+   "from": "pin_measuring",
+   "to": "pin_display",
+   "afterMs": 700,
+   "why": "旗杆锁定测距完成"
+  },
+  {
+   "from": "pin_display",
+   "to": "ball_to_pin",
+   "afterMs": 2000,
+   "why": "结果停留后显示球到旗杆"
+  },
+  {
+   "from": "@any_measure",
+   "to": "power_off",
+   "afterMs": 8000,
+   "why": "8 秒无操作自动关机"
+  },
+  {
+   "from": "@any_setting",
+   "to": "m1_ready",
+   "afterMs": 5000,
+   "why": "设置 5 秒无操作返回"
+  }
+ ]
+}

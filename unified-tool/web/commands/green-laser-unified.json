@@ -1,0 +1,335 @@
+{
+  "name": "绿光Unified固件",
+  "description": "GreenLaser unified 固件命令集 - 支持参数化输入",
+  "version": "2.0",
+  "frame_format": {
+    "header": "AA",
+    "direction": { "send": "EE", "recv": "FE" },
+    "footer": "BB FF",
+    "checksum": "XOR",
+    "checksum_range": "from CMD byte"
+  },
+  "commands": {
+    "FB": {
+      "code": "FB", "name": "单次测距", "icon": "📏", "category": "测距",
+      "send_params": [
+        { "name": "格式", "type": "uint8", "default": 0, "options": [{"label":"旧10B","value":0},{"label":"扩展57B","value":1}] }
+      ],
+      "presets": [{"label":"旧格式","values":[0]},{"label":"扩展详情","values":[1]}],
+      "response": "FE FB status dist[31:0] XOR BB FF"
+    },
+    "FD": {
+      "code": "FD", "name": "距离调试", "icon": "🔍", "category": "测距",
+      "send_params": [
+        { "name": "功率", "type": "uint8", "default": 0, "options": [{"label":"LL","value":0},{"label":"HH","value":1}] },
+        { "name": "APD码", "type": "uint16_be", "default": 0, "min": 0, "max": 4095 }
+      ],
+      "presets": [{"label":"LL","values":[0,0]},{"label":"HH","values":[1,0]}],
+      "response": "FE FD status dist[31:0] phase[15:0] XOR BB FF"
+    },
+    "0C": {
+      "code": "0C", "name": "老协议测距", "icon": "📏", "category": "测距",
+      "send_params": [],
+      "presets": [{"label":"发送","values":[]}],
+      "response": "31B老格式"
+    },
+    "CC": {
+      "code": "CC", "name": "连续测距", "icon": "🔁", "category": "测距",
+      "send_params": [
+        { "name": "次数(HEX)", "type": "uint16_be", "default": 10, "min": 1, "max": 65535, "unit": "次" }
+      ],
+      "presets": [{"label":"10次","values":[10]},{"label":"50次","values":[50]},{"label":"100次","values":[100]}],
+      "response": "连续返回,结束帧CD"
+    },
+    "C8": {
+      "code": "C8", "name": "强制功率测距", "icon": "⚡", "category": "测距",
+      "send_params": [
+        { "name": "功率模式", "type": "uint8", "default": 0, "options": [{"label":"LL","value":0},{"label":"HH","value":1},{"label":"LH","value":2},{"label":"HL","value":3}] }
+      ],
+      "presets": [{"label":"LL","values":[0]},{"label":"HH","values":[1]}],
+      "response": "同FB格式"
+    },
+    "BA": {
+      "code": "BA", "name": "稳定性测试", "icon": "📊", "category": "测距",
+      "send_params": [
+        { "name": "频点|功率", "type": "uint8", "default": 0, "hint": "高4位=频点(0-3) 低4位=功率(0-3)" },
+        { "name": "段数", "type": "uint8", "default": 100, "min": 1, "max": 255, "unit": "seg" },
+        { "name": "APD码", "type": "uint16_be", "default": 0, "min": 0, "max": 4095 }
+      ],
+      "presets": [{"label":"默认","values":[0,100,0]}],
+      "response": "统计结果"
+    },
+    "F1": {
+      "code": "F1", "name": "相位校准", "icon": "📐", "category": "校准",
+      "send_params": [
+        { "name": "距离(mm)", "type": "uint32_be", "default": 1000, "min": 0, "max": 2147483647, "unit": "mm", "hint": "D0[7]=1=HH低反模式" },
+        { "name": "功率模式", "type": "uint8", "default": 0, "options": [{"label":"LL","value":0},{"label":"HH","value":128},{"label":"合并(F4+F1)","value":64}], "hint": "自动OR到D0高位; 0x40=合并F4+F1" }
+      ],
+      "presets": [{"label":"1m LL","values":[1000,0]},{"label":"1m HH","values":[1000,128]},{"label":"5m LL","values":[5000,0]},{"label":"10m LL","values":[10000,0]},{"label":"5m 合并","values":[5000,64]},{"label":"10m 合并","values":[10000,64]}],
+      "response": "F1 error 00 00 00",
+      "_merge_rule": "distance_or_power"
+    },
+    "F2": {
+      "code": "F2", "name": "光速P1", "icon": "🔬", "category": "校准",
+      "send_params": [
+        { "name": "距离(mm)", "type": "uint32_be", "default": 2000, "min": 0, "max": 99999999, "unit": "mm" }
+      ],
+      "presets": [{"label":"2m","values":[2000]},{"label":"5m","values":[5000]},{"label":"10m","values":[10000]}],
+      "response": "F2 error 00 00 00"
+    },
+    "F3": {
+      "code": "F3", "name": "光速P2", "icon": "🔬", "category": "校准",
+      "send_params": [
+        { "name": "距离(mm)", "type": "uint32_be", "default": 10000, "min": 0, "max": 99999999, "unit": "mm" }
+      ],
+      "presets": [{"label":"10m","values":[10000]},{"label":"15m","values":[15000]},{"label":"20m","values":[20000]}],
+      "response": "F3 error 00 00 00"
+    },
+    "F4": {
+      "code": "F4", "name": "APD工作点", "icon": "🔍", "category": "校准",
+      "send_params": [
+        { "name": "模式", "type": "uint8", "default": 0, "options": [{"label":"LL","value":0},{"label":"HH","value":1}] }
+      ],
+      "presets": [{"label":"LL","values":[0]},{"label":"HH","values":[1]}],
+      "response": "F4 error work_apd[15:0] 00"
+    },
+    "F5": {
+      "code": "F5", "name": "停止调试", "icon": "⏹", "category": "校准",
+      "send_params": [],
+      "presets": [{"label":"停止","values":[]}],
+      "response": "中断F1/F4/A3/B6"
+    },
+    "01": {
+      "code": "01", "name": "读校准数据", "icon": "📖", "category": "校准",
+      "send_params": [],
+      "presets": [{"label":"读取","values":[]}],
+      "response": "~66B变长"
+    },
+    "02": {
+      "code": "02", "name": "旧相位校准", "icon": "📐", "category": "校准",
+      "send_params": [
+        { "name": "距离(mm)", "type": "uint32_be", "default": 1000, "min": 0, "max": 99999999, "unit": "mm" }
+      ],
+      "presets": [{"label":"1m","values":[1000]},{"label":"5m","values":[5000]}],
+      "response": "旧版相位校准"
+    },
+    "09": {
+      "code": "09", "name": "旧光速校准", "icon": "🔬", "category": "校准",
+      "send_params": [
+        { "name": "距离(mm)", "type": "uint32_be", "default": 10000, "min": 0, "max": 99999999, "unit": "mm" }
+      ],
+      "presets": [{"label":"10m","values":[10000]},{"label":"20m","values":[20000]}],
+      "response": "旧版光速校准"
+    },
+    "AC": {
+      "code": "AC", "name": "4通道APD", "icon": "📡", "category": "校准",
+      "send_params": [
+        { "name": "光路", "type": "uint8", "default": 0, "options": [{"label":"内光路","value":0},{"label":"外光路","value":1}], "hint": "0=inner 1=outer" }
+      ],
+      "presets": [{"label":"内光路","values":[0]},{"label":"外光路","values":[1]}],
+      "response": "9B: status LL内 LL外 HH内 HH外"
+    },
+    "F0": {
+      "code": "F0", "name": "开激光", "icon": "💡", "category": "激光",
+      "send_params": [
+        { "name": "标志位", "type": "uint8", "default": 0, "hint": "[7]=EXT [5]=dual [4]=PWR_VALID [3]=PATH_VALID [2]=high [1]=outer [0]=ON", "options": [{"label":"旧(默认)","value":0},{"label":"内+LOW","value":153},{"label":"内+HIGH","value":157},{"label":"外+LOW","value":155},{"label":"外+HIGH","value":159},{"label":"双发","value":161}] }
+      ],
+      "presets": [{"label":"旧默认","values":[0]},{"label":"内LOW","values":[153]},{"label":"内HIGH","values":[157]},{"label":"外LOW","values":[155]},{"label":"外HIGH","values":[159]}],
+      "response": "F0 status 00 00 00"
+    },
+    "F6": {
+      "code": "F6", "name": "关激光", "icon": "⭕", "category": "激光",
+      "send_params": [],
+      "presets": [{"label":"关闭","values":[]}],
+      "response": "force_off"
+    },
+    "AD": {
+      "code": "AD", "name": "内光路功率循环", "icon": "🔄", "category": "激光",
+      "send_params": [],
+      "presets": [{"label":"循环","values":[]}],
+      "response": "AD state 00 00 00"
+    },
+    "AE": {
+      "code": "AE", "name": "外光路功率循环", "icon": "🔄", "category": "激光",
+      "send_params": [],
+      "presets": [{"label":"循环","values":[]}],
+      "response": "AE state 00 00 00"
+    },
+    "F7": {
+      "code": "F7", "name": "设备信息", "icon": "ℹ️", "category": "系统",
+      "send_params": [],
+      "presets": [{"label":"查询","values":[]}],
+      "response": "48B: device_id hw_ver sw_ver model flash app"
+    },
+    "F8": {
+      "code": "F8", "name": "心跳", "icon": "❤️", "category": "系统",
+      "send_params": [],
+      "presets": [{"label":"心跳","values":[]}],
+      "response": "FE F8 00 00 00 00 F8 BB FF"
+    },
+    "FC": {
+      "code": "FC", "name": "重启", "icon": "🔃", "category": "系统",
+      "send_params": [],
+      "presets": [{"label":"重启","values":[]}],
+      "response": "回包后NVIC_SystemReset"
+    },
+    "B0": {
+      "code": "B0", "name": "日志等级", "icon": "📝", "category": "系统",
+      "send_params": [
+        { "name": "等级", "type": "uint8", "default": 2, "options": [{"label":"DETAIL(最详)","value":0},{"label":"MONITOR","value":1},{"label":"SUMMARY","value":2},{"label":"ERROR","value":3},{"label":"PROTOCOL(最少)","value":4}], "hint": "值=最低可打印等级;越小越详细;不发参数=循环切换" }
+      ],
+      "presets": [{"label":"DETAIL","values":[0]},{"label":"MONITOR","values":[1]},{"label":"SUMMARY","values":[2]},{"label":"ERROR","values":[3]},{"label":"PROTOCOL","values":[4]}],
+      "response": "B0 current_level 00 00 00"
+    },
+    "A3": {
+      "code": "A3", "name": "波形采集", "icon": "📈", "category": "调试",
+      "send_params": [
+        { "name": "功率|暗噪声", "type": "uint8", "default": 0, "hint": "[0]=pwr [7]=dark_raw", "options": [{"label":"LOW","value":0},{"label":"HIGH","value":1},{"label":"暗噪声","value":128}] },
+        { "name": "APD码", "type": "uint16_be", "default": 0, "min": 0, "max": 4095 },
+        { "name": "频点", "type": "uint8", "default": 3, "options": [{"label":"0","value":0},{"label":"1","value":1},{"label":"2","value":2},{"label":"3","value":3}] }
+      ],
+      "presets": [{"label":"LOW f3","values":[0,0,3]},{"label":"HIGH f3","values":[1,0,3]},{"label":"暗噪声","values":[128,0,3]}],
+      "response": "变长波形数据"
+    },
+    "A4": {
+      "code": "A4", "name": "APD加压", "icon": "⬆️", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"+2","values":[]}],
+      "response": "A4 00 apd[15:0] 00"
+    },
+    "A5": {
+      "code": "A5", "name": "APD减压", "icon": "⬇️", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"-2","values":[]}],
+      "response": "A5 00 apd[15:0] 00"
+    },
+    "A6": {
+      "code": "A6", "name": "设置APD码", "icon": "🎯", "category": "调试",
+      "send_params": [
+        { "name": "APD码", "type": "uint16_be", "default": 900, "min": 0, "max": 4095 }
+      ],
+      "presets": [{"label":"900","values":[900]},{"label":"2000","values":[2000]},{"label":"3000","values":[3000]}],
+      "response": "A6 00 apd[15:0] 00"
+    },
+    "E6": {
+      "code": "E6", "name": "自检", "icon": "🩺", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"自检","values":[]}],
+      "response": "E6 err[31:0]"
+    },
+    "E7": {
+      "code": "E7", "name": "APD电压", "icon": "🔋", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"读取","values":[]}],
+      "response": "E7 00 hv[15:0] 00"
+    },
+    "E9": {
+      "code": "E9", "name": "相位差", "icon": "📐", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"读取","values":[]}],
+      "response": "E9 status phase[15:0] 00"
+    },
+    "EA": {
+      "code": "EA", "name": "状态快照", "icon": "📸", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"快照","values":[]}],
+      "response": "8B: hw_state apd_mode bestapd vbrapd ref_count error"
+    },
+    "EB": {
+      "code": "EB", "name": "PLL三通道", "icon": "📻", "category": "调试",
+      "frame_type": "variable",
+      "send_params": [
+        { "name": "clk0(Hz)", "type": "uint32_be", "default": 0, "min": 0, "max": 999999999, "hint": "0=关" },
+        { "name": "clk1(Hz)", "type": "uint32_be", "default": 0, "min": 0, "max": 999999999 },
+        { "name": "clk2(Hz)", "type": "uint32_be", "default": 0, "min": 0, "max": 999999999 }
+      ],
+      "presets": [{"label":"全关","values":[0,0,0]},{"label":"129M","values":[129000000,0,0]}],
+      "response": "12B变长"
+    },
+    "EC": {
+      "code": "EC", "name": "Profile基准", "icon": "📋", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"读取","values":[]}],
+      "response": "当前profile PLL基准配置"
+    },
+    "AB": {
+      "code": "AB", "name": "相位波动", "icon": "〰️", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"读取","values":[]}],
+      "response": "AB range×10[15:0] 00 00"
+    },
+    "B3": {
+      "code": "B3", "name": "DAC原始值", "icon": "🎛️", "category": "调试",
+      "send_params": [
+        { "name": "DAC值", "type": "uint16_be", "default": 2048, "min": 0, "max": 4095, "hint": "0xFFF=OFF" }
+      ],
+      "presets": [{"label":"2048","values":[2048]},{"label":"OFF(4095)","values":[4095]}],
+      "response": "不主动STOP"
+    },
+    "B4": {
+      "code": "B4", "name": "链路抽检", "icon": "🔗", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"抽检","values":[]}],
+      "response": "B4 r00 pa11 dma1 dma_ok"
+    },
+    "B5": {
+      "code": "B5", "name": "DAC功率配置", "icon": "⚙️", "category": "调试",
+      "send_params": [
+        { "name": "LOW值", "type": "uint16_be", "default": 2048, "min": 0, "max": 4095 },
+        { "name": "HIGH值", "type": "uint16_be", "default": 4095, "min": 0, "max": 4095 }
+      ],
+      "presets": [{"label":"默认","values":[2048,4095]}],
+      "response": "自动持久化"
+    },
+    "B6": {
+      "code": "B6", "name": "温补采集", "icon": "🌡️", "category": "调试",
+      "send_params": [
+        { "name": "温度×10", "type": "int16_be", "default": 0, "min": -4000, "max": 8500, "unit": "0.1℃" },
+        { "name": "覆盖", "type": "uint8", "default": 0, "options": [{"label":"传感器","value":0},{"label":"手动","value":1}] }
+      ],
+      "presets": [{"label":"自动","values":[0,0]},{"label":"25℃","values":[250,1]},{"label":"-10℃","values":[-100,1]}],
+      "response": "B6 status valid plan 00"
+    },
+    "B7": {
+      "code": "B7", "name": "温补保存", "icon": "💾", "category": "调试",
+      "send_params": [
+        { "name": "动作", "type": "uint8", "default": 2, "options": [{"label":"clear","value":0},{"label":"stage","value":1},{"label":"commit","value":2},{"label":"erase","value":3},{"label":"clear_slot","value":4}] },
+        { "name": "slot", "type": "uint8", "default": 0, "min": 0, "max": 255 }
+      ],
+      "presets": [{"label":"commit","values":[2,0]},{"label":"erase","values":[3,0]}],
+      "response": "B7 status 00 00 00"
+    },
+    "B8": {
+      "code": "B8", "name": "温补读取", "icon": "📂", "category": "调试",
+      "send_params": [
+        { "name": "模式", "type": "uint8", "default": 0, "options": [{"label":"summary","value":0},{"label":"flash_slot","value":2},{"label":"latest","value":3}] },
+        { "name": "slot", "type": "uint8", "default": 0, "min": 0, "max": 255 }
+      ],
+      "presets": [{"label":"summary","values":[0,0]},{"label":"latest","values":[3,0]}],
+      "response": "温补数据"
+    },
+    "B9": {
+      "code": "B9", "name": "调塞子快照", "icon": "🔧", "category": "调试",
+      "send_params": [
+        { "name": "频点", "type": "uint8", "default": 3, "options": [{"label":"0","value":0},{"label":"1","value":1},{"label":"2","value":2},{"label":"3","value":3}] },
+        { "name": "filter_times", "type": "uint8", "default": 10, "min": 1, "max": 30 },
+        { "name": "flags", "type": "uint8", "default": 0 },
+        { "name": "功率", "type": "uint8", "default": 0, "options": [{"label":"LL","value":0},{"label":"HH","value":1}] }
+      ],
+      "presets": [{"label":"默认","values":[3,10,0,0]}],
+      "response": "~26B变长"
+    },
+    "ED": {
+      "code": "ED", "name": "系统状态", "icon": "🖥️", "category": "系统",
+      "send_params": [],
+      "presets": [{"label":"查询","values":[]}],
+      "response": "ED status flags"
+    },
+    "F9": {
+      "code": "F9", "name": "VBR测试", "icon": "🚫", "category": "调试",
+      "send_params": [],
+      "presets": [{"label":"(禁用)","values":[]}],
+      "response": "当前禁用(0x05)"
+    }
+  }
+}

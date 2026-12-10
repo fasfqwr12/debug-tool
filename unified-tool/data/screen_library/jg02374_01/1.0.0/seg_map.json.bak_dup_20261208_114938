@@ -1,0 +1,1416 @@
+{
+ "version": "1.0",
+ "generatedFrom": [
+  "01_docs/spec/elements.json",
+  "data/screen_library/jg02374_01/1.0.0/segments_geom.json",
+  "data/screen_library/jg02374_01/1.0.0/segments.json"
+ ],
+ "panel": "JG02374-01",
+ "comCount": 1,
+ "segTotal": 76,
+ "elements": {
+  "line_top": {
+   "type": "Line",
+   "cn": "上排数字（3位）",
+   "en": "Top number line",
+   "digits": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "segments": [
+    "1A",
+    "1B",
+    "1C",
+    "1D",
+    "1E",
+    "1F",
+    "1G",
+    "2A",
+    "2B",
+    "2C",
+    "2D",
+    "2E",
+    "2F",
+    "2G",
+    "3A",
+    "3B",
+    "3C",
+    "3D",
+    "3E",
+    "3F",
+    "3G"
+   ],
+   "semantics": {
+    "mode1": "直线距离 / 视距（FS_Mode2 P1 第1项、P5 Straight Distance）",
+    "mode2": "两点间直线距离（球到旗）；出结果前恒为横杠 ---（P6）"
+   },
+   "source": "FS_Mode2 P1#1 + P5 + P6",
+   "decidedBy": "C1",
+   "decidedAt": null,
+   "digitCount": 3,
+   "maxValue": 999,
+   "overflowDisplay": "---",
+   "hasSign": false,
+   "hasDot": false,
+   "canDash": true,
+   "note": "★ 用户裁决 C1（2026-12-05）：量程上限按三位数显取 999，不做 1500m；★ 超过 999 时显示 ---（不钳位成 999，避免给出错误的可测距离）",
+   "wires": [
+    {
+     "seg": "1A",
+     "yIndex": 56,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.5215,
+      268.2326,
+      289.1258,
+      268.3729
+     ]
+    },
+    {
+     "seg": "1B",
+     "yIndex": 55,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.0714,
+      267.7806,
+      289.2526,
+      268.3692
+     ]
+    },
+    {
+     "seg": "1C",
+     "yIndex": 67,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.0119,
+      267.1132,
+      289.1902,
+      267.7027
+     ]
+    },
+    {
+     "seg": "1D",
+     "yIndex": 60,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.41,
+      267.1105,
+      289.0015,
+      267.2508
+     ]
+    },
+    {
+     "seg": "1E",
+     "yIndex": 59,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.4124,
+      267.2461,
+      288.5889,
+      267.7027
+     ]
+    },
+    {
+     "seg": "1F",
+     "yIndex": 57,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.47,
+      267.7806,
+      288.6467,
+      268.2395
+     ]
+    },
+    {
+     "seg": "1G",
+     "yIndex": 58,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.5445,
+      267.6716,
+      289.1157,
+      267.8118
+     ]
+    },
+    {
+     "seg": "2A",
+     "yIndex": 52,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.4331,
+      268.2326,
+      290.0374,
+      268.3729
+     ]
+    },
+    {
+     "seg": "2B",
+     "yIndex": 51,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.983,
+      267.7806,
+      290.1642,
+      268.3692
+     ]
+    },
+    {
+     "seg": "2C",
+     "yIndex": 70,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.9235,
+      267.1132,
+      290.1018,
+      267.7027
+     ]
+    },
+    {
+     "seg": "2D",
+     "yIndex": 69,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3216,
+      267.1105,
+      289.9131,
+      267.2508
+     ]
+    },
+    {
+     "seg": "2E",
+     "yIndex": 68,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.324,
+      267.2461,
+      289.5005,
+      267.7027
+     ]
+    },
+    {
+     "seg": "2F",
+     "yIndex": 53,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3816,
+      267.7806,
+      289.5583,
+      268.2395
+     ]
+    },
+    {
+     "seg": "2G",
+     "yIndex": 54,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.4561,
+      267.6716,
+      290.0273,
+      267.8118
+     ]
+    },
+    {
+     "seg": "3A",
+     "yIndex": 49,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.3447,
+      268.2326,
+      290.949,
+      268.3729
+     ]
+    },
+    {
+     "seg": "3B",
+     "yIndex": 48,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.8946,
+      267.7806,
+      291.0758,
+      268.3692
+     ]
+    },
+    {
+     "seg": "3C",
+     "yIndex": 73,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.8351,
+      267.1132,
+      291.0134,
+      267.7027
+     ]
+    },
+    {
+     "seg": "3D",
+     "yIndex": 72,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2332,
+      267.1105,
+      290.8247,
+      267.2508
+     ]
+    },
+    {
+     "seg": "3E",
+     "yIndex": 71,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2356,
+      267.2461,
+      290.4121,
+      267.7027
+     ]
+    },
+    {
+     "seg": "3F",
+     "yIndex": 50,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2932,
+      267.7806,
+      290.4699,
+      268.2395
+     ]
+    },
+    {
+     "seg": "3G",
+     "yIndex": 47,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.3677,
+      267.6716,
+      290.9389,
+      267.8118
+     ]
+    }
+   ]
+  },
+  "line_bot": {
+   "type": "Line",
+   "cn": "下排数字（3位）",
+   "en": "Bottom number line",
+   "digits": [
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "segments": [
+    "4A",
+    "4B",
+    "4C",
+    "4D",
+    "4E",
+    "4F",
+    "4G",
+    "5A",
+    "5B",
+    "5C",
+    "5D",
+    "5E",
+    "5F",
+    "5G",
+    "6A",
+    "6B",
+    "6C",
+    "6D",
+    "6E",
+    "6F",
+    "6G"
+   ],
+   "semantics": {
+    "mode1": "坡度距离（FS_Mode2 P1 第4项、P5 Slope Distance）",
+    "mode2": "球距离 / 旗距离（P6：复用坡度距离那排）"
+   },
+   "source": "FS_Mode2 P1#4 + P5 + P6",
+   "decidedBy": "C1",
+   "decidedAt": null,
+   "digitCount": 3,
+   "maxValue": 999,
+   "overflowDisplay": "---",
+   "hasSign": false,
+   "hasDot": false,
+   "canDash": true,
+   "note": "★ 用户裁决 C1（2026-12-05）：量程上限按三位数显取 999；★ 超过 999 时显示 ---",
+   "wires": [
+    {
+     "seg": "4A",
+     "yIndex": 87,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.5215,
+      262.8441,
+      289.1258,
+      262.9844
+     ]
+    },
+    {
+     "seg": "4B",
+     "yIndex": 86,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.0714,
+      262.3921,
+      289.2526,
+      262.9808
+     ]
+    },
+    {
+     "seg": "4C",
+     "yIndex": 93,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.0119,
+      261.7247,
+      289.1902,
+      262.3143
+     ]
+    },
+    {
+     "seg": "4D",
+     "yIndex": 92,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.41,
+      261.7221,
+      289.0015,
+      261.8623
+     ]
+    },
+    {
+     "seg": "4E",
+     "yIndex": 90,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.4124,
+      261.8576,
+      288.5889,
+      262.3143
+     ]
+    },
+    {
+     "seg": "4F",
+     "yIndex": 88,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.47,
+      262.3921,
+      288.6467,
+      262.8511
+     ]
+    },
+    {
+     "seg": "4G",
+     "yIndex": 89,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      288.5445,
+      262.2831,
+      289.1157,
+      262.4233
+     ]
+    },
+    {
+     "seg": "5A",
+     "yIndex": 83,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.4331,
+      262.8441,
+      290.0374,
+      262.9844
+     ]
+    },
+    {
+     "seg": "5B",
+     "yIndex": 82,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.983,
+      262.3921,
+      290.1642,
+      262.9808
+     ]
+    },
+    {
+     "seg": "5C",
+     "yIndex": 96,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.9235,
+      261.7247,
+      290.1018,
+      262.3143
+     ]
+    },
+    {
+     "seg": "5D",
+     "yIndex": 95,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3216,
+      261.7221,
+      289.9131,
+      261.8623
+     ]
+    },
+    {
+     "seg": "5E",
+     "yIndex": 94,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.324,
+      261.8576,
+      289.5005,
+      262.3143
+     ]
+    },
+    {
+     "seg": "5F",
+     "yIndex": 84,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3816,
+      262.3921,
+      289.5583,
+      262.8511
+     ]
+    },
+    {
+     "seg": "5G",
+     "yIndex": 85,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.4561,
+      262.2831,
+      290.0273,
+      262.4233
+     ]
+    },
+    {
+     "seg": "6A",
+     "yIndex": 80,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.3447,
+      262.8441,
+      290.949,
+      262.9844
+     ]
+    },
+    {
+     "seg": "6B",
+     "yIndex": 79,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.8946,
+      262.3921,
+      291.0758,
+      262.9808
+     ]
+    },
+    {
+     "seg": "6C",
+     "yIndex": 77,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.8351,
+      261.7247,
+      291.0134,
+      262.3143
+     ]
+    },
+    {
+     "seg": "6D",
+     "yIndex": 76,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2332,
+      261.7221,
+      290.8247,
+      261.8623
+     ]
+    },
+    {
+     "seg": "6E",
+     "yIndex": 97,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2356,
+      261.8576,
+      290.4121,
+      262.3143
+     ]
+    },
+    {
+     "seg": "6F",
+     "yIndex": 81,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.2932,
+      262.3921,
+      290.4699,
+      262.8511
+     ]
+    },
+    {
+     "seg": "6G",
+     "yIndex": 78,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.3677,
+      262.2831,
+      290.9389,
+      262.4233
+     ]
+    }
+   ]
+  },
+  "slope_pct": {
+   "type": "Line",
+   "cn": "坡度百分比（2位 + 符号 + %）",
+   "en": "Slope percentage",
+   "digits": [
+    "D7",
+    "D8"
+   ],
+   "segments": [
+    "7A",
+    "7B",
+    "7C",
+    "7D",
+    "7E",
+    "7F",
+    "7G",
+    "8A",
+    "8B",
+    "8C",
+    "8D",
+    "8E",
+    "8F",
+    "8G",
+    "S13",
+    "S14",
+    "S15",
+    "S16"
+   ],
+   "semantics": {
+    "mode1": "坡度百分比（P1 第9项；P5 图上 +88%）",
+    "mode2": "不使用（P6 明说 slope distance digits unused in Mode 2）"
+   },
+   "source": "FS_Mode2 P1#9 + P5",
+   "decidedBy": "C4",
+   "decidedAt": null,
+   "digitCount": 2,
+   "hasSign": true,
+   "note": "★ 用户裁决 C4（2026-12-05）：第三行确认为坡度百分比。依据：坡度百分比 = 高程差 ÷ 水平距离 × 100，带 ± 与 % 显示；P5 图上「+88 %」三个特征（符号/百分号/两位数字）全部吻合。P5 引线标注 \"Distance Between Two Points\" 判为笔误。",
+   "wires": [
+    {
+     "seg": "7A",
+     "yIndex": 101,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3121,
+      261.2089,
+      289.6375,
+      261.2887
+     ]
+    },
+    {
+     "seg": "7B",
+     "yIndex": 100,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.6213,
+      260.9666,
+      289.7228,
+      261.2819
+     ]
+    },
+    {
+     "seg": "7C",
+     "yIndex": 108,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.5891,
+      260.5763,
+      289.6857,
+      260.8906
+     ]
+    },
+    {
+     "seg": "7D",
+     "yIndex": 107,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.247,
+      260.5705,
+      289.5676,
+      260.6502
+     ]
+    },
+    {
+     "seg": "7E",
+     "yIndex": 106,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.246,
+      260.6606,
+      289.3436,
+      260.8906
+     ]
+    },
+    {
+     "seg": "7F",
+     "yIndex": 102,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.2788,
+      260.9668,
+      289.3769,
+      261.2006
+     ]
+    },
+    {
+     "seg": "7G",
+     "yIndex": 105,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.3366,
+      260.8896,
+      289.6282,
+      260.9695
+     ]
+    },
+    {
+     "seg": "8A",
+     "yIndex": 98,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.8325,
+      261.2089,
+      290.1579,
+      261.2887
+     ]
+    },
+    {
+     "seg": "8B",
+     "yIndex": 113,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.1417,
+      260.9666,
+      290.2432,
+      261.2819
+     ]
+    },
+    {
+     "seg": "8C",
+     "yIndex": 111,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      290.1095,
+      260.5763,
+      290.2061,
+      260.8906
+     ]
+    },
+    {
+     "seg": "8D",
+     "yIndex": 110,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.7674,
+      260.5705,
+      290.088,
+      260.6502
+     ]
+    },
+    {
+     "seg": "8E",
+     "yIndex": 109,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.7664,
+      260.6606,
+      289.864,
+      260.8906
+     ]
+    },
+    {
+     "seg": "8F",
+     "yIndex": 99,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.7992,
+      260.9668,
+      289.8973,
+      261.2006
+     ]
+    },
+    {
+     "seg": "8G",
+     "yIndex": 112,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.857,
+      260.8896,
+      290.1486,
+      260.9695
+     ]
+    },
+    {
+     "seg": "S13",
+     "yIndex": 103,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      289.0062,
+      260.9966,
+      289.095,
+      261.1031
+     ]
+    },
+    {
+     "seg": "S14",
+     "yIndex": 104,
+     "yPin": null,
+     "nShapes": 2,
+     "bbox": [
+      288.8899,
+      260.7598,
+      289.1905,
+      260.9668
+     ]
+    },
+    {
+     "seg": "S15",
+     "yIndex": 115,
+     "yPin": null,
+     "nShapes": 2,
+     "bbox": [
+      290.3756,
+      260.9366,
+      290.5469,
+      261.134
+     ]
+    },
+    {
+     "seg": "S16",
+     "yIndex": 114,
+     "yPin": null,
+     "nShapes": 3,
+     "bbox": [
+      290.4216,
+      260.7155,
+      290.7754,
+      261.1053
+     ]
+    }
+   ]
+  },
+  "ico_ball": {
+   "type": "Icon",
+   "cn": "高尔夫球",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S1"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#2 球（Mode2 三角形顶点之一）",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S1",
+     "yIndex": 63,
+     "yPin": null,
+     "nShapes": 2,
+     "bbox": [
+      286.2385,
+      267.4199,
+      286.6238,
+      267.8051
+     ]
+    }
+   ]
+  },
+  "ico_ball_pin": {
+   "type": "Icon",
+   "cn": "球→旗箭头（三角形顶边）",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S2"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#2 两点测距指示图标",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S2",
+     "yIndex": 62,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      286.687,
+      267.5427,
+      287.404,
+      267.6923
+     ]
+    }
+   ]
+  },
+  "ico_flag": {
+   "type": "Icon",
+   "cn": "旗杆+球洞",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S3"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#2 旗",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S3",
+     "yIndex": 61,
+     "yPin": null,
+     "nShapes": 2,
+     "bbox": [
+      287.3852,
+      267.4136,
+      287.7969,
+      268.082
+     ]
+    }
+   ]
+  },
+  "ico_slope_l": {
+   "type": "Icon",
+   "cn": "球→旗三角左腰",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S4"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P6 球-旗三角形（原误标「坡度三角左腰」，S4 与球/旗/击球点同区，非坡度图标）",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S4",
+     "yIndex": 64,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      286.5807,
+      266.8173,
+      286.9502,
+      267.3848
+     ]
+    }
+   ]
+  },
+  "ico_slope_r": {
+   "type": "Icon",
+   "cn": "球→旗三角右腰",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S5"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P6 球-旗三角形（原误标「坡度三角右腰」，S5 与球/旗/击球点同区，非坡度图标）",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S5",
+     "yIndex": 66,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      287.1059,
+      266.8173,
+      287.4591,
+      267.3593
+     ]
+    }
+   ]
+  },
+  "ico_golfer": {
+   "type": "Icon",
+   "cn": "击球点（三角形顶点）",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S6"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#2 击球点",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S6",
+     "yIndex": 65,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      286.9383,
+      266.5952,
+      287.1178,
+      266.7747
+     ]
+    }
+   ]
+  },
+  "ico_unit_y": {
+   "type": "Icon",
+   "cn": "单位 Y（码）",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S7"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#5 测量单位",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S7",
+     "yIndex": 46,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      291.3505,
+      267.878,
+      291.7597,
+      268.3113
+     ]
+    }
+   ]
+  },
+  "ico_unit_m": {
+   "type": "Icon",
+   "cn": "单位 M（米）",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S8"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#5 测量单位",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S8",
+     "yIndex": 45,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      291.2717,
+      267.1636,
+      291.8209,
+      267.5968
+     ]
+    }
+   ]
+  },
+  "ico_slope": {
+   "type": "Icon",
+   "cn": "坡度图标（三角+双箭头+弧）",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S11"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#3 坡度图标（S11，12 个多边形，独立在左下）",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S11",
+     "yIndex": 91,
+     "yPin": null,
+     "nShapes": 12,
+     "bbox": [
+      286.4335,
+      261.9944,
+      287.6019,
+      262.7042
+     ]
+    }
+   ]
+  },
+  "ico_bolt": {
+   "type": "Icon",
+   "cn": "充电闪电",
+   "en": null,
+   "digits": [],
+   "segments": [
+    "S12"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#7 充电图标",
+   "decidedBy": null,
+   "decidedAt": null,
+   "wires": [
+    {
+     "seg": "S12",
+     "yIndex": 120,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      292.6465,
+      262.0673,
+      293.0136,
+      262.6626
+     ]
+    }
+   ]
+  },
+  "reticle_ring": {
+   "type": "Icon",
+   "cn": "分划板·圆",
+   "en": "Reticle ring",
+   "digits": [],
+   "segments": [
+    "S9"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#6 分划板",
+   "decidedBy": null,
+   "decidedAt": null,
+   "note": "★ 用户定义：S9 = 圆。测距过程中圈保持常亮（瞄准基准）。P4 Pin Seek 成功时圈闪两次。",
+   "wires": [
+    {
+     "seg": "S9",
+     "yIndex": 74,
+     "yPin": null,
+     "nShapes": 2,
+     "bbox": [
+      289.4102,
+      264.6981,
+      290.0733,
+      265.3612
+     ]
+    }
+   ]
+  },
+  "reticle_arms": {
+   "type": "Icon",
+   "cn": "分划板·十字臂",
+   "en": "Reticle cross arms",
+   "digits": [],
+   "segments": [
+    "S10"
+   ],
+   "semantics": {},
+   "source": "FS_Mode2 P1#6 分划板",
+   "decidedBy": null,
+   "decidedAt": null,
+   "note": "★ 用户定义：S10 = 其余 4 个臂。用户 2026-12-05：「圈一直在，十字在闪」——即测距中圆常亮、十字臂闪。",
+   "wires": [
+    {
+     "seg": "S10",
+     "yIndex": 75,
+     "yPin": null,
+     "nShapes": 4,
+     "bbox": [
+      287.9804,
+      263.8369,
+      291.5195,
+      266.2225
+     ]
+    }
+   ]
+  },
+  "sel_unit": {
+   "type": "Selector",
+   "cn": "测量单位选择",
+   "en": null,
+   "digits": [],
+   "segments": [],
+   "semantics": {},
+   "source": "FS_Mode2 P1#5 + P3（默认码，按 Measure 切 Y/M）",
+   "decidedBy": null,
+   "decidedAt": null,
+   "children": {
+    "Y": "ico_unit_y",
+    "M": "ico_unit_m"
+   },
+   "wires": []
+  },
+  "sel_battery": {
+   "type": "Selector",
+   "cn": "电池电量",
+   "en": null,
+   "digits": [],
+   "segments": [],
+   "semantics": {},
+   "source": "FS_Mode2 P1#8 电池图标（未声明档位）",
+   "decidedBy": "C2",
+   "decidedAt": null,
+   "note": "T1=电池外框,任何非 OFF 状态都亮；T2/T3/T4=电量格。EMPTY=空(只亮外框)、ONE/TWO/THREE=1/2/3 格。用户裁决 C2：实物 3 格 + 全空 = 4 态，原来 5 格说法已废弃。T2 为第三格（图纸未标注顺序，需实物确认）。",
+   "children": {
+    "frame": "T1",
+    "cells": [
+     "T2",
+     "T3",
+     "T4"
+    ]
+   },
+   "ownedSegs": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "levelRule": {
+    "OFF": [],
+    "EMPTY": [
+     "T1"
+    ],
+    "ONE": [
+     "T1",
+     "T4"
+    ],
+    "TWO": [
+     "T1",
+     "T3",
+     "T4"
+    ],
+    "THREE": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ],
+    "all": [
+     "T1",
+     "T2",
+     "T3",
+     "T4"
+    ]
+   },
+   "wires": [
+    {
+     "seg": "T1",
+     "yIndex": 119,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      291.7574,
+      262.151,
+      292.4637,
+      262.5789
+     ]
+    },
+    {
+     "seg": "T2",
+     "yIndex": 117,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      291.8624,
+      262.2557,
+      291.9593,
+      262.4742
+     ]
+    },
+    {
+     "seg": "T3",
+     "yIndex": 116,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      292.0278,
+      262.2557,
+      292.1247,
+      262.4742
+     ]
+    },
+    {
+     "seg": "T4",
+     "yIndex": 118,
+     "yPin": null,
+     "nShapes": 1,
+     "bbox": [
+      292.1932,
+      262.2557,
+      292.2901,
+      262.4742
+     ]
+    }
+   ]
+  },
+  "grp_m2_triangle": {
+   "type": "Group",
+   "cn": "Mode2 球-旗三角形",
+   "en": null,
+   "digits": [],
+   "segments": [],
+   "semantics": {},
+   "source": "FS_Mode2 P6",
+   "decidedBy": null,
+   "decidedAt": null,
+   "children": [
+    "ico_ball",
+    "ico_slope_l",
+    "ico_slope_r",
+    "ico_flag",
+    "ico_golfer"
+   ],
+   "wires": []
+  }
+ },
+ "glyph": {
+  "0": "ABCDEF",
+  "1": "BC",
+  "2": "ABGED",
+  "3": "ABGCD",
+  "4": "FGBC",
+  "5": "AFGCD",
+  "6": "AFGEDC",
+  "7": "ABC",
+  "8": "ABCDEFG",
+  "9": "ABCDFG",
+  "-": "G",
+  " ": "",
+  "S": "AFGCD",
+  "E": "AFGED",
+  "t": "DEFG"
+ },
+ "textSlots": {
+  "line_top": {
+   "digits": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "segPrefix": [
+    "1",
+    "2",
+    "3"
+   ],
+   "len": 3
+  },
+  "line_bot": {
+   "digits": [
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "segPrefix": [
+    "4",
+    "5",
+    "6"
+   ],
+   "len": 3
+  },
+  "slope_pct": {
+   "digits": [
+    "D7",
+    "D8"
+   ],
+   "segPrefix": [
+    "7",
+    "8"
+   ],
+   "len": 2
+  }
+ },
+ "signSegs": [
+  "S13",
+  "S14"
+ ],
+ "pctSegs": [
+  "S15",
+  "S16"
+ ],
+ "blinkStates": [
+  "BLINK"
+ ],
+ "offStates": [
+  "OFF",
+  "",
+  null
+ ],
+ "coverage": {
+  "totalSegs": 76,
+  "ownedSegs": 76,
+  "missing": [],
+  "extra": [],
+  "duplicates": [],
+  "allOnOk": true
+ }
+}

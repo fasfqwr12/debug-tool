@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "deviceId": "j51kx_1500j",
+  "description": "项目绑定的屏幕与版本；修改切图请开屏库草稿，不要就地改发布版",
+  "slots": {
+    "main": {
+      "screenId": "jg02374_01",
+      "version": "1.0.0",
+      "driverProfile": null,
+      "note": "驱动映射尚未独立核对，当前仅支持几何级验证"
+    }
+  }
+}

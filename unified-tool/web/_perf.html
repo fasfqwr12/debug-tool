@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{font:14px monospace;background:#111;color:#0f0;padding:12px}</style></head><body>
+<canvas id="cv" width="1200" height="900" style="border:1px solid #333"></canvas>
+<div id="log">bench...</div>
+<script src="/js/pixel_mask.js"></script>
+<script>
+(async () => {
+  const out = [];
+  const log = (m) => { out.push(m); document.getElementById('log').innerHTML = out.join('<br>'); };
+  const pm = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576)+'MB' : 'n/a';
+  const now = () => performance.now();
+
+  log('起始堆 ' + pm());
+  const r = await fetch('/api/call', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'dm_config_load',params:['oled1312','lcd']})});
+  const data = (await r.json()).data;
+  log('工程 ' + Math.round(JSON.stringify(data).length/1024) + 'KB, 堆 ' + pm());
+
+  // 建 RLE mask
+  let t = now(), masks = [], totalPx = 0, runs = 0;
+  for (const el of data.elements) for (const sg of el.segments) {
+    if (sg.pixels && sg.pixels.length) { const m = new PixelBitmap(sg.pixels); masks.push(m); totalPx += m.size; runs += m.runs.length/2; }
+  }
+  log('RLE 建 ' + masks.length + ' 段 / ' + totalPx + ' 像素 / ' + runs + ' 行程, 耗时 ' + Math.round(now()-t) + 'ms, 堆 ' + pm());
+
+  // overlay 烘焙 (2400x2400 ImageData)
+  const W = 2400, H = 2400;
+  const off = document.createElement('canvas'); off.width = W; off.height = H;
+  const octx = off.getContext('2d', {willReadFrequently:true});
+  const img = octx.createImageData(W, H);
+  t = now();
+  img.data.fill(0);
+  let tFill = now() - t;
+  t = now();
+  const palette = [[255,235,59],[76,175,80],[33,150,243],[244,67,54],[156,39,176],[255,152,0],[0,188,212],[233,30,99]];
+  masks.forEach((m, i) => {
+    const c = palette[i % 8], buf = img.data;
+    m.forEachRun((st, len) => { let o = st*4; for (let k=0;k<len;k++,o+=4){ buf[o]=c[0];buf[o+1]=c[1];buf[o+2]=c[2];buf[o+3]=140; } });
+  });
+  log('烘焙像素 ' + Math.round(now()-t) + 'ms (清零 ' + Math.round(tFill) + 'ms)');
+  t = now(); octx.putImageData(img, 0, 0); log('putImageData ' + Math.round(now()-t) + 'ms');
+
+  // 帧渲染: drawImage 缩放
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  t = now();
+  const N = 60;
+  for (let i = 0; i < N; i++) { ctx.clearRect(0,0,cv.width,cv.height); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, i%10, 0, 1200, 900); }
+  log('每帧 drawImage(含clear) ' + ((now()-t)/N).toFixed(2) + 'ms  → 理论 ' + Math.round(1000/((now()-t)/N)) + ' fps, 堆 ' + pm());
+
+  // 对比: 旧方案逐像素 fillRect 一帧
+  t = now();
+  masks.slice(0, 20).forEach(m => { ctx.fillStyle='rgba(255,235,59,0.5)'; m.eachPixel((x,y)=>ctx.fillRect(x*0.3,y*0.3,0.3,0.3)); });
+  const oldFrame = now()-t;
+  log('旧方案(仅 20/120 段 逐像素 fillRect) 一帧 ' + Math.round(oldFrame) + 'ms → 全量约 ' + Math.round(oldFrame*6) + 'ms');
+
+  // 重叠检测(bbox 剪枝 vs 全扫)
+  t = now();
+  let pairs = 0;
+  const cur = masks[0], curBox = cur.bbox();
+  masks.forEach((m,i) => { if (i===0) return; const b = m.bbox(); if (curBox && b && !(curBox[2]<b[0]||b[2]<curBox[0]||curBox[3]<b[1]||b[3]<curBox[1])) pairs++; else pairs += 0; });
+  log('bbox 剪枝: 120 段里候选 ' + pairs + ' 个, ' + Math.round(now()-t) + 'ms');
+  log('DONE 堆 ' + pm());
+  window.__done = true;
+})();
+</script>
+</body></html>

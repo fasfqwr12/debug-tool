@@ -1,0 +1,298 @@
+<div class="at-page">
+  <style>
+    .at-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      gap: 10px;
+      padding: 10px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .at-page * { box-sizing: border-box; }
+
+    .at-toolbar {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px; flex-wrap: wrap;
+    }
+    .at-title { font-size: 16px; font-weight: 700; color: #c084fc; letter-spacing: .5px; }
+    .at-spacer { flex: 1 1 auto; }
+    .at-btn { padding: 5px 12px; background: rgba(36,60,90,.9); color: #e5edf5;
+      border: 1px solid var(--border-color, rgba(90,150,180,.32)); border-radius: 4px;
+      cursor: pointer; font: inherit; }
+    .at-btn:hover { background: rgba(56,90,130,1); border-color: rgba(192, 132, 252, .55); }
+    .at-btn.primary { background: rgba(192,132,252,.18); border-color: rgba(192,132,252,.65);
+      color: #f0e0ff; font-weight: 700; }
+    .at-btn.primary:hover { background: rgba(192,132,252,.32); }
+    .at-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .at-status { color: rgba(255,255,255,.65); font-size: 12px; min-height: 18px; }
+    .at-status.bad { color: #ff7d7d; }
+    .at-status.good { color: #68e6a4; }
+
+    .at-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .at-slot.mixed {
+      border-color: rgba(192,132,252,.45);
+    }
+    .at-slot {
+      background: rgba(15,25,40,.92);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .at-slot.air { border-left: 3px solid #ff7d7d; }
+    .at-slot.cover { border-left: 3px solid #ffb86c; }
+    .at-slot.target { border-left: 3px solid #68e6a4; }
+    .at-slot.slipway { border-left: 3px solid #79b8ff; }
+    .at-slot h3 { margin: 0; font-size: 13px; color: #cfe8ff; font-weight: 700; }
+    .at-slot .desc { font-size: 11px; color: rgba(255,255,255,.5); }
+    .at-slot .list { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+    .at-slot .list .item {
+      padding: 4px 8px; background: rgba(0,0,0,.30);
+      border-radius: 3px; font-size: 11px;
+      display: flex; justify-content: space-between; gap: 6px;
+    }
+    .at-slot .list .item .sid { font-family: ui-monospace,Menlo,Consolas,monospace; color: #79b8ff; }
+    .at-slot .list .item .dist { color: rgba(255,255,255,.55); font-size: 10px; }
+    .at-slot .empty { padding: 12px; color: rgba(255,255,255,.4); font-size: 11px; text-align: center; }
+    .at-slot .badge {
+      display: inline-block; padding: 1px 6px; border-radius: 8px;
+      background: rgba(255,255,255,.06); font-size: 10px;
+      color: rgba(255,255,255,.6);
+    }
+
+    .at-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      padding: 10px;
+      background: rgba(15,25,40,.65);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+    }
+    .at-setting { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+    .at-setting label { color: rgba(255,255,255,.55); }
+    .at-setting input { padding: 4px 8px; background: rgba(0,0,0,.40);
+      border: 1px solid rgba(255,255,255,.15); border-radius: 3px; color: #e5edf5;
+      font-family: ui-monospace,Menlo,Consolas,monospace; }
+
+    .at-progress-wrap {
+      background: rgba(0,0,0,.30); border: 1px solid rgba(192,132,252,.35);
+      border-radius: 6px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 0;
+    }
+    .at-progress-wrap.hidden { display: none; }
+    .at-progress-head { display: flex; align-items: center; gap: 12px; }
+    .at-progress-bar { background: rgba(0,0,0,.45); height: 8px; border-radius: 4px; overflow: hidden; }
+    .at-progress-bar > div {
+      height: 100%; background: linear-gradient(90deg, #c084fc, #f0e0ff); width: 0%;
+      transition: width .3s;
+    }
+    .at-log {
+      flex: 1 1 auto; min-height: 0; overflow: auto;
+      background: rgba(0,0,0,.35); border-radius: 4px; padding: 8px 10px;
+      font-family: ui-monospace,Menlo,Consolas,monospace; font-size: 11px;
+      line-height: 1.5; color: rgba(255,255,255,.78); white-space: pre-wrap;
+    }
+    .at-log .line.error { color: #ff7d7d; }
+    .at-log .line.warn { color: #ffd166; }
+    .at-log .line.good { color: #68e6a4; }
+
+    .at-result {
+      background: rgba(15,25,40,.92);
+      border: 1px solid rgba(192,132,252,.55);
+      border-radius: 6px; padding: 12px;
+      display: none;
+    }
+    .at-result.shown { display: block; }
+    .at-result h3 { margin: 0 0 8px; color: #f0e0ff; font-size: 14px; }
+    .at-result table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .at-result table th, .at-result table td {
+      padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left;
+    }
+    .at-result table th { color: rgba(255,255,255,.55); }
+    .at-result .num { font-family: ui-monospace,Menlo,Consolas,monospace; }
+
+  </style>
+
+  <div class="at-toolbar">
+    <span class="at-title">🤖 算法训练</span>
+    <span id="at-current-algo" class="at-status" style="flex:0 1 auto;">加载中...</span>
+    <span class="at-spacer"></span>
+    <button id="at-oneshot" class="at-btn primary" title="一键: 全库智能分类 → 5 槽建池 → 训练 → 自动跑回归验证">⚡ 一键全自动闭环</button>
+    <button id="at-load-default" class="at-btn">📂 载入默认池</button>
+    <button id="at-pick-sessions" class="at-btn">📑 从数据库选 session</button>
+    <button id="at-validate" class="at-btn">✓ 校验</button>
+    <button id="at-train" class="at-btn primary">🤖 开始训练 (当前池)</button>
+    <button id="at-refresh" class="at-btn">↻ 刷新</button>
+    <span id="at-status" class="at-status">就绪</span>
+  </div>
+
+  <div class="at-slots">
+    <div class="at-slot air">
+      <h3>🚫 对空 (air) <span class="badge" id="at-count-air">0</span></h3>
+      <div class="desc">必须全拒，决定 release 阈值下边界</div>
+      <div id="at-list-air" class="list"></div>
+    </div>
+    <div class="at-slot cover">
+      <h3>🚫 倒扣 (cover) <span class="badge" id="at-count-cover">0</span></h3>
+      <div class="desc">必须全拒，盖板/桌面挡住</div>
+      <div id="at-list-cover" class="list"></div>
+    </div>
+    <div class="at-slot target">
+      <h3>🎯 距离目标 <span class="badge" id="at-count-target">0</span></h3>
+      <div class="desc">accept，命中率最大化目标</div>
+      <div id="at-list-target" class="list"></div>
+    </div>
+    <div class="at-slot slipway">
+      <h3>🛤️ 滑台 <span class="badge" id="at-count-slipway">0</span></h3>
+      <div class="desc">single-shot，不累加，按物理位置守护</div>
+      <div id="at-list-slipway" class="list"></div>
+    </div>
+    <div class="at-slot mixed" style="grid-column: span 4;">
+      <h3>🌀 mixed 混合场景 <span class="badge" id="at-count-mixed">0</span></h3>
+      <div class="desc">同 session 含多类信号 (近+远 / 累加跨度大), 训练台当 air+target 联合处理</div>
+      <div id="at-list-mixed" class="list"></div>
+    </div>
+  </div>
+
+  <div class="at-settings">
+    <div class="at-setting"><label>每 session trials</label><input id="at-trials" type="number" value="500" min="10" max="2000"></div>
+    <div class="at-setting"><label>3k cap</label><input id="at-cap-3k" type="number" value="14" min="1" max="200"></div>
+    <div class="at-setting"><label>2k cap</label><input id="at-cap-2k" type="number" value="10" min="1" max="200"></div>
+    <div class="at-setting"><label>seed</label><input id="at-seed" type="number" value="20260515"></div>
+    <div class="at-setting"><label>safety margin</label><input id="at-margin" type="number" value="3" min="0" max="20"></div>
+    <div class="at-setting" style="background:rgba(255,125,125,.10);border:1px solid rgba(255,125,125,.30);border-radius:4px;padding:6px 10px;flex:1 1 auto;">
+      <label style="color:#ff9c9c;font-weight:700;">🎯 训练目标</label>
+      <span style="color:#ff9c9c;font-size:12px;">对空 FP &lt; <b>0.4%</b> · 老基线 64-68 = <b>100%</b> · 真信号命中尽可能高</span>
+    </div>
+  </div>
+
+  <div id="at-progress-wrap" class="at-progress-wrap hidden">
+    <div class="at-progress-head">
+      <strong style="color:#f0e0ff;">⏳ 训练进度</strong>
+      <span id="at-progress-info" style="font-size:12px;color:rgba(255,255,255,.7);"></span>
+      <span style="flex:1;"></span>
+      <span id="at-progress-elapsed" style="font-size:12px;color:rgba(255,255,255,.55);">--</span>
+    </div>
+    <div class="at-progress-bar"><div id="at-progress-bar"></div></div>
+    <div id="at-log" class="at-log"></div>
+  </div>
+
+  <div id="at-result" class="at-result">
+    <h3>训练结果</h3>
+    <div id="at-result-content"></div>
+  </div>
+
+  <!-- 从数据库选 session 的模态框 -->
+  <div id="at-picker" class="at-picker-overlay" style="display:none;">
+    <div class="at-picker-modal">
+      <div class="at-picker-head">
+        <h3 style="margin:0;color:#c084fc;">📑 从 i2_debug.db 选 session</h3>
+        <span style="flex:1"></span>
+        <input id="at-picker-search" placeholder="搜索 (项目名 / id / 类型)..." style="background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);padding:4px 8px;border-radius:4px;color:inherit;width:240px;">
+        <select id="at-picker-recent" title="按入库时间筛选最近 N 天的数据" style="margin-left:8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);padding:4px 8px;border-radius:4px;color:inherit;">
+          <option value="0" selected>全部时间</option>
+          <option value="1">近 1 天</option>
+          <option value="3">近 3 天</option>
+          <option value="7">近 7 天</option>
+          <option value="14">近 14 天</option>
+          <option value="30">近 30 天</option>
+        </select>
+        <button id="at-picker-close" class="at-btn" style="margin-left:8px;">✕ 关闭</button>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 8px 0;">
+        勾选要加入训练池的 session, 系统会按"对空/倒扣/有信号/滑台"自动归类.
+        <span id="at-picker-stats" style="margin-left:12px;color:#79b8ff;"></span>
+      </div>
+      <div id="at-picker-list" class="at-picker-list"></div>
+      <div class="at-picker-foot">
+        <span style="flex:1;color:rgba(255,255,255,.65);font-size:12px;">已选 <b id="at-picker-selected-count" style="color:#c084fc;">0</b> 个</span>
+        <label>每 session trials: <input id="at-picker-trials" type="number" value="200" min="50" max="2000" style="width:80px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);padding:3px 6px;color:inherit;"></label>
+        <button id="at-picker-select-all" class="at-btn">全选</button>
+        <button id="at-picker-clear-all" class="at-btn">清空</button>
+        <button id="at-picker-confirm" class="at-btn primary">✓ 用这些 session 建池</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.at-picker-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 9000;
+    display: flex; align-items: center; justify-content: center;
+}
+.at-picker-modal {
+    background: rgba(15,25,40,.98);
+    border: 1px solid rgba(192,132,252,.4);
+    border-radius: 8px;
+    width: 88%;
+    max-width: 900px;
+    height: 78vh;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.at-picker-head {
+    display: flex; align-items: center; gap: 6px;
+}
+.at-picker-list {
+    flex: 1; min-height: 0;
+    overflow: auto;
+    background: rgba(0,0,0,.30);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 4px;
+    padding: 4px;
+}
+.at-picker-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 8px 4px 12px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    border-left: 4px solid transparent;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+.at-picker-row:hover { background: rgba(192,132,252,.10); }
+.at-picker-row.checked {
+    background: rgba(192,132,252,.22);
+    border-left-color: #c084fc;
+}
+.at-picker-row.checked:hover { background: rgba(192,132,252,.30); }
+.at-picker-row.checked .name { color: #efe1ff; font-weight: 700; }
+.at-picker-row input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: #c084fc;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.at-picker-row .id { color:#79b8ff; min-width: 36px; font-family: monospace; }
+.at-picker-row .scene-tag {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 11px; font-weight: 700; min-width: 56px; text-align: center;
+}
+.at-picker-row .scene-tag.air { background: rgba(255,125,125,.20); color: #ff9c9c; }
+.at-picker-row .scene-tag.cover { background: rgba(255,184,108,.20); color: #ffd1a0; }
+.at-picker-row .scene-tag.target { background: rgba(104,230,164,.20); color: #8df0c4; }
+.at-picker-row .scene-tag.slipway { background: rgba(121,184,255,.20); color: #b0d4ff; }
+.at-picker-row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4dffa; }
+.at-picker-row .count { color: rgba(255,255,255,.5); font-family: monospace; font-size: 11px; min-width: 70px; text-align: right; }
+.at-picker-foot {
+    display: flex; align-items: center; gap: 12px;
+    padding-top: 6px; border-top: 1px solid rgba(255,255,255,.10);
+}
+</style>

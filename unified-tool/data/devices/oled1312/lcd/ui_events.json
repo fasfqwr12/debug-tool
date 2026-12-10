@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "events": [
+    {
+      "id": "EVT_BAT_WARN",
+      "note": "低电提示（事件只能改UI）"
+    },
+    {
+      "id": "EVT_SHOW_RESULT",
+      "note": "出结果显示"
+    },
+    {
+      "id": "EVT_MEAS_FAIL",
+      "note": "测距失败，显示位保持不变"
+    },
+    {
+      "id": "EVT_LOCKED",
+      "note": "旗杆锁定成功"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "apdMin": 720,
+  "apdMax": 850,
+  "waveMin": 1400,
+  "waveMax": 1800,
+  "cmdDelay": 10,
+  "autoScan": true,
+  "autoDiag": true,
+  "ignoreCheck": false,
+  "customCmds": [],
+  "lastPort": "COM17",
+  "expectedVersion": "9955",
+  "waveMinDiff": 1000
+}

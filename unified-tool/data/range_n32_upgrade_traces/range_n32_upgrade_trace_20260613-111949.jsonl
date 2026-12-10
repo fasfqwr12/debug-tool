@@ -1,0 +1,2 @@
+{"ts": 1781320790.003, "elapsed_s": 0.016, "loop": 0, "stage": "firmware_load", "ok": true, "firmware": "E:\\tof\\qiangmiao\\data\\J57AACode_20260507\\J57AACode_20260507\\MCU_Slave\\Keil_project\\output\\SP56622-mMod-N32G430_v01p2.hex", "start_addr": "0x08002000", "min_addr": "0x08002000", "max_addr": "0x0800976B", "firmware_bytes": 30572}
+{"ts": 1781320798.167, "elapsed_s": 8.172, "loop": 0, "stage": "connect_ble", "ok": false, "method": "debug_connect_ble", "success": false, "error": "未找到 BLE 设备（上电/广播/未被占用？）"}

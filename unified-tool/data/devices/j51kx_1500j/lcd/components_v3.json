@@ -1,0 +1,543 @@
+{
+ "version": "4.0",
+ "saveTime": "2026-12-04T20:30:00",
+ "description": "J51KX-1500J · 语义依据 FS_Mode2（权威），非老产品定义",
+ "authority": "FS_Mode2_Full_Triangle_Reques 中英对照 6 页",
+ "components": {
+  "line_top": {
+   "type": "Line",
+   "description": "上排数字（3位） — Top number line",
+   "digits": [
+    {
+     "element": "D1",
+     "position": 0
+    },
+    {
+     "element": "D2",
+     "position": 1
+    },
+    {
+     "element": "D3",
+     "position": 2
+    }
+   ],
+   "dots": [],
+   "minuses": null,
+   "units": {},
+   "digitCount": 3,
+   "hasSign": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 500,
+   "maxDigits": 3,
+   "minDigits": 1,
+   "source": "FS_Mode2 P1#1 + P5 + P6",
+   "semantics": {
+    "mode1": "直线距离 / 视距（FS_Mode2 P1 第1项、P5 Straight Distance）",
+    "mode2": "两点间直线距离（球到旗）；出结果前恒为横杠 ---（P6）"
+   },
+   "signSegments": {},
+   "percentSegments": {},
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "line_bot": {
+   "type": "Line",
+   "description": "下排数字（3位） — Bottom number line",
+   "digits": [
+    {
+     "element": "D4",
+     "position": 0
+    },
+    {
+     "element": "D5",
+     "position": 1
+    },
+    {
+     "element": "D6",
+     "position": 2
+    }
+   ],
+   "dots": [],
+   "minuses": null,
+   "units": {},
+   "digitCount": 3,
+   "hasSign": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 500,
+   "maxDigits": 3,
+   "minDigits": 1,
+   "source": "FS_Mode2 P1#4 + P5 + P6",
+   "semantics": {
+    "mode1": "坡度距离（FS_Mode2 P1 第4项、P5 Slope Distance）",
+    "mode2": "球距离 / 旗距离（P6：复用坡度距离那排）"
+   },
+   "signSegments": {},
+   "percentSegments": {},
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "slope_pct": {
+   "type": "Line",
+   "description": "坡度百分比（2位 + 符号 + %） — Slope percentage",
+   "digits": [
+    {
+     "element": "D7",
+     "position": 0
+    },
+    {
+     "element": "D8",
+     "position": 1
+    }
+   ],
+   "dots": [],
+   "minuses": null,
+   "units": {},
+   "digitCount": 2,
+   "hasSign": true,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 500,
+   "maxDigits": 2,
+   "minDigits": 1,
+   "source": "FS_Mode2 P1#9 + P5",
+   "semantics": {
+    "mode1": "坡度百分比（P1 第9项；P5 图上 +88%）",
+    "mode2": "不使用（P6 明说 slope distance digits unused in Mode 2）"
+   },
+   "signSegments": {
+    "plus_vert": "S13",
+    "plus_horiz": "S14"
+   },
+   "percentSegments": {
+    "dot": "S15",
+    "slash": "S16"
+   },
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_ball": {
+   "type": "Icon",
+   "description": "高尔夫球",
+   "elements": [
+    "S1"
+   ],
+   "segments": [
+    "S1"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#2 球（Mode2 三角形顶点之一）",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_ball_pin": {
+   "type": "Icon",
+   "description": "球→旗箭头（三角形顶边）",
+   "elements": [
+    "S2"
+   ],
+   "segments": [
+    "S2"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#2 两点测距指示图标",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_flag": {
+   "type": "Icon",
+   "description": "旗杆+球洞",
+   "elements": [
+    "S3"
+   ],
+   "segments": [
+    "S3"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#2 旗",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_slope_l": {
+   "type": "Icon",
+   "description": "坡度三角左腰",
+   "elements": [
+    "S4"
+   ],
+   "segments": [
+    "S4"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#3 坡度图标组成",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_slope_r": {
+   "type": "Icon",
+   "description": "坡度三角右腰",
+   "elements": [
+    "S5"
+   ],
+   "segments": [
+    "S5"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#3 坡度图标组成",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_golfer": {
+   "type": "Icon",
+   "description": "击球点（三角形顶点）",
+   "elements": [
+    "S6"
+   ],
+   "segments": [
+    "S6"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#2 击球点",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_unit_y": {
+   "type": "Icon",
+   "description": "单位 Y（码）",
+   "elements": [
+    "S7"
+   ],
+   "segments": [
+    "S7"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#5 测量单位 S7=Y",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_unit_m": {
+   "type": "Icon",
+   "description": "单位 M（米）",
+   "elements": [
+    "S8"
+   ],
+   "segments": [
+    "S8"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#5 测量单位 S8=M",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_slope": {
+   "type": "Icon",
+   "description": "坡度图标（三角+双箭头+弧）",
+   "elements": [
+    "S11"
+   ],
+   "segments": [
+    "S11"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#3 坡度图标",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "ico_bolt": {
+   "type": "Icon",
+   "description": "充电闪电",
+   "elements": [
+    "S12"
+   ],
+   "segments": [
+    "S12"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#7 充电图标",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "reticle_ring": {
+   "type": "Icon",
+   "description": "分划板·圆",
+   "elements": [
+    "S9"
+   ],
+   "segments": [
+    "S9"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#6 分划板",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "reticle_arms": {
+   "type": "Icon",
+   "description": "分划板·十字臂",
+   "elements": [
+    "S10"
+   ],
+   "segments": [
+    "S10"
+   ],
+   "default": false,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 300,
+   "blinkHz": 5,
+   "source": "FS_Mode2 P1#6 分划板",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "sel_unit": {
+   "type": "Selector",
+   "description": "测量单位选择",
+   "options": [
+    {
+     "key": "Y",
+     "value": 0,
+     "elements": [
+      "S7"
+     ]
+    },
+    {
+     "key": "M",
+     "value": 1,
+     "elements": [
+      "S8"
+     ]
+    }
+   ],
+   "frame": [],
+   "default": 0,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 250,
+   "stateCount": 2,
+   "states": [
+    "Y",
+    "M"
+   ],
+   "source": "FS_Mode2 P1#5 + P3（默认码，按 Measure 切 Y/M）",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  },
+  "sel_battery": {
+   "type": "Selector",
+   "description": "电池电量",
+   "options": [
+    {
+     "key": "EMPTY",
+     "value": 0,
+     "elements": []
+    },
+    {
+     "key": "ONE",
+     "value": 1,
+     "elements": [
+      "T4"
+     ]
+    },
+    {
+     "key": "TWO",
+     "value": 2,
+     "elements": [
+      "T3",
+      "T4"
+     ]
+    },
+    {
+     "key": "THREE",
+     "value": 3,
+     "elements": [
+      "T2",
+      "T3",
+      "T4"
+     ]
+    }
+   ],
+   "frame": [
+    "T1"
+   ],
+   "default": 0,
+   "caps": [
+    "OFF",
+    "SHOW",
+    "BLINK",
+    "ALL"
+   ],
+   "blinkMs": 250,
+   "stateCount": 4,
+   "states": [
+    "EMPTY",
+    "ONE",
+    "TWO",
+    "THREE"
+   ],
+   "source": "FS_Mode2 P1#8 电池图标（未声明档位）",
+   "defaults": {
+    "bind": "SRC_NONE",
+    "state": "SHOW",
+    "text": ""
+   }
+  }
+ },
+ "behaviors": {},
+ "hardwareCallbacks": []
+}

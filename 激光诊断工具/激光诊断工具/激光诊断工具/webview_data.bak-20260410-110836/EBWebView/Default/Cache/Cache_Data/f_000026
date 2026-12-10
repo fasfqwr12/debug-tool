@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激光测距仪诊断系统</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%234CAF50'/><path d='M30 70 L40 30 M50 75 L50 25 M70 70 L60 30' stroke='white' stroke-width='6' stroke-linecap='round'/><circle cx='50' cy='20' r='8' fill='%23FFEB3B'/></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%); 
+            min-height: 100vh; 
+            color: #1a1a2e; 
+            font-size: 13px; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Toast 通知 */
+        .toast-container { position: fixed; top: 60px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast { padding: 14px 18px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; min-width: 220px; backdrop-filter: blur(10px); }
+        .toast.success { background: rgba(236,253,245,0.95); border: 1px solid #10b981; color: #065f46; }
+        .toast.error { background: rgba(254,242,242,0.95); border: 1px solid #ef4444; color: #991b1b; }
+        .toast.warning { background: rgba(255,251,235,0.95); border: 1px solid #f59e0b; color: #92400e; }
+        .toast.info { background: rgba(239,246,255,0.95); border: 1px solid #3b82f6; color: #1e40af; }
+        .toast-icon { font-size: 20px; }
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+        .toast-msg { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+        .toast-close { cursor: pointer; opacity: 0.5; font-size: 16px; }
+        .toast-close:hover { opacity: 1; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        .app { width: 100%; height: 100vh; display: flex; flex-direction: column; }
+        
+        /* 顶部 */
+        .header { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 0 24px; height: 56px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+        .header h1 { font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; }
+        .header-right { display: flex; gap: 12px; align-items: center; }
+        .scan-warning { display: none; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 8px; font-size: 11px; color: #92400e; font-weight: 500; }
+        .mode-badge { padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #64748b; letter-spacing: 0.02em; }
+        .mode-badge.debug { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+        .mode-badge.measure { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+        .status-badge { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; background: #f1f5f9; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+        .status-dot.connected { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0%,100% { box-shadow: 0 0 0 3px rgba(16,185,129,0.2); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0.1); } }
+        
+        /* 主布局: 左设置 | 中间主区 | 右命令 */
+        .main { display: grid; grid-template-columns: 170px 1fr 210px; flex: 1; overflow: hidden; }
+        
+        /* 左侧设置栏 */
+        .sidebar-left { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-right: 1px solid rgba(0,0,0,0.06); padding: 12px; overflow-y: auto; }
+        .card { border: 1px solid rgba(0,0,0,0.06); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: all 0.2s; }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .card-title { font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; letter-spacing: -0.01em; }
+        select { width: 100%; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; background: #fff; color: #334155; transition: all 0.2s; }
+        select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        input[type="number"], input[type="text"] { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; font-size: 12px; width: 100%; transition: all 0.2s; }
+        input[type="number"]:focus, input[type="text"]:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 12px; color: #475569; font-weight: 500; }
+        .switch { position: relative; width: 36px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #cbd5e1; border-radius: 20px; transition: 0.3s; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input:checked + .slider { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        input:checked + .slider:before { transform: translateX(16px); }
+        .btn { width: 100%; padding: 10px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: all 0.2s; letter-spacing: -0.01em; }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+        .btn-primary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 6px 16px rgba(59,130,246,0.4); transform: translateY(-1px); }
+        .btn-outline { background: #fff; border: 1.5px solid #e2e8f0; color: #475569; }
+        .btn-outline:hover { background: #f8fafc; border-color: #3b82f6; color: #3b82f6; }
+        .input-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+        .input-row input { width: 55px; }
+        .input-row span { color: #94a3b8; font-size: 11px; }
+        .label { font-size: 11px; color: #64748b; margin: 6px 0 4px; font-weight: 500; }
+        
+        /* 中间主区域 */
+        .content { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; background: transparent; gap: 12px; }
+        
+        /* 步骤条 */
+        .steps { display: flex; gap: 8px; }
+        .step { flex: 1; padding: 12px 10px; background: #fff; border: 2px solid #e2e8f0; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 600; color: #94a3b8; transition: all 0.3s; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .step.active { border-color: #3b82f6; color: #3b82f6; background: linear-gradient(135deg, #eff6ff, #dbeafe); box-shadow: 0 4px 12px rgba(59,130,246,0.15); }
+        .step.done { border-color: #10b981; color: #10b981; background: linear-gradient(135deg, #ecfdf5, #d1fae5); box-shadow: 0 4px 12px rgba(16,185,129,0.15); }
+        .step.fail { border-color: #ef4444; color: #ef4444; background: linear-gradient(135deg, #fef2f2, #fecaca); box-shadow: 0 4px 12px rgba(239,68,68,0.15); }
+        
+        /* 指标卡片 - 更大更突出 */
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .metric { background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 20px 14px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: all 0.2s; }
+        .metric:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+        .metric-value { font-size: 36px; font-weight: 800; color: #0f172a; font-family: 'Inter', 'Consolas', monospace; letter-spacing: -0.03em; }
+        .metric-value.success { color: #10b981; }
+        .metric-value.error { color: #ef4444; }
+        .metric-label { font-size: 11px; color: #64748b; margin-top: 6px; font-weight: 500; letter-spacing: 0.02em; }
+        
+        /* 诊断结果 - 固定高度更大 */
+        .result-box { height: 110px; background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 14px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .result-box.error { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fca5a5; }
+        .result-box.success { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #6ee7b7; }
+        .result-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.01em; }
+        .result-title.error { color: #dc2626; }
+        .result-title.success { color: #059669; }
+        .result-text { font-size: 13px; line-height: 1.5; color: #475569; }
+        .result-text.error { color: #991b1b; }
+        .result-text.success { color: #065f46; }
+        .result-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .result-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .result-tag.ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .result-tag.warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .result-tag.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .result-tag.info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .result-tag.upgrade { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+        
+        /* 波形图 - 更大 */
+        .chart-container { flex: 1; background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; min-height: 220px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .chart-title { font-size: 13px; font-weight: 600; color: #374151; }
+        .chart-info { font-size: 11px; color: #6b7280; }
+        .chart-wrap { flex: 1; background: #fafafa; border-radius: 4px; position: relative; min-height: 180px; transition: all 0.3s; }
+        .chart-wrap.flash { 
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+            box-shadow: 0 0 0 3px #3b82f6, inset 0 0 20px rgba(59,130,246,0.2);
+        }
+        .chart-wrap canvas { width: 100% !important; height: 100% !important; }
+        .chart-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; color: #3b82f6; font-weight: 500; display: none; }
+        .chart-wrap.flash .chart-loading { display: block; }
+        
+        /* 日志 */
+        .log-container { height: 100px; background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .log-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 8px; letter-spacing: -0.01em; }
+        .log-box { flex: 1; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 8px; padding: 10px; overflow-y: auto; font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace; font-size: 11px; line-height: 1.6; }
+        .log-box::-webkit-scrollbar { width: 6px; }
+        .log-box::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        .log-box::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        /* 右侧命令栏 */
+        .sidebar-right { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-left: 1px solid rgba(0,0,0,0.06); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .cmd-section { border: 1px solid rgba(0,0,0,0.06); border-radius: 12px; padding: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .cmd-title { font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; letter-spacing: -0.01em; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 14px; padding: 14px; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .btn-success:hover { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 16px rgba(16,185,129,0.4); transform: translateY(-1px); }
+        .btn-success:active { transform: scale(0.96); }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+        .btn-warning:hover { background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 6px 16px rgba(245,158,11,0.4); }
+        .btn-sm { padding: 8px 10px; font-size: 11px; margin: 2px 0; border-radius: 8px; }
+        .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        
+        /* 自定义命令 */
+        .custom-cmd-input { display: flex; gap: 6px; margin-bottom: 8px; }
+        .custom-cmd-input input { flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+        .custom-cmd-input button { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
+        .custom-cmd-list { max-height: 150px; overflow-y: auto; }
+        .custom-cmd-item { display: flex; align-items: center; gap: 6px; padding: 8px 10px; margin: 4px 0; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 8px; font-size: 12px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+        .custom-cmd-item:hover { background: linear-gradient(135deg, #e2e8f0, #cbd5e1); transform: translateX(3px); border-color: #3b82f6; }
+        .custom-cmd-item:active { transform: scale(0.98); }
+        .custom-cmd-item .cmd-name { font-weight: 600; color: #0f172a; margin-right: 6px; min-width: 50px; }
+        .custom-cmd-item .cmd-interval { font-size: 10px; color: #64748b; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; margin-right: 6px; font-weight: 500; }
+        .custom-cmd-item .cmd-text { flex: 1; color: #3b82f6; font-family: 'JetBrains Mono', monospace; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .custom-cmd-item .cmd-loop { color: #10b981; font-size: 11px; padding: 0 6px; cursor: pointer; }
+        .custom-cmd-item .cmd-loop:hover { color: #059669; }
+        .custom-cmd-item .cmd-del { color: #94a3b8; font-size: 14px; padding: 0 6px; }
+        .custom-cmd-item .cmd-del:hover { color: #ef4444; }
+        
+        /* 管理员设置弹窗 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 20px; width: 440px; max-height: 80vh; overflow: hidden; box-shadow: 0 25px 80px rgba(0,0,0,0.25); }
+        .modal-header { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+        .modal-close { background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 18px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .modal-close:hover { background: rgba(255,255,255,0.3); }
+        .modal-body { padding: 24px; overflow-y: auto; max-height: 60vh; }
+        .modal-section { margin-bottom: 20px; }
+        .modal-section-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; letter-spacing: -0.01em; }
+        .modal-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
+        .modal-row label { font-size: 13px; color: #475569; font-weight: 500; }
+        .modal-row input[type="number"] { width: 80px; padding: 8px 10px; }
+        .modal-row .range-inputs { display: flex; gap: 8px; align-items: center; }
+        .modal-row .range-inputs span { color: #94a3b8; font-weight: 500; }
+        .modal-footer { padding: 20px 24px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 12px; background: #f8fafc; }
+        .modal-footer .btn { width: auto; padding: 10px 24px; margin: 0; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+        .btn-danger:hover { background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 6px 16px rgba(239,68,68,0.4); }
+        
+        /* 快捷命令按钮 */
+        .quick-cmd-list { display: flex; flex-direction: column; gap: 6px; }
+        .quick-cmd-row { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border: 1px solid #e2e8f0; border-radius: 10px; transition: all 0.2s; }
+        .quick-cmd-row:hover { background: linear-gradient(135deg, #e2e8f0, #cbd5e1); border-color: #3b82f6; }
+        .quick-cmd-row.looping { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fca5a5; }
+        .quick-cmd-name { flex: 1; font-size: 12px; font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .quick-cmd-action { width: 30px; height: 30px; border: none; border-radius: 8px; background: #fff; color: #475569; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; line-height: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .quick-cmd-action:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; transform: scale(1.05); }
+        .quick-cmd-action:active { transform: scale(0.95); }
+        .quick-cmd-action.loop-btn:hover { background: linear-gradient(135deg, #10b981, #059669); }
+        .quick-cmd-action.loop-btn.looping { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        /* 命令管理列表 */
+        .cmd-manage-list { max-height: 200px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; }
+        .cmd-manage-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #f3f4f6; font-size: 11px; }
+        .cmd-manage-item:last-child { border-bottom: none; }
+        .cmd-manage-item .cmd-name { font-weight: 500; min-width: 50px; }
+        .cmd-manage-item .cmd-hex { flex: 1; color: #6b7280; font-family: monospace; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+        .cmd-manage-item .cmd-param-input { padding: 2px 4px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 3px; text-align: center; }
+        .cmd-manage-item .cmd-del { color: #ef4444; cursor: pointer; padding: 2px 6px; }
+        .cmd-manage-item .cmd-del:hover { background: #fef2f2; border-radius: 4px; }
+        
+        /* 错误弹窗 - 醒目提示 */
+        .error-modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center; }
+        .error-modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+        .error-modal { background: #fff; border-radius: 16px; width: 380px; overflow: hidden; box-shadow: 0 25px 80px rgba(0,0,0,0.4); animation: popIn 0.3s ease; }
+        .error-modal-header { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; padding: 24px; text-align: center; }
+        .error-modal-header.waiting { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .error-modal-header.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .error-modal-header.info { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .error-modal-icon { font-size: 48px; margin-bottom: 12px; }
+        .error-modal-title { font-size: 20px; font-weight: 700; }
+        .error-modal-body { padding: 24px; text-align: center; }
+        .error-modal-msg { font-size: 15px; color: #374151; line-height: 1.6; margin-bottom: 8px; }
+        .error-modal-hint { font-size: 13px; color: #6b7280; background: #f3f4f6; padding: 12px; border-radius: 8px; margin-top: 16px; text-align: left; }
+        .error-modal-footer { padding: 16px 24px 24px; display: flex; justify-content: center; gap: 12px; }
+        .error-modal-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border: none; padding: 12px 40px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .error-modal-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,130,246,0.4); }
+        .error-modal-btn.secondary { background: #6b7280; }
+        .error-modal-btn.secondary:hover { background: #4b5563; box-shadow: 0 8px 20px rgba(107,114,128,0.4); }
+        .error-modal-btn.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .error-modal-btn.success:hover { box-shadow: 0 8px 20px rgba(16,185,129,0.4); }
+        .waiting-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; margin-right: 8px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        /* 帮助弹窗 */
+        .help-modal { background: #fff; border-radius: 20px; width: 520px; max-height: 85vh; overflow: hidden; box-shadow: 0 25px 80px rgba(0,0,0,0.25); }
+        .help-modal-body { padding: 24px; overflow-y: auto; max-height: 65vh; }
+        .help-section { margin-bottom: 20px; }
+        .help-section-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .help-step { display: flex; gap: 12px; padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 8px; }
+        .help-step-num { width: 28px; height: 28px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+        .help-step-content { flex: 1; }
+        .help-step-title { font-weight: 600; color: #0f172a; font-size: 13px; margin-bottom: 4px; }
+        .help-step-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
+        .help-tag-demo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .help-tag-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+        .help-tag-sample { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+        .help-tag-sample.ok { background: #d1fae5; color: #065f46; }
+        .help-tag-sample.warn { background: #fef3c7; color: #92400e; }
+        .help-tag-sample.error { background: #fee2e2; color: #991b1b; }
+        .help-tag-sample.upgrade { background: #e0e7ff; color: #3730a3; }
+        
+        /* 版本警告横幅 */
+        .version-warning-banner { display: none; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; padding: 10px 16px; border-radius: 10px; margin-bottom: 12px; }
+        .version-warning-banner.show { display: flex; align-items: center; gap: 12px; animation: slideDown 0.3s ease; }
+        .version-warning-icon { font-size: 24px; }
+        .version-warning-content { flex: 1; }
+        .version-warning-title { font-weight: 700; color: #92400e; font-size: 13px; }
+        .version-warning-text { font-size: 12px; color: #78350f; margin-top: 2px; }
+        .version-warning-close { background: none; border: none; font-size: 18px; color: #92400e; cursor: pointer; padding: 4px; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 问题标签 */
+        .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; margin: 2px; }
+        .tag-ok { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 1px solid #6ee7b7; }
+        .tag-warning { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #fbbf24; }
+        .tag-error { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 1px solid #f87171; }
+        .tag-info { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; border: 1px solid #60a5fa; }
+        .tag-upgrade { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #3730a3; border: 1px solid #818cf8; }
+        
+        /* 帮助按钮 */
+        .help-btn { background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 8px; opacity: 0.7; transition: all 0.2s; }
+        .help-btn:hover { opacity: 1; transform: scale(1.1); }
+        
+        /* 帮助弹窗 */
+        .help-modal { width: 520px; max-height: 85vh; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 80px rgba(0,0,0,0.25); }
+        .help-modal-body { padding: 20px 24px; overflow-y: auto; max-height: 60vh; }
+        .help-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #f8fafc; border-radius: 10px; margin: 8px 0; }
+        .help-step-num { width: 28px; height: 28px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+        .help-step-content { flex: 1; }
+        .help-step-title { font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .help-step-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
+        .help-tag-demo { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+        .help-tag-item { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; }
+        .help-tag-sample { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; min-width: 70px; justify-content: center; }
+        .help-tag-sample.ok { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 1px solid #6ee7b7; }
+        .help-tag-sample.warn { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #fbbf24; }
+        .help-tag-sample.error { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 1px solid #f87171; }
+        .help-tag-sample.upgrade { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #3730a3; border: 1px solid #818cf8; }
+        .help-section { margin: 16px 0; }
+        .help-section-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+        
+        /* 诊断结果标签 */
+        .result-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .result-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .result-tag.ok { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; border: 1px solid #6ee7b7; }
+        .result-tag.warning { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 1px solid #fbbf24; }
+        .result-tag.error { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; border: 1px solid #f87171; }
+        .result-tag.info { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; border: 1px solid #60a5fa; }
+        .result-tag.upgrade { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #3730a3; border: 1px solid #818cf8; }
+    </style>
+    <script src="/static/socket.io.min.js"></script>
+</head>
+<body>
+<div class="app">
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- 错误/等待弹窗 -->
+    <div class="error-modal-overlay" id="errorModal">
+        <div class="error-modal">
+            <div class="error-modal-header" id="errorModalHeader">
+                <div class="error-modal-icon" id="errorModalIcon">⚠️</div>
+                <div class="error-modal-title" id="errorModalTitle">通信异常</div>
+            </div>
+            <div class="error-modal-body">
+                <div class="error-modal-msg" id="errorModalMsg">设备通信失败</div>
+                <div class="error-modal-hint" id="errorModalHint">
+                    请拔出设备，等待2秒后重新插入
+                </div>
+            </div>
+            <div class="error-modal-footer" id="errorModalFooter">
+                <button class="error-modal-btn" onclick="closeErrorModal()">我知道了</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">LD</div>
+            <h1>激光测距仪诊断系统</h1>
+        </div>
+        <div class="header-right">
+            <button id="scanToggleBtn" onclick="toggleScanEnabled()" style="background:#10b981;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;margin-right:8px;" title="点击禁用扫描，释放串口给其他工具">🟢 扫描中</button>
+            <div class="scan-warning" id="scanWarning">⚠ 未检测到设备</div>
+            <div class="mode-badge" id="modeBadge">模式: --</div>
+            <div class="status-badge">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">未连接</span>
+            </div>
+            <button onclick="showHelpModal()" style="background:none;border:none;cursor:pointer;font-size:18px;padding:4px 8px;" title="使用帮助">❓</button>
+            <button onclick="document.getElementById('adminModal').classList.add('show')" style="background:none;border:none;cursor:pointer;font-size:18px;padding:4px 8px;" title="管理员设置">⚙️</button>
+        </div>
+    </div>
+    
+    <div class="main">
+        <!-- 左侧：设置 -->
+        <div class="sidebar-left">
+            <div class="card">
+                <div class="card-title">📡 设备连接</div>
+                <select id="portSelect"><option value="">选择串口...</option></select>
+                <button class="btn btn-outline" onclick="refreshPorts()">刷新</button>
+                <button class="btn btn-primary" id="connectBtn" onclick="toggleConnect()">连接</button>
+            </div>
+            <div class="card">
+                <div class="card-title">⚙️ 自动化</div>
+                <div class="switch-row"><span>自动扫描</span><label class="switch"><input type="checkbox" id="autoScan" checked><span class="slider"></span></label></div>
+                <div class="switch-row"><span>自动诊断</span><label class="switch"><input type="checkbox" id="autoDiag" checked><span class="slider"></span></label></div>
+            </div>
+            <div class="card">
+                <div class="card-title">📊 诊断统计</div>
+                <div style="font-size:11px;color:#6b7280;">
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span>今日诊断</span><span id="statToday">0</span></div>
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span>通过/失败</span><span><span id="statPass" style="color:#10b981;">0</span>/<span id="statFail" style="color:#ef4444;">0</span></span></div>
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span>平均耗时</span><span id="statAvgTime">--</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 中间：主内容 -->
+        <div class="content">
+            <!-- 版本警告横幅 -->
+            <div class="version-warning-banner" id="versionWarningBanner">
+                <div class="version-warning-icon">⚠️</div>
+                <div class="version-warning-content">
+                    <div class="version-warning-title">固件版本不匹配</div>
+                    <div class="version-warning-text" id="versionWarningText">当前版本与预设版本不一致，可能影响诊断结果</div>
+                </div>
+                <button class="version-warning-close" onclick="hideVersionWarning()">×</button>
+            </div>
+            
+            <div class="steps">
+                <div class="step" id="step1">1.设备识别</div>
+                <div class="step" id="step2">2.模式切换</div>
+                <div class="step" id="step3">3.APD检测</div>
+                <div class="step" id="step4">4.波形分析</div>
+            </div>
+            
+            <div class="metrics" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="metric">
+                    <div class="metric-value" id="versionDisplay">--</div>
+                    <div class="metric-label">固件版本</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="apdValue">---</div>
+                    <div class="metric-label">APD电压 (<span id="apdRangeLabel">720-850</span>)</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="signalMax">---</div>
+                    <div class="metric-label">内光路极差 (≥<span id="waveRangeLabel">1000</span>)</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="signalCount">---</div>
+                    <div class="metric-label">波形采样点</div>
+                </div>
+            </div>
+            
+            <div class="result-box" id="resultBox">
+                <div class="result-title" id="resultTitle">等待诊断...</div>
+                <div class="result-text" id="resultText">点击右侧"一键诊断"开始检测设备</div>
+                <div class="result-tags" id="resultTags"></div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">📈 回波信号波形</div>
+                    <div class="chart-info" id="chartInfo">暂无数据</div>
+                </div>
+                <div class="chart-wrap" id="chartWrap">
+                    <canvas id="waveChart"></canvas>
+                    <div class="chart-loading">● 数据刷新中...</div>
+                </div>
+            </div>
+            
+            <div class="log-container">
+                <div class="log-title">📋 运行日志</div>
+                <div class="log-box" id="logBox"></div>
+            </div>
+        </div>
+        
+        <!-- 右侧：命令 -->
+        <div class="sidebar-right">
+            <div class="cmd-section">
+                <div class="cmd-title">🚀 快速操作</div>
+                <div style="display:flex;gap:4px;">
+                    <button class="btn btn-success" id="diagBtn" onclick="autoDiagnose()" style="flex:1;">▶ 一键诊断</button>
+                    <button class="btn btn-danger" id="stopDiagBtn" onclick="stopDiagnose()" style="width:40px;padding:0;" title="停止">⏹</button>
+                </div>
+            </div>
+            
+            <div class="cmd-section">
+                <div class="cmd-title">🔧 手动命令</div>
+                <div class="cmd-grid">
+                    <button class="btn btn-outline btn-sm" onclick="sendCmd('identify')">F0 识别</button>
+                    <button class="btn btn-outline btn-sm" onclick="sendCmd('switch_mode')">03 模式</button>
+                    <button class="btn btn-warning btn-sm" onclick="sendCmd('check_apd')">AC APD</button>
+                    <button class="btn btn-outline btn-sm" onclick="sendCmd('get_wave')">A3 波形</button>
+                    <button class="btn btn-primary btn-sm" onclick="sendCmd('add_voltage')">A4 +电压</button>
+                    <button class="btn btn-primary btn-sm" onclick="sendCmd('sub_voltage')">A5 -电压</button>
+                </div>
+            </div>
+            
+            <div class="cmd-section" id="customCmdSection" style="flex:1;display:flex;flex-direction:column;">
+                <div class="cmd-title">⚡ 快捷命令</div>
+                <div class="quick-cmd-list" id="quickCmdList"></div>
+            </div>
+            
+            <div class="cmd-section">
+                <div class="cmd-title">🔄 循环检测</div>
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                    <select id="diagLoopSelect" style="flex:1;padding:6px;font-size:11px;border:1px solid #d1d5db;border-radius:4px;">
+                        <option value="wave">波形检测</option>
+                        <option value="apd">APD检测</option>
+                        <option value="diag">完整诊断</option>
+                    </select>
+                    <input type="number" id="diagLoopInterval" value="1000" min="100" step="100" style="width:70px;padding:6px;font-size:11px;border:1px solid #d1d5db;border-radius:4px;text-align:center;" title="间隔(ms)">
+                </div>
+                <div style="display:flex;gap:4px;">
+                    <button class="btn btn-success btn-sm" id="diagLoopBtn" onclick="toggleDiagLoop()" style="flex:1;">▶ 开始</button>
+                    <button class="btn btn-danger btn-sm" onclick="stopDiagLoop()" style="width:50px;">⏹ 停</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let isConnected = false;
+let scanEnabled = true;  // 扫描是否启用
+let deviceVersion = '';  // 设备版本号
+let expectedVersion = '9545';  // 预设版本号
+let apdMin = 720, apdMax = 850, waveMinDiff = 1000, cmdDelay = 10;
+let ignoreCheck = false, currentMode = 'unknown', waveData = [], customCmds = [];
+let adminMode = false;
+let diagLoopTimer = null;  // 诊断循环定时器
+let loopTimer = null;  // 循环发送定时器
+let loopHex = '';      // 当前循环发送的命令
+let quickLoopIdx = -1; // 当前循环的快捷命令索引
+let chartColorIdx = 0; // 波形颜色索引
+const chartColors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444']; // 蓝绿橙紫红
+
+// 切换扫描启用/禁用
+async function toggleScanEnabled() {
+    const btn = document.getElementById('scanToggleBtn');
+    if (scanEnabled) {
+        // 禁用扫描
+        try {
+            await fetch('/api/disable_scan', {method: 'POST'});
+            scanEnabled = false;
+            btn.innerHTML = '🔴 已禁用';
+            btn.style.background = '#ef4444';
+            addLog('扫描已禁用，串口已释放', 'warning');
+        } catch(e) {
+            addLog('禁用失败: ' + e, 'error');
+        }
+    } else {
+        // 启用扫描
+        try {
+            await fetch('/api/enable_scan', {method: 'POST'});
+            scanEnabled = true;
+            btn.innerHTML = '🟢 扫描中';
+            btn.style.background = '#10b981';
+            addLog('扫描已启用', 'success');
+        } catch(e) {
+            addLog('启用失败: ' + e, 'error');
+        }
+    }
+}
+let diagnosing = false; // 诊断进行中标志
+let diagAbort = null;   // AbortController用于中断请求
+let autoDiagPending = false; // 防止重复触发自动诊断
+
+// Toast 通知 - 只用于设备插拔
+function showToast(type, title, msg, duration = 2500) {
+    const container = document.getElementById('toastContainer');
+    const icons = { success: '🔌', warning: '⚠️' };
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || 'ℹ'}</span>
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+        </div>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+// 诊断统计
+let diagStats = { today: 0, pass: 0, fail: 0, totalTime: 0, date: '' };
+
+function loadStats() {
+    try {
+        const saved = localStorage.getItem('diagStats');
+        if (saved) {
+            diagStats = JSON.parse(saved);
+            // 如果不是今天，重置统计
+            const today = new Date().toDateString();
+            if (diagStats.date !== today) {
+                diagStats = { today: 0, pass: 0, fail: 0, totalTime: 0, date: today };
+            }
+        } else {
+            diagStats.date = new Date().toDateString();
+        }
+        updateStatsUI();
+    } catch(e) {}
+}
+
+function saveStats() {
+    try {
+        localStorage.setItem('diagStats', JSON.stringify(diagStats));
+        updateStatsUI();
+    } catch(e) {}
+}
+
+function updateStatsUI() {
+    document.getElementById('statToday').textContent = diagStats.today;
+    document.getElementById('statPass').textContent = diagStats.pass;
+    document.getElementById('statFail').textContent = diagStats.fail;
+    if (diagStats.today > 0) {
+        const avg = (diagStats.totalTime / diagStats.today).toFixed(2);
+        document.getElementById('statAvgTime').textContent = avg + 's';
+    } else {
+        document.getElementById('statAvgTime').textContent = '--';
+    }
+}
+
+function recordDiag(passed, timeMs) {
+    diagStats.today++;
+    if (passed) diagStats.pass++; else diagStats.fail++;
+    diagStats.totalTime += timeMs / 1000;
+    saveStats();
+}
+
+async function loadConfig() {
+    try {
+        const r = await fetch('/api/config');
+        const c = await r.json();
+        apdMin = c.apdMin || 720; apdMax = c.apdMax || 850;
+        waveMinDiff = c.waveMinDiff || 1000;
+        cmdDelay = c.cmdDelay || 10; ignoreCheck = c.ignoreCheck || false;
+        customCmds = c.customCmds || [];
+        expectedVersion = c.expectedVersion || '9545';  // 加载预设版本号
+        document.getElementById('apdRangeLabel').textContent = `${apdMin}-${apdMax}`;
+        document.getElementById('waveRangeLabel').textContent = `≥${waveMinDiff}`;
+        if (c.autoScan !== undefined) document.getElementById('autoScan').checked = c.autoScan;
+        if (c.autoDiag !== undefined) document.getElementById('autoDiag').checked = c.autoDiag;
+        renderQuickCmds();
+        addLog('系统就绪', 'info');
+    } catch(e) {}
+}
+
+async function saveConfig() {
+    const config = { apdMin, apdMax, waveMinDiff, cmdDelay, ignoreCheck, customCmds, expectedVersion,
+        autoScan: document.getElementById('autoScan').checked,
+        autoDiag: document.getElementById('autoDiag').checked };
+    await fetch('/api/config', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(config) });
+}
+
+function startLoop(hex, interval, delay = 10) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    // 确保interval有效，默认1000ms
+    interval = parseInt(interval) || 1000;
+    if (interval < 100) interval = 100;  // 最小100ms
+    
+    loopHex = hex;
+    addLog(`循环发送中 间隔${interval}ms`, 'info');
+    
+    let inFlight = false;
+    const doSend = async () => {
+        if (!isConnected) { stopLoop(); return; }
+        if (inFlight) return;
+        inFlight = true;
+        try {
+            const d = await (await fetch('/api/send_hex', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hex: loopHex, delay}) })).json();
+            if (d.response) addLog(`RX: ${d.response.substring(0, 30)}...`, 'success');
+        } catch(e) {
+            addLog(`循环发送错误: ${e}`, 'error');
+        } finally {
+            inFlight = false;
+        }
+    };
+    loopTimer = setInterval(doSend, interval);
+    doSend();
+}
+
+function stopLoop() {
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+    // 清除循环状态样式
+    if (quickLoopIdx >= 0) {
+        document.getElementById('loopBtn' + quickLoopIdx)?.classList.remove('looping');
+        document.getElementById('quickCmdRow' + quickLoopIdx)?.classList.remove('looping');
+        quickLoopIdx = -1;
+    }
+    addLog('停止循环', 'info');
+}
+
+// 诊断流程循环
+let diagLoopRunning = false;
+async function toggleDiagLoop() {
+    if (diagLoopRunning) {
+        stopDiagLoop();
+        return;
+    }
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    
+    const type = document.getElementById('diagLoopSelect').value;
+    const interval = parseInt(document.getElementById('diagLoopInterval').value) || 1000;
+    
+    diagLoopRunning = true;
+    document.getElementById('diagLoopBtn').textContent = '⏸';
+    document.getElementById('diagLoopBtn').classList.add('looping');
+    addLog(`开始${type}循环 间隔${interval}ms`, 'info');
+    
+    const runOnce = async () => {
+        if (!diagLoopRunning || !isConnected) { stopDiagLoop(); return; }
+        try {
+            if (type === 'wave') {
+                await sendCmd('get_wave');
+            } else if (type === 'apd') {
+                await sendCmd('check_apd');
+            } else if (type === 'diag') {
+                await autoDiagnose();
+            }
+        } catch(e) {
+            addLog(`循环执行错误: ${e}`, 'error');
+        }
+    };
+    
+    await runOnce();
+    if (diagLoopRunning) {
+        diagLoopTimer = setInterval(runOnce, interval);
+    }
+}
+
+function stopDiagLoop() {
+    diagLoopRunning = false;
+    if (diagLoopTimer) { clearInterval(diagLoopTimer); diagLoopTimer = null; }
+    document.getElementById('diagLoopBtn').textContent = '▶';
+    document.getElementById('diagLoopBtn').classList.remove('looping');
+    addLog('停止诊断循环', 'info');
+}
+
+async function sendHexCmdMultiple(hex, count = 1) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    for (let i = 0; i < count; i++) {
+        addLog(`TX[${i+1}/${count}]: ${hex}`, 'info');
+        const d = await (await fetch('/api/send_hex', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hex}) })).json();
+        if (d.response) { 
+            addLog(`RX: ${d.response.substring(0, 40)}${d.response.length > 40 ? '...' : ''}`, 'success'); 
+        } else { 
+            addLog('RX: 无响应', 'warning'); 
+        }
+        if (count > 1 && i < count - 1) await new Promise(r => setTimeout(r, cmdDelay));
+    }
+    if (count > 1) addLog(`完成 ${count} 次发送`, 'success');
+}
+
+function sendHexCmd(hex, delay = 10) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    addLog(`TX: ${hex.substring(0,20)}...`, 'info');
+    fetch('/api/send_hex', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hex, delay}) })
+    .then(r => r.json()).then(d => {
+        if (d.response) { addLog(`RX: ${d.response.substring(0,40)}...`, 'success'); }
+        else { addLog('RX: 无响应', 'warning'); }
+    });
+}
+
+// 管理员模式切换 Ctrl+Shift+A
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.keyCode === 65)) {
+        e.preventDefault();
+        openAdminSettings();
+    }
+});
+
+// SocketIO 连接 - 用于实时设备状态通知
+const socket = io();
+
+// 当前等待连接的端口
+let pendingPort = '';
+
+socket.on('auto_status', (d) => {
+    console.log('auto_status:', d, 'isConnected:', isConnected, 'diagnosing:', diagnosing, 'autoDiagPending:', autoDiagPending);
+    
+    if (d.connected) {
+        // 设备连接 - 不管之前状态，都更新
+        const wasConnected = isConnected;
+        setConnected(true, d.port); 
+        hideScanWarning();
+        
+        if (!wasConnected) {
+            addLog(`已连接: ${d.port}`, 'success'); 
+            setStep(1, 'done');
+            showToast('success', '设备已连接', d.port);
+        }
+        
+        // 显示版本信息 - 总是更新（不管wasConnected）
+        const verEl = document.getElementById('versionDisplay');
+        if (d.version) {
+            deviceVersion = d.version;
+            verEl.textContent = d.version;
+            // 检查版本是否匹配预设
+            if (expectedVersion && d.version !== expectedVersion) {
+                if (!wasConnected) addLog(`⚠ 版本不匹配! 当前:${d.version} 预设:${expectedVersion}`, 'warning');
+                verEl.className = 'metric-value error';
+                showVersionWarning(d.version, expectedVersion);
+            } else {
+                verEl.className = 'metric-value success';
+                hideVersionWarning();
+                if (expectedVersion && !wasConnected) {
+                    addLog(`版本: ${d.version} ✓`, 'success');
+                }
+            }
+        } else {
+            // 没有版本信息时显示 --
+            verEl.textContent = '--';
+            verEl.className = 'metric-value';
+            hideVersionWarning();
+        }
+        
+        // 自动关闭弹窗
+        closeErrorModal();
+        pendingPort = '';
+        
+        // 自动诊断：立即开始
+        if (document.getElementById('autoDiag').checked && !diagnosing && !autoDiagPending) {
+            autoDiagPending = true;
+            console.log('触发自动诊断');
+            setTimeout(() => {
+                if (isConnected) autoDiagnose();
+                setTimeout(() => { autoDiagPending = false; }, 1000);
+            }, 50);
+        }
+    } else if (!d.connected) {
+        // 设备断开 - 显示等待弹窗
+        if (isConnected) {
+            setConnected(false); 
+            addLog('设备断开', 'warning'); 
+            resetSteps();
+            showToast('warning', '设备已断开', d.port || '');
+            document.getElementById('versionDisplay').textContent = '--';
+            document.getElementById('versionDisplay').className = 'metric-value';
+            hideVersionWarning();
+            setResultTags([]);
+        }
+        showWaitingModal();
+    }
+});
+
+// 识别失败事件
+socket.on('identify_failed', (d) => {
+    console.log('identify_failed event:', d);
+    addLog(`识别失败(${d.failCount}次): ${d.port} - ${d.reason}`, 'warning');
+    pendingPort = d.port;
+    showIdentifyFailedModal(d.port, d.reason, d.failCount);
+});
+
+// 新端口检测到 - 关闭等待弹窗，显示正在连接
+socket.on('new_port_detected', (d) => {
+    closeErrorModal();
+    addLog(`检测到设备: ${d.port}`, 'info');
+});
+
+socket.on('connect', () => {
+    addLog('实时通道已连接', 'info');
+});
+
+socket.on('disconnect', () => {
+    addLog('实时通道断开', 'warning');
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadConfig(); loadStats(); refreshPorts(); await checkStatus();
+    setInterval(pollStatus, 300);  // 轮询间隔从200ms改为300ms
+    document.getElementById('autoScan').addEventListener('change', saveConfig);
+    document.getElementById('autoDiag').addEventListener('change', saveConfig);
+    setTimeout(() => { if (!isConnected && document.getElementById('autoScan').checked) showScanWarning(); }, 3000);
+});
+
+let scanWarningShown = false;
+function showScanWarning() { if (scanWarningShown || isConnected) return; document.getElementById('scanWarning').style.display = 'block'; scanWarningShown = true; addLog('未检测到设备', 'warning'); }
+function hideScanWarning() { document.getElementById('scanWarning').style.display = 'none'; scanWarningShown = false; }
+
+async function pollStatus() {
+    if (!document.getElementById('autoScan').checked) return;
+    try {
+        const d = await (await fetch('/api/status')).json();
+        if (d.connected && !isConnected) {
+            setConnected(true, d.port); hideScanWarning();
+            addLog(`已连接: ${d.port}`, 'success'); setStep(1, 'done');
+            
+            // 显示版本信息
+            if (d.version) {
+                deviceVersion = d.version;
+                const verEl = document.getElementById('versionDisplay');
+                verEl.textContent = d.version;
+                if (expectedVersion && d.version !== expectedVersion) {
+                    verEl.className = 'metric-value error';
+                    addLog(`⚠ 版本不匹配: ${d.version} ≠ ${expectedVersion}`, 'warning');
+                    showVersionWarning(d.version, expectedVersion);
+                } else {
+                    verEl.className = 'metric-value success';
+                    hideVersionWarning();
+                    addLog(`版本: ${d.version} ✓`, 'success');
+                }
+            }
+            
+            showToast('success', '设备已连接', d.port);
+            closeErrorModal();
+            pendingPort = '';
+            if (document.getElementById('autoDiag').checked && !diagnosing && !autoDiagPending) {
+                autoDiagPending = true;
+                setTimeout(() => { 
+                    if (isConnected) autoDiagnose(); 
+                    setTimeout(() => { autoDiagPending = false; }, 1000); 
+                }, 50);
+            }
+        } else if (!d.connected && isConnected) {
+            setConnected(false); addLog('设备断开', 'warning'); resetSteps();
+            showToast('warning', '设备已断开', '');
+            document.getElementById('versionDisplay').textContent = '--';
+            document.getElementById('versionDisplay').className = 'metric-value';
+            hideVersionWarning();
+            setResultTags([]);
+            showWaitingModal();
+        }
+    } catch(e) {}
+}
+
+async function checkStatus() {
+    try {
+        const d = await (await fetch('/api/status')).json();
+        console.log('checkStatus response:', d);  // 调试日志
+        if (d.connected) { 
+            setConnected(true, d.port); hideScanWarning(); 
+            addLog(`已连接: ${d.port}`, 'success'); setStep(1, 'done');
+            
+            // 显示版本信息
+            const verEl = document.getElementById('versionDisplay');
+            if (d.version) {
+                deviceVersion = d.version;
+                verEl.textContent = d.version;
+                if (expectedVersion && d.version !== expectedVersion) {
+                    verEl.className = 'metric-value error';
+                    addLog(`⚠ 版本不匹配: ${d.version} ≠ ${expectedVersion}`, 'warning');
+                    showVersionWarning(d.version, expectedVersion);
+                } else {
+                    verEl.className = 'metric-value success';
+                    hideVersionWarning();
+                    addLog(`版本: ${d.version} ✓`, 'success');
+                }
+            } else {
+                verEl.textContent = '--';
+                verEl.className = 'metric-value';
+                hideVersionWarning();
+            }
+            
+            // 页面加载时如果已连接，触发一次自动诊断
+            if (document.getElementById('autoDiag').checked && !diagnosing && !autoDiagPending) {
+                autoDiagPending = true;
+                setTimeout(() => { autoDiagnose(); autoDiagPending = false; }, 200);
+            }
+        }
+    } catch(e) {}
+}
+
+async function refreshPorts() {
+    const ports = await (await fetch('/api/ports')).json();
+    const sel = document.getElementById('portSelect');
+    sel.innerHTML = '<option value="">选择串口...</option>' + ports.map(p => `<option value="${p.device}">${p.device}</option>`).join('');
+}
+
+async function toggleConnect() {
+    if (isConnected) { await fetch('/api/disconnect', {method: 'POST'}); setConnected(false); addLog('已断开', 'warning'); }
+    else {
+        const port = document.getElementById('portSelect').value;
+        if (!port) { addLog('请选择串口', 'error'); return; }
+        const d = await (await fetch('/api/connect', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({port}) })).json();
+        if (d.success) { setConnected(true, port); addLog(d.message, 'success'); } else { addLog('连接失败', 'error'); }
+    }
+}
+
+function setConnected(c, port = '') {
+    isConnected = c;
+    document.getElementById('statusDot').className = 'status-dot' + (c ? ' connected' : '');
+    document.getElementById('statusText').textContent = c ? port : '未连接';
+    document.getElementById('connectBtn').textContent = c ? '断开' : '连接';
+    if (c) document.getElementById('scanWarning').style.display = 'none';
+    if (!c) setMode('unknown');
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    const badge = document.getElementById('modeBadge');
+    badge.className = 'mode-badge' + (mode === 'debug' ? ' debug' : mode === 'measure' ? ' measure' : '');
+    badge.textContent = mode === 'debug' ? '调试模式' : mode === 'measure' ? '测量模式' : '模式: --';
+}
+
+async function sendCmd(cmd) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    addLog(`执行: ${cmd}`, 'info');
+    const d = await (await fetch(`/api/${cmd}`, {method: 'POST'})).json();
+    addLog(d.message, d.success !== false ? 'success' : 'error');
+    if (d.mode) setMode(d.mode);
+    if (cmd === 'check_apd' && d.apd_voltage !== undefined) updateAPD(d.apd_voltage, ignoreCheck || (d.apd_voltage >= apdMin && d.apd_voltage <= apdMax));
+    if (cmd === 'get_wave' && d.signal_data?.length) {
+        waveData = d.signal_data; flashChart();
+        setTimeout(() => drawChart(waveData), 150);
+        const range = waveData.length > 0 ? Math.max(...waveData.slice(0,200)) - Math.min(...waveData.slice(0,200)) : 0;
+        document.getElementById('signalMax').textContent = range;
+        document.getElementById('signalCount').textContent = d.signal_data.length;
+    }
+}
+
+function flashChart() { 
+    const w = document.getElementById('chartWrap'); 
+    w.classList.add('flash'); 
+    // 清空画布显示加载状态
+    const canvas = document.getElementById('waveChart');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(219,234,254,0.8)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setTimeout(() => w.classList.remove('flash'), 400); 
+}
+
+async function autoDiagnose() {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    if (diagnosing) { addLog('诊断进行中', 'warning'); return; }
+    
+    diagnosing = true;
+    diagAbort = new AbortController();
+    const startTime = Date.now();
+    updateDiagBtn();
+    resetSteps(); setResult('waiting', '诊断中...', '');
+    addLog('开始诊断', 'info');
+    
+    try {
+        // 步骤1+2+3: APD检测
+        setStep(1, 'active'); setStep(2, 'active'); setStep(3, 'active');
+        
+        let d = await (await fetch('/api/check_apd', {method: 'POST', signal: diagAbort.signal})).json();
+        
+        // 检查是否通信失败
+        if (!d.success && (d.message?.includes('断开') || d.message?.includes('失败') || d.message?.includes('超时') || d.message?.includes('无响应'))) {
+            throw new Error('设备通信异常，请重新插拔设备');
+        }
+        
+        if (d.mode) setMode(d.mode);
+        setStep(1, 'done'); setStep(2, 'done');
+        
+        let apdOk = false, currentApd = 0;
+        if (d.success && d.apd_voltage !== undefined && d.apd_voltage > 0) {
+            currentApd = d.apd_voltage;
+            apdOk = ignoreCheck || (currentApd >= apdMin && currentApd <= apdMax);
+            updateAPD(currentApd, apdOk);
+            addLog(`APD: ${currentApd} 范围${apdMin}-${apdMax} ${apdOk ? '✓' : '✗'}`, apdOk ? 'success' : 'warning');
+            setStep(3, apdOk ? 'done' : 'fail');
+        } else { 
+            addLog(`APD: 获取失败 ${d.message || ''}`, 'error');
+            setStep(3, 'fail'); 
+        }
+        
+        // 步骤4: 波形分析
+        setStep(4, 'active');
+        
+        d = await (await fetch('/api/get_wave', {method: 'POST', signal: diagAbort.signal})).json();
+        
+        // 检查是否通信失败
+        if (!d.success && (d.message?.includes('断开') || d.message?.includes('失败') || d.message?.includes('超时') || d.message?.includes('无响应'))) {
+            throw new Error('设备通信异常，请重新插拔设备');
+        }
+        
+        if (d.mode) setMode(d.mode);
+        
+        let waveOk = false, innerRange = 0;
+        if (d.success && d.signal_data?.length >= 100) {
+            waveData = d.signal_data; flashChart();
+            setTimeout(() => drawChart(waveData), 100);
+            document.getElementById('signalCount').textContent = d.signal_data.length;
+            const inner = d.signal_data.slice(0, 200);
+            if (inner.length > 0) {
+                innerRange = Math.max(...inner) - Math.min(...inner);
+                document.getElementById('signalMax').textContent = innerRange;
+                waveOk = ignoreCheck || (innerRange >= waveMinDiff);
+                addLog(`极差: ${innerRange} >= ${waveMinDiff} ? ${waveOk ? '✓' : '✗'}`, waveOk ? 'success' : 'warning');
+            }
+            setStep(4, waveOk ? 'done' : 'fail');
+        } else { 
+            addLog(`波形: 数据不完整 ${d.signal_data?.length || 0}点`, 'warning');
+            setStep(4, 'fail'); 
+        }
+        
+        // 计算耗时
+        const elapsed = Date.now() - startTime;
+        const passed = apdOk && waveOk;
+        
+        // 检查版本是否匹配
+        const versionMatch = !expectedVersion || deviceVersion === expectedVersion;
+        
+        // 生成诊断标签
+        const tags = generateDiagTags(apdOk, currentApd, waveOk, innerRange, versionMatch);
+        
+        // 显示结果
+        if (passed) {
+            setResult('success', '✓ 检测通过', `APD电压和波形正常，设备状态良好 (${(elapsed/1000).toFixed(2)}s)`, tags);
+        } else {
+            let msg = [];
+            if (!apdOk) msg.push(`APD异常(${currentApd})：检查APD电路`);
+            if (!waveOk) msg.push(`波形异常(极差${innerRange})：检查内光路`);
+            setResult('error', '⚠ 需要维修', msg.join('；'), tags);
+        }
+        
+        // 记录统计
+        recordDiag(passed, elapsed);
+        
+        // 关激光
+        fetch('/api/stop', {method: 'POST'});
+        finishDiag(`诊断完成 ${(elapsed/1000).toFixed(2)}s`);
+        
+    } catch(e) {
+        if (e.name === 'AbortError') {
+            addLog('诊断已停止', 'warning');
+            setResult('waiting', '已停止', '用户中断了诊断');
+            fetch('/api/stop', {method: 'POST'});  // 关激光
+        } else {
+            addLog(`诊断错误: ${e.message || e}`, 'error');
+            // 通信异常时显示醒目弹窗
+            if (e.message?.includes('插拔') || e.message?.includes('通信') || e.message?.includes('异常')) {
+                setResult('error', '⚠ 通信异常', '请重新插拔设备后再试');
+                showErrorModal('通信异常', '设备通信失败，可能是连接不稳定', '请拔出设备，等待2秒后重新插入');
+            } else {
+                setResult('error', '诊断失败', e.toString());
+            }
+        }
+        finishDiag('');
+    }
+}
+
+// 错误弹窗函数
+function showErrorModal(title, msg, hint) {
+    document.getElementById('errorModalHeader').className = 'error-modal-header';
+    document.getElementById('errorModalIcon').textContent = '⚠️';
+    document.getElementById('errorModalTitle').textContent = title || '通信异常';
+    document.getElementById('errorModalMsg').textContent = msg || '设备通信失败';
+    document.getElementById('errorModalHint').textContent = hint || '请拔出设备，等待2秒后重新插入';
+    document.getElementById('errorModalFooter').innerHTML = '<button class="error-modal-btn" onclick="closeErrorModal()">我知道了</button>';
+    document.getElementById('errorModal').classList.add('show');
+}
+
+// 等待设备弹窗
+function showWaitingModal() {
+    document.getElementById('errorModalHeader').className = 'error-modal-header waiting';
+    document.getElementById('errorModalIcon').innerHTML = '<span class="waiting-spinner"></span>🔌';
+    document.getElementById('errorModalTitle').textContent = '等待设备接入';
+    document.getElementById('errorModalMsg').textContent = '请插入激光测距仪设备';
+    document.getElementById('errorModalHint').textContent = '系统将自动检测并连接设备';
+    document.getElementById('errorModalFooter').innerHTML = '<button class="error-modal-btn secondary" onclick="closeErrorModal()">取消</button>';
+    document.getElementById('errorModal').classList.add('show');
+}
+
+// 识别失败弹窗 - 可手动确认连接
+function showIdentifyFailedModal(port, reason, failCount) {
+    document.getElementById('errorModalHeader').className = 'error-modal-header warning';
+    document.getElementById('errorModalIcon').textContent = '❓';
+    document.getElementById('errorModalTitle').textContent = '设备无响应';
+    document.getElementById('errorModalMsg').textContent = `端口 ${port} 检测到设备，但无法识别`;
+    document.getElementById('errorModalHint').innerHTML = `
+        <div style="text-align:left;">
+            <div>• 设备可能未开机或无法开机</div>
+            <div>• 设备可能不是激光测距仪</div>
+            <div>• 尝试重新插拔设备</div>
+            <div style="margin-top:8px;color:#3b82f6;">如果确认是目标设备，可点击"强制连接"</div>
+        </div>
+    `;
+    document.getElementById('errorModalFooter').innerHTML = `
+        <button class="error-modal-btn secondary" onclick="closeErrorModal()">取消</button>
+        <button class="error-modal-btn success" onclick="forceConnect('${port}')">强制连接</button>
+    `;
+    document.getElementById('errorModal').classList.add('show');
+}
+
+// 强制连接
+async function forceConnect(port) {
+    addLog(`强制连接: ${port}`, 'info');
+    closeErrorModal();
+    try {
+        const d = await (await fetch('/api/force_connect', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({port})
+        })).json();
+        if (d.success) {
+            addLog(d.message, 'success');
+            setConnected(true, port);
+            showToast('success', '已强制连接', port);
+        } else {
+            addLog(`强制连接失败: ${d.message}`, 'error');
+            showErrorModal('连接失败', d.message, '请检查设备连接');
+        }
+    } catch(e) {
+        addLog(`强制连接错误: ${e}`, 'error');
+    }
+}
+
+function closeErrorModal() {
+    document.getElementById('errorModal').classList.remove('show');
+}
+
+function stopDiagnose() {
+    if (diagnosing && diagAbort) {
+        diagAbort.abort();  // 真正中断HTTP请求
+        addLog('正在停止...', 'warning');
+    }
+}
+
+function finishDiag(msg) {
+    diagnosing = false;
+    diagAbort = null;
+    updateDiagBtn();
+    if (msg) addLog(msg, 'info');
+}
+
+function updateDiagBtn() {
+    const btn = document.getElementById('diagBtn');
+    const stopBtn = document.getElementById('stopDiagBtn');
+    if (diagnosing) {
+        btn.textContent = '⏳ 诊断中...';
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.style.pointerEvents = 'none';
+        stopBtn.style.background = '#ef4444';
+    } else {
+        btn.textContent = '▶ 一键诊断';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        stopBtn.style.background = '#d1d5db';
+    }
+}
+
+function setResult(type, title, text, tags = null) {
+    const box = document.getElementById('resultBox');
+    const titleEl = document.getElementById('resultTitle');
+    const textEl = document.getElementById('resultText');
+    box.className = 'result-box ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+    titleEl.className = 'result-title ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+    textEl.className = 'result-text ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+    titleEl.textContent = title;
+    textEl.textContent = text;
+    setResultTags(tags);
+}
+
+// 设置诊断结果标签
+function setResultTags(tags) {
+    let tagsContainer = document.getElementById('resultTags');
+    if (!tagsContainer) {
+        // 创建标签容器
+        tagsContainer = document.createElement('div');
+        tagsContainer.id = 'resultTags';
+        tagsContainer.className = 'result-tags';
+        document.getElementById('resultBox').appendChild(tagsContainer);
+    }
+    
+    if (!tags || tags.length === 0) {
+        tagsContainer.innerHTML = '';
+        return;
+    }
+    
+    tagsContainer.innerHTML = tags.map(tag => {
+        const typeClass = tag.type || 'info';
+        return `<span class="result-tag ${typeClass}">${tag.icon || ''} ${tag.text}</span>`;
+    }).join('');
+}
+
+// 生成诊断标签
+function generateDiagTags(apdOk, apdValue, waveOk, waveRange, versionMatch) {
+    const tags = [];
+    
+    // 版本标签
+    if (expectedVersion && deviceVersion) {
+        if (deviceVersion === expectedVersion) {
+            tags.push({ type: 'ok', icon: '✓', text: `版本${deviceVersion}` });
+        } else {
+            tags.push({ type: 'upgrade', icon: '📦', text: `版本${deviceVersion}≠${expectedVersion}` });
+        }
+    }
+    
+    // APD标签
+    if (apdValue > 0) {
+        if (apdOk) {
+            tags.push({ type: 'ok', icon: '✓', text: `APD ${apdValue}` });
+        } else if (apdValue < apdMin) {
+            tags.push({ type: 'error', icon: '✗', text: `APD过低(${apdValue}<${apdMin})` });
+        } else if (apdValue > apdMax) {
+            tags.push({ type: 'error', icon: '✗', text: `APD过高(${apdValue}>${apdMax})` });
+        }
+    } else {
+        tags.push({ type: 'error', icon: '✗', text: 'APD无数据' });
+    }
+    
+    // 波形标签
+    if (waveRange > 0) {
+        if (waveOk) {
+            tags.push({ type: 'ok', icon: '✓', text: `极差${waveRange}` });
+        } else {
+            // 判断是否接近阈值
+            if (waveRange >= waveMinDiff * 0.8) {
+                tags.push({ type: 'warning', icon: '⚠', text: `极差偏低(${waveRange})` });
+            } else {
+                tags.push({ type: 'error', icon: '✗', text: `极差不足(${waveRange}<${waveMinDiff})` });
+            }
+        }
+    } else {
+        tags.push({ type: 'error', icon: '✗', text: '无波形数据' });
+    }
+    
+    return tags;
+}
+
+// 帮助弹窗
+function showHelpModal() {
+    document.getElementById('helpModal').classList.add('show');
+}
+
+function closeHelpModal() {
+    document.getElementById('helpModal').classList.remove('show');
+}
+
+// 版本不一致弹窗提醒
+function showVersionMismatchModal(current, expected) {
+    document.getElementById('errorModalHeader').className = 'error-modal-header info';
+    document.getElementById('errorModalIcon').textContent = '📦';
+    document.getElementById('errorModalTitle').textContent = '固件版本不一致';
+    document.getElementById('errorModalMsg').innerHTML = `
+        <div>当前版本: <b style="color:#ef4444;">${current}</b></div>
+        <div>预设版本: <b style="color:#10b981;">${expected}</b></div>
+    `;
+    document.getElementById('errorModalHint').innerHTML = `
+        <div style="text-align:left;">
+            <div>• 版本不一致可能导致功能差异</div>
+            <div>• 建议升级到预设版本</div>
+            <div>• 如果是新版本，可在设置中更新预设</div>
+        </div>
+    `;
+    document.getElementById('errorModalFooter').innerHTML = `
+        <button class="error-modal-btn secondary" onclick="closeErrorModal()">忽略</button>
+        <button class="error-modal-btn" onclick="closeErrorModal();openAdminSettings();">修改预设</button>
+    `;
+    document.getElementById('errorModal').classList.add('show');
+}
+
+// 版本警告条（顶部提示）
+let versionWarningShown = false;
+function showVersionWarning(current, expected) {
+    if (versionWarningShown) return;
+    versionWarningShown = true;
+    
+    // 创建警告条
+    let warningBar = document.getElementById('versionWarningBar');
+    if (!warningBar) {
+        warningBar = document.createElement('div');
+        warningBar.id = 'versionWarningBar';
+        warningBar.style.cssText = 'background:linear-gradient(135deg,#fef3c7,#fde68a);border-bottom:1px solid #f59e0b;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:#92400e;';
+        document.querySelector('.app').insertBefore(warningBar, document.querySelector('.header'));
+    }
+    warningBar.innerHTML = `
+        <span>📦 <b>版本不一致</b>: 当前 ${current} ≠ 预设 ${expected}</span>
+        <button onclick="showVersionMismatchModal('${current}','${expected}')" style="background:#f59e0b;color:#fff;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:11px;">查看详情</button>
+        <button onclick="hideVersionWarning()" style="background:none;border:none;cursor:pointer;font-size:14px;color:#92400e;">×</button>
+    `;
+    warningBar.style.display = 'flex';
+}
+
+function hideVersionWarning() {
+    versionWarningShown = false;
+    const warningBar = document.getElementById('versionWarningBar');
+    if (warningBar) {
+        warningBar.style.display = 'none';
+    }
+}
+
+function updateAPD(v, ok) {
+    const el = document.getElementById('apdValue');
+    el.textContent = v || '---';
+    el.className = 'metric-value ' + (v ? (ok ? 'success' : 'error') : '');
+}
+function setStep(n, s) { document.getElementById('step' + n).className = 'step ' + s; }
+function resetSteps() { for (let i = 1; i <= 4; i++) document.getElementById('step' + i).className = 'step'; }
+
+function drawChart(data) {
+    const canvas = document.getElementById('waveChart');
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width; canvas.height = rect.height;
+    ctx.fillStyle = '#fafafa'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    if (!data?.length) {
+        ctx.fillStyle = '#9ca3af'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('暂无波形数据', canvas.width / 2, canvas.height / 2);
+        document.getElementById('chartInfo').textContent = '暂无数据';
+        return;
+    }
+    
+    // 每次绘制换颜色
+    const color = chartColors[chartColorIdx % chartColors.length];
+    chartColorIdx++;
+    
+    const pad = 40, w = canvas.width - pad * 2, h = canvas.height - pad * 2;
+    const min = Math.min(...data), max = Math.max(...data), range = max - min || 1;
+    
+    document.getElementById('chartInfo').textContent = `${data.length}点 | 最大${max} | 最小${min} | 极差${max-min}`;
+    
+    ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const y = pad + (h/4)*i; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(canvas.width-pad, y); ctx.stroke(); }
+    
+    // 渐变填充
+    const grad = ctx.createLinearGradient(0, pad, 0, pad + h);
+    grad.addColorStop(0, color + '33'); grad.addColorStop(1, color + '00');
+    ctx.beginPath();
+    for (let i = 0; i < data.length; i++) {
+        const x = pad + (i / (data.length - 1)) * w, y = pad + h - ((data[i] - min) / range) * h;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.lineTo(pad + w, pad + h); ctx.lineTo(pad, pad + h); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    
+    // 线条
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = 0; i < data.length; i++) {
+        const x = pad + (i / (data.length - 1)) * w, y = pad + h - ((data[i] - min) / range) * h;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    
+    ctx.fillStyle = '#6b7280'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(max.toFixed(0), pad - 5, pad + 4);
+    ctx.fillText(min.toFixed(0), pad - 5, pad + h);
+}
+
+function addLog(msg, type = 'info') {
+    const box = document.getElementById('logBox');
+    const t = new Date().toLocaleTimeString();
+    const colors = {success:'#10b981', error:'#ef4444', warning:'#f59e0b', info:'#60a5fa'};
+    box.innerHTML += `<div style="color:${colors[type]||'#9ca3af'}"><span style="color:#6b7280">[${t}]</span> ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+// 添加新命令
+function addNewCmd() {
+    const name = document.getElementById('newCmdName').value.trim();
+    const hex = document.getElementById('newCmdHex').value.trim().replace(/\s/g, '').toUpperCase();
+    const delay = parseInt(document.getElementById('newCmdDelay').value) || 10;
+    const interval = parseInt(document.getElementById('newCmdInterval').value) || 100;
+    
+    if (!name) { alert('请输入命令名称'); return; }
+    if (!hex || !/^[0-9A-F]+$/.test(hex)) { alert('无效HEX格式'); return; }
+    if (customCmds.find(c => c.name === name)) { alert('命令名称已存在'); return; }
+    
+    customCmds.push({ name, hex, delay, interval });
+    saveConfig();
+    renderCmdManageList();
+    renderQuickCmds();
+    
+    // 清空输入
+    document.getElementById('newCmdName').value = '';
+    document.getElementById('newCmdHex').value = '';
+}
+
+// 删除命令
+function deleteCmdFromModal(idx) {
+    if (confirm(`确定删除命令 "${customCmds[idx].name}"？`)) {
+        customCmds.splice(idx, 1);
+        saveConfig();
+        renderCmdManageList();
+        renderQuickCmds();
+    }
+}
+
+// 渲染命令管理列表
+function renderCmdManageList() {
+    const list = document.getElementById('cmdManageList');
+    if (!list) return;
+    if (customCmds.length === 0) {
+        list.innerHTML = '<div style="padding:20px;text-align:center;color:#9ca3af;font-size:11px;">暂无自定义命令</div>';
+        return;
+    }
+    list.innerHTML = customCmds.map((c, i) => `
+        <div class="cmd-manage-item">
+            <span class="cmd-name">${c.name}</span>
+            <span class="cmd-hex" title="${c.hex}">${c.hex.substring(0,12)}${c.hex.length>12?'...':''}</span>
+            <input type="number" class="cmd-param-input" value="${c.delay||10}" min="0" style="width:35px;" 
+                   onchange="updateCmdParam(${i},'delay',this.value)" title="响应延时(ms)">
+            <input type="number" class="cmd-param-input" value="${c.interval||1000}" min="100" style="width:45px;" 
+                   onchange="updateCmdParam(${i},'interval',this.value)" title="循环间隔(ms)">
+            <span class="cmd-del" onclick="deleteCmdFromModal(${i})">×</span>
+        </div>
+    `).join('');
+}
+
+// 更新命令参数
+function updateCmdParam(idx, field, value) {
+    if (customCmds[idx]) {
+        customCmds[idx][field] = parseInt(value) || (field === 'interval' ? 1000 : 10);
+        saveConfig();
+        addLog(`命令 "${customCmds[idx].name}" ${field}=${value}`, 'info');
+    }
+}
+
+// 渲染快捷命令按钮（普通界面）- 带单次和循环按钮
+function renderQuickCmds() {
+    const list = document.getElementById('quickCmdList');
+    if (!list) return;
+    if (customCmds.length === 0) {
+        list.innerHTML = '<div style="padding:10px;text-align:center;color:#9ca3af;font-size:11px;">无快捷命令</div>';
+        return;
+    }
+    list.innerHTML = customCmds.map((c, i) => `
+        <div class="quick-cmd-row" id="quickCmdRow${i}">
+            <span class="quick-cmd-name">${c.name}</span>
+            <button class="quick-cmd-action" onclick="event.stopPropagation();sendQuickCmd(${i})" title="单次发送">▶</button>
+            <button class="quick-cmd-action loop-btn" id="loopBtn${i}" onclick="event.stopPropagation();toggleQuickLoop(${i})" title="循环发送">⟳</button>
+        </div>
+    `).join('');
+}
+
+// 发送快捷命令（单次）
+function sendQuickCmd(idx) {
+    const cmd = customCmds[idx];
+    if (!cmd) return;
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    addLog(`执行: ${cmd.name}`, 'info');
+    sendHexCmd(cmd.hex, cmd.delay);
+}
+
+// 切换循环发送
+function toggleQuickLoop(idx) {
+    if (loopTimer && quickLoopIdx === idx) {
+        // 停止当前循环
+        stopLoop();
+    } else {
+        // 停止之前的循环
+        if (loopTimer) stopLoop();
+        
+        const cmd = customCmds[idx];
+        if (!cmd) return;
+        if (!isConnected) { addLog('请先连接', 'error'); return; }
+        
+        quickLoopIdx = idx;
+        document.getElementById('loopBtn' + idx)?.classList.add('looping');
+        document.getElementById('quickCmdRow' + idx)?.classList.add('looping');
+        startLoop(cmd.hex, cmd.interval, cmd.delay);
+    }
+}
+
+// 清理COM端口
+async function cleanupPorts() {
+    try {
+        const d = await (await fetch('/api/cleanup_ports', {method: 'POST'})).json();
+        if (d.success) {
+            if (d.need_restart) {
+                alert('✓ ' + d.message);
+            } else {
+                alert(d.message);
+            }
+        } else {
+            if (d.need_admin) {
+                alert('⚠ ' + d.message);
+            } else {
+                alert('清理失败: ' + d.message);
+            }
+        }
+    } catch(e) {
+        alert('请求失败: ' + e);
+    }
+}
+
+// 管理员设置弹窗
+function openAdminSettings() {
+    document.getElementById('adminModal').classList.add('show');
+    // 填充当前值
+    document.getElementById('modalExpectedVersion').value = expectedVersion || '';
+    document.getElementById('modalApdMin').value = apdMin;
+    document.getElementById('modalApdMax').value = apdMax;
+    document.getElementById('modalWaveMinDiff').value = waveMinDiff;
+    document.getElementById('modalCmdDelay').value = cmdDelay;
+    document.getElementById('modalIgnoreCheck').checked = ignoreCheck;
+    renderCmdManageList();
+}
+
+function closeAdminSettings() {
+    document.getElementById('adminModal').classList.remove('show');
+}
+
+function saveAdminSettings() {
+    expectedVersion = document.getElementById('modalExpectedVersion').value.trim();
+    apdMin = parseInt(document.getElementById('modalApdMin').value) || 720;
+    apdMax = parseInt(document.getElementById('modalApdMax').value) || 850;
+    waveMinDiff = parseInt(document.getElementById('modalWaveMinDiff').value) || 1000;
+    cmdDelay = parseInt(document.getElementById('modalCmdDelay').value) || 10;
+    ignoreCheck = document.getElementById('modalIgnoreCheck').checked;
+    // 更新界面显示
+    document.getElementById('apdRangeLabel').textContent = `${apdMin}-${apdMax}`;
+    document.getElementById('waveRangeLabel').textContent = `≥${waveMinDiff}`;
+    
+    // 重新检查当前版本是否匹配新的预设
+    if (deviceVersion) {
+        const verEl = document.getElementById('versionDisplay');
+        if (expectedVersion && deviceVersion !== expectedVersion) {
+            verEl.className = 'metric-value error';
+            addLog(`版本不匹配: ${deviceVersion} ≠ ${expectedVersion}`, 'warning');
+            showVersionWarning(deviceVersion, expectedVersion);
+        } else {
+            verEl.className = 'metric-value success';
+            hideVersionWarning();
+        }
+    }
+    
+    saveConfig();
+    renderQuickCmds();
+    closeAdminSettings();
+    addLog('设置已保存', 'success');
+}
+
+// 帮助弹窗
+function showHelpModal() {
+    document.getElementById('helpModal').classList.add('show');
+}
+
+function closeHelpModal() {
+    document.getElementById('helpModal').classList.remove('show');
+}
+
+// 版本警告横幅
+function showVersionWarning(current, expected) {
+    const banner = document.getElementById('versionWarningBanner');
+    const text = document.getElementById('versionWarningText');
+    text.textContent = `当前版本: ${current}，预设版本: ${expected}`;
+    banner.classList.add('show');
+}
+
+function hideVersionWarning() {
+    document.getElementById('versionWarningBanner').classList.remove('show');
+}
+
+// 问题标签系统
+function setResultTags(tags) {
+    const container = document.getElementById('resultTags');
+    if (!tags || tags.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+    container.innerHTML = tags.map(tag => {
+        const icons = { ok: '✓', warn: '⚠', error: '✗', info: 'ℹ', upgrade: '📦' };
+        return `<span class="result-tag ${tag.type}">${icons[tag.type] || ''} ${tag.text}</span>`;
+    }).join('');
+}
+
+// 根据诊断结果生成标签
+function generateDiagTags(apdOk, apdValue, waveOk, waveRange, versionMatch) {
+    const tags = [];
+    
+    // 版本标签
+    if (!versionMatch && expectedVersion) {
+        tags.push({ type: 'upgrade', text: '版本不匹配' });
+    }
+    
+    // APD标签
+    if (apdValue > 0) {
+        if (apdOk) {
+            // 检查是否在边界附近（±50）
+            if (apdValue <= apdMin + 50 || apdValue >= apdMax - 50) {
+                tags.push({ type: 'warn', text: 'APD边界值' });
+            } else {
+                tags.push({ type: 'ok', text: 'APD正常' });
+            }
+        } else {
+            if (apdValue < apdMin) {
+                tags.push({ type: 'error', text: 'APD电压过低' });
+            } else {
+                tags.push({ type: 'error', text: 'APD电压过高' });
+            }
+        }
+    } else {
+        tags.push({ type: 'error', text: 'APD读取失败' });
+    }
+    
+    // 波形标签
+    if (waveRange > 0) {
+        if (waveOk) {
+            if (waveRange < waveMinDiff * 1.2) {
+                tags.push({ type: 'warn', text: '波形边界值' });
+            } else {
+                tags.push({ type: 'ok', text: '波形正常' });
+            }
+        } else {
+            tags.push({ type: 'error', text: '波形极差不足' });
+        }
+    } else {
+        tags.push({ type: 'error', text: '波形获取失败' });
+    }
+    
+    return tags;
+}
+</script>
+
+<!-- 帮助弹窗 -->
+<div class="modal-overlay" id="helpModal">
+    <div class="help-modal">
+        <div class="modal-header" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <h2>📖 使用帮助</h2>
+            <button class="modal-close" onclick="closeHelpModal()">×</button>
+        </div>
+        <div class="help-modal-body">
+            <div class="help-section">
+                <div class="help-section-title">🚀 使用流程</div>
+                <div class="help-step">
+                    <div class="help-step-num">1</div>
+                    <div class="help-step-content">
+                        <div class="help-step-title">设备识别</div>
+                        <div class="help-step-desc">插入USB连接激光测距仪，系统自动识别设备并读取固件版本</div>
+                    </div>
+                </div>
+                <div class="help-step">
+                    <div class="help-step-num">2</div>
+                    <div class="help-step-content">
+                        <div class="help-step-title">APD检测</div>
+                        <div class="help-step-desc">检测APD电压是否在正常范围（默认720-850），异常说明APD电路有问题</div>
+                    </div>
+                </div>
+                <div class="help-step">
+                    <div class="help-step-num">3</div>
+                    <div class="help-step-content">
+                        <div class="help-step-title">波形分析</div>
+                        <div class="help-step-desc">获取回波信号波形，检测内光路极差是否达标（默认≥1000），异常说明内光路有问题</div>
+                    </div>
+                </div>
+                <div class="help-step">
+                    <div class="help-step-num">4</div>
+                    <div class="help-step-content">
+                        <div class="help-step-title">查看结果</div>
+                        <div class="help-step-desc">根据检测结果显示诊断标签，快速定位问题</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="help-section">
+                <div class="help-section-title">🏷️ 问题标签说明</div>
+                <div class="help-tag-demo">
+                    <div class="help-tag-item">
+                        <span class="help-tag-sample ok">✓ 正常</span>
+                        <span>所有检测通过</span>
+                    </div>
+                    <div class="help-tag-item">
+                        <span class="help-tag-sample warn">⚠ 需关注</span>
+                        <span>参数在边界值附近</span>
+                    </div>
+                    <div class="help-tag-item">
+                        <span class="help-tag-sample error">✗ 异常</span>
+                        <span>检测失败，需维修</span>
+                    </div>
+                    <div class="help-tag-item">
+                        <span class="help-tag-sample upgrade">📦 需升级</span>
+                        <span>固件版本过旧</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="help-section">
+                <div class="help-section-title">🔧 常见问题</div>
+                <div style="font-size:12px;color:#475569;line-height:1.8;">
+                    <div><b>APD电压异常</b> → 检查APD电路、更换APD模块</div>
+                    <div><b>波形畸变/极差不足</b> → 检查内光路、清洁镜片、调整光路</div>
+                    <div><b>通信异常</b> → 重新插拔USB、检查串口连接</div>
+                    <div><b>版本不匹配</b> → 考虑升级固件到最新版本</div>
+                </div>
+            </div>
+            
+            <div class="help-section">
+                <div class="help-section-title">⌨️ 快捷键</div>
+                <div style="font-size:12px;color:#475569;">
+                    <span style="background:#e2e8f0;padding:2px 8px;border-radius:4px;font-family:monospace;">Ctrl+Shift+A</span> 打开管理员设置
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="background:#f8fafc;">
+            <button class="btn btn-primary" onclick="closeHelpModal()">知道了</button>
+        </div>
+    </div>
+</div>
+
+<!-- 管理员设置弹窗 -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>🔧 管理员设置</h2>
+            <button class="modal-close" onclick="closeAdminSettings()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-section">
+                <div class="modal-section-title">📋 版本检查</div>
+                <div class="modal-row">
+                    <label>预设版本号</label>
+                    <input type="text" id="modalExpectedVersion" value="9545" style="width:100px;font-family:monospace;">
+                </div>
+                <div style="font-size:10px;color:#9ca3af;margin-top:4px;">
+                    设备连接时会检查版本是否匹配，不匹配会显示警告
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title">📊 判断阈值</div>
+                <div class="modal-row">
+                    <label>APD电压范围</label>
+                    <div class="range-inputs">
+                        <input type="number" id="modalApdMin" value="720">
+                        <span>-</span>
+                        <input type="number" id="modalApdMax" value="850">
+                    </div>
+                </div>
+                <div class="modal-row">
+                    <label>内光路极差最小值</label>
+                    <input type="number" id="modalWaveMinDiff" value="1000" style="width:80px;">
+                </div>
+                <div class="modal-row">
+                    <label>忽略判断</label>
+                    <label class="switch"><input type="checkbox" id="modalIgnoreCheck"><span class="slider"></span></label>
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title">⏱️ 延时设置</div>
+                <div class="modal-row">
+                    <label>命令间隔 (ms)</label>
+                    <input type="number" id="modalCmdDelay" value="10" min="0" max="1000" style="width:80px;">
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title">🔌 系统维护</div>
+                <div class="modal-row">
+                    <label>COM端口过多？</label>
+                    <button class="btn btn-outline" onclick="cleanupPorts()" style="width:auto;padding:6px 12px;margin:0;">清理端口</button>
+                </div>
+                <div style="font-size:10px;color:#9ca3af;margin-top:4px;">
+                    Windows会为每个USB设备分配新的COM号，长期使用会累积很多
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title">⚡ 命令管理</div>
+                <div style="display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap;align-items:center;">
+                    <input type="text" id="newCmdName" placeholder="名称" style="width:60px;padding:6px;font-size:11px;">
+                    <input type="text" id="newCmdHex" placeholder="HEX命令" style="flex:1;min-width:80px;padding:6px;font-size:11px;font-family:monospace;">
+                    <input type="number" id="newCmdDelay" value="10" min="0" style="width:40px;padding:6px;font-size:10px;" title="响应延时(ms)">
+                    <input type="number" id="newCmdInterval" value="1000" min="100" style="width:50px;padding:6px;font-size:10px;" title="循环间隔(ms)">
+                    <button class="btn btn-primary" onclick="addNewCmd()" style="width:auto;padding:6px 10px;margin:0;">添加</button>
+                </div>
+                <div style="font-size:9px;color:#9ca3af;margin-bottom:8px;display:flex;gap:8px;justify-content:flex-end;padding-right:50px;">
+                    <span>延时ms</span><span>循环间隔ms</span>
+                </div>
+                <div class="cmd-manage-list" id="cmdManageList"></div>
+                <div style="font-size:10px;color:#6b7280;margin-top:8px;padding:6px;background:#f9fafb;border-radius:4px;">
+                    💡 快捷命令的 ⟳ 按钮可开启循环发送
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeAdminSettings()">关闭</button>
+            <button class="btn btn-primary" onclick="saveAdminSettings()">保存设置</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

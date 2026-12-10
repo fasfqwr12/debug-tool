@@ -1,0 +1,110 @@
+{
+  "version": "3",
+  "saveTime": "2026-10-19T14:48:47",
+  "description": "OLED1312 图案型圆屏 · 14 个数码位(整体) + 55 个图标",
+  "components": {
+    "line_digits": {
+      "type": "Line",
+      "description": "数码位 14 个(7段10个/11段4个)",
+      "digitCount": 14,
+      "digits": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "dots": [],
+      "minus": null,
+      "hasSign": false,
+      "units": {},
+      "unitConfig": {}
+    },
+    "icon_s": {
+      "type": "Icon",
+      "description": "S 组图标 40 个",
+      "elements": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27",
+        "S28",
+        "S29",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40"
+      ],
+      "default": false
+    },
+    "icon_q": {
+      "type": "Icon",
+      "description": "Q 组图标 13 个",
+      "elements": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7",
+        "Q8",
+        "Q9",
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13"
+      ],
+      "default": false
+    },
+    "icon_p": {
+      "type": "Icon",
+      "description": "P 组标记 2 个",
+      "elements": [
+        "P1",
+        "P2"
+      ],
+      "default": false
+    }
+  },
+  "specialValues": {}
+}

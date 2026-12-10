@@ -1,0 +1,451 @@
+{
+ "version": "1.0",
+ "saveTime": "2026-12-04T18:50:00",
+ "description": "FS Mode2 禁用坡度 8 屏序列 + 单位设置（依据需求单第 3、6 页）",
+ "entry": "m2_mode_display",
+ "pages": [
+  {
+   "id": "m2_mode_display",
+   "level": 0,
+   "parent": null,
+   "keymask": [
+    "KEY_MODE"
+   ],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [],
+   "on_event": [
+    {
+     "evt": "TIMEOUT_2S",
+     "goto": "m2_ball_ready"
+    }
+   ],
+   "note": "球、旗、击球点、三箭头全亮；上排横杠；球→旗箭头此时熄灭",
+   "special": {
+    "autoNext": "m2_ball_ready",
+    "autoMs": 2000
+   }
+  },
+  {
+   "id": "m2_ball_ready",
+   "level": 0,
+   "parent": "m2_mode_display",
+   "keymask": [
+    "KEY_MEASURE"
+   ],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [
+    {
+     "act": "MEASURE",
+     "goto": "m2_ball_measuring"
+    }
+   ],
+   "on_event": [],
+   "note": "球→旗箭头熄灭；上排横杠"
+  },
+  {
+   "id": "m2_ball_measuring",
+   "level": 0,
+   "parent": "m2_ball_ready",
+   "keymask": [],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "BLINK",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [],
+   "on_event": [
+    {
+     "evt": "MEAS_OK",
+     "goto": "m2_ball_display"
+    },
+    {
+     "evt": "MEAS_FAIL",
+     "goto": "m2_ball_ready"
+    }
+   ],
+   "note": "球图标闪烁；每次读数振动一次"
+  },
+  {
+   "id": "m2_ball_display",
+   "level": 0,
+   "parent": "m2_ball_measuring",
+   "keymask": [],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "bot_line",
+     "state": "SHOW",
+     "text": "50"
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [],
+   "on_event": [
+    {
+     "evt": "TIMEOUT_2S",
+     "goto": "m2_pin_ready"
+    }
+   ],
+   "note": "球距离走「下排数字」；上排仍为横杠",
+   "special": {
+    "autoNext": "m2_pin_ready",
+    "autoMs": 2000
+   }
+  },
+  {
+   "id": "m2_pin_ready",
+   "level": 0,
+   "parent": "m2_ball_display",
+   "keymask": [
+    "KEY_MEASURE"
+   ],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "bot_line",
+     "state": "SHOW",
+     "text": "50"
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [
+    {
+     "act": "MEASURE",
+     "goto": "m2_pin_measuring"
+    }
+   ],
+   "on_event": [],
+   "note": "保留上一次球距离；旗图标待测"
+  },
+  {
+   "id": "m2_pin_measuring",
+   "level": 0,
+   "parent": "m2_pin_ready",
+   "keymask": [],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "BLINK",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "bot_line",
+     "state": "SHOW",
+     "text": "50"
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [],
+   "on_event": [
+    {
+     "evt": "MEAS_OK",
+     "goto": "m2_pin_display"
+    },
+    {
+     "evt": "MEAS_FAIL",
+     "goto": "m2_pin_ready"
+    }
+   ],
+   "note": "长按 Measure 0.5s 进入 Pin Seek；左右扫动实时显示；锁定最近旗杆"
+  },
+  {
+   "id": "m2_pin_display",
+   "level": 0,
+   "parent": "m2_pin_measuring",
+   "keymask": [],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "ball_pin_arr",
+     "state": "BLINK",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "bot_line",
+     "state": "SHOW",
+     "text": "120"
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [],
+   "on_event": [
+    {
+     "evt": "TIMEOUT_2S",
+     "goto": "m2_ball_to_pin"
+    }
+   ],
+   "note": "球→旗箭头（三角形顶边）此时闪烁；上排仍为横杠",
+   "special": {
+    "autoNext": "m2_ball_to_pin",
+    "autoMs": 2000,
+    "vibrate": 2
+   }
+  },
+  {
+   "id": "m2_ball_to_pin",
+   "level": 0,
+   "parent": "m2_pin_display",
+   "keymask": [
+    "KEY_MODE"
+   ],
+   "loads": [
+    {
+     "comp": "m2_ball_pin",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "ball_pin_arr",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "reticle",
+     "state": "SHOW",
+     "text": ""
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "135"
+    },
+    {
+     "comp": "bot_line",
+     "state": "SHOW",
+     "text": "120"
+    },
+    {
+     "comp": "battery",
+     "state": "SHOW",
+     "text": ""
+    }
+   ],
+   "on_action": [
+    {
+     "act": "MEASURE",
+     "goto": "m2_ball_measuring"
+    },
+    {
+     "act": "MODE_LONG",
+     "goto": "m2_unit_setting"
+    }
+   ],
+   "on_event": [],
+   "note": "球→旗箭头常亮；上排显示两点间直线距离；出结果振动两次",
+   "special": {
+    "vibrate": 2,
+    "resultScreen": true
+   }
+  },
+  {
+   "id": "m2_unit_setting",
+   "level": 0,
+   "parent": "m2_ball_to_pin",
+   "keymask": [
+    "KEY_MODE",
+    "KEY_MEASURE"
+   ],
+   "loads": [
+    {
+     "comp": "unit",
+     "state": "SHOW",
+     "text": "Y"
+    },
+    {
+     "comp": "top_line",
+     "state": "SHOW",
+     "text": "---"
+    }
+   ],
+   "on_action": [
+    {
+     "act": "MODE_SHORT",
+     "goto": null
+    },
+    {
+     "act": "MEASURE",
+     "goto": null
+    },
+    {
+     "act": "MODE_LONG",
+     "goto": "m2_ball_ready"
+    }
+   ],
+   "on_event": [],
+   "note": "出厂默认单位=码(Yard)，亮度=0(黑色)；5 秒无操作自动返回",
+   "special": {
+    "autoReturn": "m2_ball_ready",
+    "autoMs": 5000,
+    "defaultUnit": "Y",
+    "defaultBrightness": 0
+   }
+  }
+ ]
+}

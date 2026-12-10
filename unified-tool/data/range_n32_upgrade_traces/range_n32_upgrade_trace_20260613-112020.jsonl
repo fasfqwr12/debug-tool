@@ -1,0 +1,6 @@
+{"ts": 1781320820.493, "elapsed_s": 0.031, "loop": 0, "stage": "firmware_load", "ok": true, "firmware": "E:\\tof\\qiangmiao\\data\\J57AACode_20260507\\J57AACode_20260507\\MCU_Slave\\Keil_project\\output\\SP56622-mMod-N32G430_v01p2.hex", "start_addr": "0x08002000", "min_addr": "0x08002000", "max_addr": "0x0800976B", "firmware_bytes": 30572}
+{"ts": 1781320820.538, "elapsed_s": 0.047, "loop": 1, "stage": "backend_status", "ok": true, "method": "debug_get_status"}
+{"ts": 1781320820.541, "elapsed_s": 0.0, "loop": 1, "stage": "upgrade_start", "ok": true, "method": "upgrade_start", "success": true}
+{"ts": 1781320823.648, "elapsed_s": 3.109, "loop": 1, "stage": "proxy_start_boot_probe", "ok": false, "method": "upgrade_proxy_start", "success": false, "error": "代理响应超时", "session_id": 550935129}
+{"ts": 1781320823.648, "elapsed_s": 3.187, "loop": 1, "stage": "loop_failed", "ok": false, "error": "代理响应超时", "failed_stage": "proxy_start_boot_probe"}
+{"ts": 1781320823.673, "elapsed_s": 0.016, "loop": 1, "stage": "upgrade_end", "ok": true, "method": "upgrade_end", "success": true}

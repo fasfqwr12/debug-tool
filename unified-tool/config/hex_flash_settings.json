@@ -1,0 +1,30 @@
+{
+  "gd32_flm_path": "D:\\Users\\Administrator\\AppData\\Local\\Arm\\Packs\\GigaDevice\\GD32F1x0_DFP\\3.1.0\\Flash\\GD32F1x0_64.FLM",
+  "flash_tool": "pyocd",
+  "pyocd_target": "gd32f303cb",
+  "pyocd_frequency": "auto",
+  "flash_mode": "app",
+  "mass_erase": true,
+  "keil_project_path": "E:/tof/zhangpeilong/data/zpl-j5ag1-200m-50hz/MCU/mcu-app/bsp/GD32F150/project.uvprojx",
+  "last_boot_file": "",
+  "last_app_file": "F:/360MoveData/Users/Administrator/Desktop/9501-000-01999.hex",
+  "recent_boot_files": [
+    "E:/tof/zhangpeilong/data/zpl-j5ag1-200m-50hz/MCU/GD32150boot/GD32F1x0_Firmware_Library_V3.5.0/Template/Keil_project/output/150-BOOT.hex",
+    "E:/tof/zhangpeilong/data/zpl-j5ag1-200m-50hz/MCU/mcu-app/bsp/GD32F150/Objects/J5A10-F-1200S-V01.hex",
+    "E:/tof/i5/i5_mcu/MCU_研发_YUAN_F_9501-000-02171_MCU/bsp/GD32F150/Objects/150-BOOT.hex",
+    "E:/tof/xuRxuG/03_firmware/s_boot/projects/n32wb03x_EVAL/ble/rdtss/MDK-ARM/Objects/rdts.hex",
+    "E:/tof/xuRxuG/03_firmware/m_boot/Template/Keil5_project/output/m-boot.hex",
+    "F:/360MoveData/Users/Administrator/Desktop/150-BOOT.hex",
+    "E:/tof/zhangpeilong/data/zpl-j5a30-2300s/MCU/GD32150boot/GD32F1x0_Firmware_Library_V3.5.0/Template/Keil_project/output/150-BOOT.hex"
+  ],
+  "recent_app_files": [
+    "F:/360MoveData/Users/Administrator/Desktop/9501-000-01999.hex",
+    "E:/tof/zhangpeilong/data/zpl-j5ag1-200m-50hz/MCU/mcu-app/bsp/GD32F150/Objects/J5A10-F-1200S-V01.hex",
+    "E:/tof/xuRxuG/03_firmware/s_app/projects/n32wb03x_EVAL/ble/rdtss/MDK-ARM/Objects/sapp.hex",
+    "D:/下载/J5A10-F-1200S-V01_merged.hex",
+    "F:/360MoveData/Users/Administrator/Desktop/9501-000-02216.hex",
+    "E:/tof/i5/i5_mcu/MCU_研发_YUAN_F_9501-000-02171_MCU/bsp/GD32F150/Objects/J5A10-F-1200S-V01.hex",
+    "F:/360MoveData/Users/Administrator/Desktop/J5A30-F-2300S-V01.hex",
+    "E:/tof/zhangpeilong/data/zpl-j5a30-2300s/MCU/mcu-app/bsp/GD32F150/Objects/J5A30-F-2300S-V01.hex"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+ "version": "1",
+ "basis": "对齐参考固件 ui_page.h:137-152 ui_event_t（位号逐字一致，不得改动）",
+ "note": "仿真与固件共用本文件；任一侧改动必须同步另一侧并重跑验收",
+ "events": [
+  {
+   "name": "UI_EV_SHOT_SHORT",
+   "bit": 0,
+   "mask": "0x0001",
+   "desc": "SHOT 短按",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_SHOT_LONG",
+   "bit": 1,
+   "mask": "0x0002",
+   "desc": "SHOT 长按 2s",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_MODE_SHORT",
+   "bit": 2,
+   "mask": "0x0004",
+   "desc": "MODE 短按",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_MODE_LONG",
+   "bit": 3,
+   "mask": "0x0008",
+   "desc": "MODE 长按 2s",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_DIP_SHORT",
+   "bit": 4,
+   "mask": "0x0010",
+   "desc": "拨码键短按",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_CAL_ENTER",
+   "bit": 5,
+   "mask": "0x0020",
+   "desc": "组合键：进校准",
+   "usedInProduct": false
+  },
+  {
+   "name": "UI_EV_COMBO_EXIT",
+   "bit": 6,
+   "mask": "0x0040",
+   "desc": "组合键：退出当前项",
+   "usedInProduct": false
+  },
+  {
+   "name": "UI_EV_SHOT_LONG08",
+   "bit": 7,
+   "mask": "0x0080",
+   "desc": "SHOT 长按 0.8s（客户端连测）",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_SHOT_UP",
+   "bit": 8,
+   "mask": "0x0100",
+   "desc": "SHOT 抬起（瞄准复位/停连测）",
+   "usedInProduct": true
+  },
+  {
+   "name": "UI_EV_DIP_LONG2S",
+   "bit": 9,
+   "mask": "0x0200",
+   "desc": "DIP 长按 2s（蓝牙开关）",
+   "usedInProduct": false
+  },
+  {
+   "name": "UI_EV_SHOT_DOWN",
+   "bit": 10,
+   "mask": "0x0400",
+   "desc": "SHOT 按下沿（按下即测）",
+   "usedInProduct": false
+  },
+  {
+   "name": "UI_EV_DIP_LONG08",
+   "bit": 11,
+   "mask": "0x0800",
+   "desc": "DIP 长按 0.3s：登记了才派发",
+   "usedInProduct": false
+  },
+  {
+   "name": "UI_EV_TIMEOUT",
+   "bit": 12,
+   "mask": "0x1000",
+   "desc": "页面级定时器到期（框架直接投，不需在页表注册）",
+   "usedInProduct": true
+  }
+ ],
+ "count": 13,
+ "allMask": "0xFFFF",
+ "bitMacro": "UI_EV_BIT(e) = (uint16_t)(1u << (uint8_t)(e))",
+ "timeoutNote": "UI_EV_TIMEOUT 由框架直接投给当前页，不需要在页表注册"
+}

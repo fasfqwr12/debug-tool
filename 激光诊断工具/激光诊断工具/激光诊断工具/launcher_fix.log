@@ -1,0 +1,306 @@
+[11:31:36] === launcher start ===
+[11:31:36] BASE_DIR=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:31:36] EXTRACTED_APP exists=True
+[11:31:36] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:31:36] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:31:36] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:31:36] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:31:36] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:31:36] sys.executable = E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:31:38] patched flask and flask_socketio runtime
+[11:31:38] about to exec app.pyc
+[11:31:38] patched Flask.__init__ template_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:31:38] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:32:06] app.pyc exec finished
+[11:34:24] === launcher start ===
+[11:34:24] BASE_DIR=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:34:24] EXTRACTED_APP exists=True
+[11:34:24] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:34:24] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:34:24] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:34:24] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:34:24] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:34:24] sys.executable = E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:34:25] patched flask and flask_socketio runtime
+[11:34:25] about to exec app.pyc
+[11:34:25] patched Flask.__init__ template_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:34:25] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:34:28] app.pyc exec finished
+[11:34:32] === launcher start ===
+[11:34:32] BASE_DIR=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:34:32] EXTRACTED_APP exists=True
+[11:34:32] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:34:32] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:34:32] sys.path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:34:32] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:34:32] dll path += E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:34:32] sys.executable = E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:34:33] patched flask and flask_socketio runtime
+[11:34:33] about to exec app.pyc
+[11:34:33] patched Flask.__init__ template_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\相位\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:34:34] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:34:45] app.pyc exec finished
+[11:07:06] === launcher start ===
+[11:07:06] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:07:06] EXTRACTED_APP exists=True
+[11:07:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:07:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:07:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:07:06] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:07:06] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:07:06] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:07:08] patched flask and flask_socketio runtime
+[11:07:08] about to exec app.pyc
+[11:07:08] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:07:08] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:07:17] app.pyc exec finished
+[11:10:05] === launcher start ===
+[11:10:05] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:10:05] EXTRACTED_APP exists=True
+[11:10:05] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:10:05] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:10:05] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:10:05] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:10:05] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:10:05] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:10:07] patched flask and flask_socketio runtime
+[11:10:07] about to exec app.pyc
+[11:10:07] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:10:07] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:10:13] app.pyc exec finished
+[11:20:17] === launcher start ===
+[11:20:17] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:20:17] EXTRACTED_APP exists=True
+[11:20:17] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:20:17] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:20:17] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:20:17] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:20:17] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:20:17] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:20:24] patched flask and flask_socketio runtime
+[11:20:24] about to exec app.pyc
+[11:20:24] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:20:25] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:30:06] === launcher start ===
+[11:30:06] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:30:06] EXTRACTED_APP exists=True
+[11:30:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:30:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:30:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:30:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted
+[11:30:06] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted\PYZ.pyz_extracted
+[11:30:06] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:30:06] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:30:08] MAIN EXCEPTION: EOFError: EOF read where object expected
+Traceback (most recent call last):
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\launcher_fix.py", line 117, in <module>
+    launch()
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\launcher_fix.py", line 105, in launch
+    patch_runtime()
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\launcher_fix.py", line 64, in patch_runtime
+    flask = importlib.import_module("flask")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\importlib\__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "flask\__init__.py", line 6, in <module>
+  File "flask\app.py", line 44, in <module>
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 991, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1257, in get_code
+  File "<frozen importlib._bootstrap_external>", line 753, in _compile_bytecode
+EOFError: EOF read where object expected
+[11:36:45] === launcher start ===
+[11:36:45] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:36:45] EXTRACTED_APP exists=True
+[11:36:45] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:36:45] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:36:45] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:36:45] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted
+[11:36:45] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:36:45] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:36:47] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:36:47] patched flask and flask_socketio runtime
+[11:36:47] about to exec app.pyc
+[11:36:47] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:36:48] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:36:49] input prompt: 按回车键退出...
+[11:36:49] app.pyc exec finished
+[11:41:19] === launcher start ===
+[11:41:19] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:41:19] EXTRACTED_APP exists=True
+[11:41:19] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:41:19] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:41:19] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:41:19] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:41:19] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:41:20] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:41:20] patched flask and flask_socketio runtime
+[11:41:20] about to exec app.pyc
+[11:41:20] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:41:20] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:41:21] input prompt: 按回车键退出...
+[11:41:21] app.pyc exec finished
+[11:42:31] === launcher start ===
+[11:42:31] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:42:31] EXTRACTED_APP exists=True
+[11:42:31] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:42:31] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:42:31] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:42:31] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:42:31] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:42:32] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:42:32] patched flask and flask_socketio runtime
+[11:42:32] about to exec app.pyc
+[11:42:32] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:42:32] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:42:32] THREAD EXCEPTION: Thread-2 (start_server): ModuleNotFoundError: No module named 'colorama'
+Traceback (most recent call last):
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "app.py", line 1385, in start_server
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\launcher_fix.py", line 91, in patched_run
+    return original_run(self, app, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask_socketio\__init__.py", line 659, in run
+    app.run(host=host, port=port, threaded=True,
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask\app.py", line 657, in run
+    cli.show_server_banner(self.debug, self.name)
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask\cli.py", line 782, in show_server_banner
+    click.echo(f" * Serving Flask app '{app_import_path}'")
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\click\utils.py", line 317, in echo
+    file = auto_wrap_for_ansi(file, color)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\click\_compat.py", line 534, in auto_wrap_for_ansi
+    import colorama
+ModuleNotFoundError: No module named 'colorama'
+[11:42:37] SYSTEM EXIT: 1
+[11:43:21] === launcher start ===
+[11:43:21] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:43:21] EXTRACTED_APP exists=True
+[11:43:21] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:43:21] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:43:21] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:43:21] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:43:21] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:43:22] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:43:22] patched flask and flask_socketio runtime
+[11:43:22] about to exec app.pyc
+[11:43:22] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:43:22] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:45:15] === launcher start ===
+[11:45:15] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:45:15] EXTRACTED_APP exists=True
+[11:45:15] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:45:15] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:45:15] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:45:15] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:45:15] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:45:16] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:45:16] patched flask and flask_socketio runtime
+[11:45:16] about to exec app.pyc
+[11:45:16] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:45:16] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:49:42] === launcher start ===
+[11:49:42] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:49:42] EXTRACTED_APP exists=True
+[11:49:42] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:49:42] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:49:42] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:49:42] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:49:42] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:49:44] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:49:44] patched flask and flask_socketio runtime
+[11:49:44] about to exec app.pyc
+[11:49:44] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:49:44] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[11:49:48] app.pyc exec finished
+[11:57:01] === launcher start ===
+[11:57:01] BASE_DIR=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[11:57:01] EXTRACTED_APP exists=True
+[11:57:01] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:57:01] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[11:57:01] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:57:01] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[11:57:01] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[11:57:02] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[11:57:02] patched flask and flask_socketio runtime
+[11:57:02] about to exec app.pyc
+[11:57:02] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[11:57:02] patched SocketIO.run kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[16:26:00] === launcher start ===
+[16:26:00] cwd=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[16:26:00] argv=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\launcher_fix.py']
+[16:26:00] python executable before patch=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\python.exe
+[16:26:00] python version=3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]
+[16:26:00] BASE_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[16:26:00] INTERNAL_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:26:00] EXTRACTED_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted
+[16:26:00] EXTRACTED_APP exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted\app.pyc
+[16:26:00] portable python exists=True
+[16:26:00] initial sys.path=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\Lib', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\base_library.zip', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\pywin32_system32']
+[16:26:00] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[16:26:00] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[16:26:00] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:26:00] prepared sys.path=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\base_library.zip', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\pywin32_system32', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\Lib']
+[16:26:00] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:26:00] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[16:26:00] checking port 127.0.0.1:5000
+[16:26:00] port unavailable 127.0.0.1:5000: [WinError 10013] 以一种访问权限不允许的方式做了一个访问套接字的尝试。
+[16:26:00] checking port 127.0.0.1:5001
+[16:26:00] port selected 127.0.0.1:5001
+[16:26:00] selected server url: http://127.0.0.1:5001
+[16:26:01] flask from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask\__init__.py
+[16:26:01] flask_socketio from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask_socketio\__init__.py
+[16:26:01] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[16:26:02] webview from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\webview\__init__.py
+[16:26:02] patched flask and flask_socketio runtime
+[16:26:02] about to exec app.pyc
+[16:26:02] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[16:26:02] patched SocketIO.run original_host=127.0.0.1 original_port=5000 final_kwargs={'host': '127.0.0.1', 'port': 5001, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[16:26:02] redirect urlopen: http://127.0.0.1:5000 -> http://127.0.0.1:5001
+[16:26:02] redirect urlopen: http://127.0.0.1:5000 -> http://127.0.0.1:5001
+[16:26:02] redirect webview: http://127.0.0.1:5000 -> http://127.0.0.1:5001
+[2026/05/30 ���� 16:44:34.05] === start_portable.cmd ===
+[2026/05/30 ���� 16:44:34.05] TOOL_DIR="E:\phase1\debug_toll\������Ϲ���\������Ϲ���\������Ϲ���"
+[2026/05/30 ���� 16:44:34.09] PYTHON_EXE="E:\phase1\debug_toll\������Ϲ���\������Ϲ���\������Ϲ���\_internal\python.exe"
+[2026/05/30 ���� 16:44:34.12] starting portable python
+[16:44:34] === launcher start ===
+[16:44:34] cwd=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[16:44:34] argv=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\launcher_fix.py']
+[16:44:34] python executable before patch=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\python.exe
+[16:44:34] python version=3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]
+[16:44:34] BASE_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[16:44:34] INTERNAL_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:44:34] EXTRACTED_DIR exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted
+[16:44:34] EXTRACTED_APP exists=True path=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具.exe_extracted\app.pyc
+[16:44:34] portable python exists=True
+[16:44:34] initial sys.path=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\Lib', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\base_library.zip', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\pywin32_system32']
+[16:44:34] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[16:44:34] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\base_library.zip
+[16:44:34] sys.path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:44:34] prepared sys.path=['E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\base_library.zip', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\pywin32_system32', 'E:\\phase1\\debug_toll\\激光诊断工具\\激光诊断工具\\激光诊断工具\\_internal\\Lib']
+[16:44:34] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal
+[16:44:34] dll path += E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\pywin32_system32
+[16:44:34] checking port 127.0.0.1:5000
+[16:44:34] port selected 127.0.0.1:5000
+[16:44:34] selected server url: http://127.0.0.1:5000
+[16:44:36] flask from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask\__init__.py
+[16:44:36] flask_socketio from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\flask_socketio\__init__.py
+[16:44:36] sys.executable = E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\激光诊断工具.exe
+[16:44:36] webview from=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\webview\__init__.py
+[16:44:36] patched flask and flask_socketio runtime
+[16:44:36] about to exec app.pyc
+[16:44:36] patched Flask.__init__ template_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\_internal\templates static_folder=E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具\static
+[16:44:36] patched SocketIO.run original_host=127.0.0.1 original_port=5000 final_kwargs={'host': '127.0.0.1', 'port': 5000, 'debug': False, 'use_reloader': False, 'log_output': False, 'allow_unsafe_werkzeug': True}
+[16:44:47] app.pyc exec finished

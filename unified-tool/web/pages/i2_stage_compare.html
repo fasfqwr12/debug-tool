@@ -1,0 +1,466 @@
+<div class="i2-sc-page">
+  <style>
+    .i2-sc-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .i2-sc-page * { box-sizing: border-box; }
+    .i2-sc-toolbar,
+    .i2-sc-panel {
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      background: var(--card-bg, rgba(15, 25, 40, 0.88));
+      border-radius: 6px;
+    }
+    .i2-sc-toolbar {
+      min-height: 46px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .i2-sc-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent, #38d996);
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+    .i2-sc-field,
+    .i2-sc-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted, rgba(255,255,255,.72));
+      white-space: nowrap;
+    }
+    .i2-sc-field input,
+    .i2-sc-field select {
+      height: 26px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-sc-field input { width: 82px; }
+    .i2-sc-field select { width: 132px; }
+    .i2-sc-btn {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-color, #e5edf5);
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .i2-sc-btn.primary {
+      border-color: var(--accent, #38d996);
+      background: var(--accent, #38d996);
+      color: #06110c;
+      font-weight: 700;
+    }
+    .i2-sc-btn:disabled { opacity: .55; cursor: default; }
+    .i2-sc-status {
+      min-width: 240px;
+      max-width: 520px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-sc-status.good { color: #68e6a4; font-weight: 700; }
+    .i2-sc-status.bad { color: #ff7d7d; font-weight: 700; }
+    .i2-sc-main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 320px minmax(680px, 1fr);
+      gap: 8px;
+    }
+    .i2-sc-panel {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .i2-sc-head {
+      min-height: 36px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .i2-sc-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+    }
+    .i2-sc-session-list {
+      display: grid;
+      gap: 6px;
+    }
+    .i2-sc-session {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      background: rgba(255,255,255,.035);
+    }
+    .i2-sc-session.active {
+      border-color: rgba(56,217,150,.6);
+      background: rgba(56,217,150,.08);
+    }
+    .i2-sc-session strong {
+      color: #dffdf2;
+      display: block;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-sc-session small {
+      color: rgba(255,255,255,.58);
+      display: block;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-sc-badge {
+      min-width: 36px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.76);
+      text-align: center;
+      font-size: 11px;
+    }
+    .i2-sc-content {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 76px minmax(330px, 0.52fr) minmax(280px, 0.48fr);
+      gap: 8px;
+    }
+    .i2-sc-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .i2-sc-kpi {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      background: rgba(255,255,255,.035);
+    }
+    .i2-sc-kpi label {
+      display: block;
+      color: rgba(255,255,255,.52);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .i2-sc-kpi strong {
+      display: block;
+      color: #dffdf2;
+      font-size: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-sc-plot-wrap {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 8px;
+    }
+    .i2-sc-chart-panel {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 6px;
+    }
+    .i2-sc-chart-tools,
+    .i2-sc-axis-picks,
+    .i2-sc-stage-picks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,.68);
+      font-size: 12px;
+    }
+    .i2-sc-chart-tools select {
+      height: 24px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-sc-chart-stack {
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+    }
+    .i2-sc-chart-card {
+      min-height: 260px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 5px;
+    }
+    .i2-sc-chart-title {
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .i2-sc-chart {
+      width: 100%;
+      height: 100%;
+      min-height: 236px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      background: rgba(0,0,0,.18);
+      cursor: crosshair;
+    }
+    .i2-sc-side {
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      grid-auto-rows: max-content;
+      gap: 8px;
+    }
+    .i2-sc-mini-box {
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      padding: 8px;
+      background: rgba(255,255,255,.035);
+    }
+    .i2-sc-mini-box h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: #dffdf2;
+    }
+    .i2-sc-corr-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 46px;
+      gap: 6px;
+      align-items: center;
+      min-height: 20px;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+    }
+    .i2-sc-corr-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .i2-sc-corr-bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #4cc9f0;
+    }
+    .i2-sc-bottom {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .i2-sc-table-wrap {
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+    }
+    .i2-sc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 760px;
+    }
+    .i2-sc-table th,
+    .i2-sc-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .i2-sc-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(18, 30, 46, .96);
+      color: rgba(255,255,255,.72);
+      font-weight: 700;
+    }
+    .i2-sc-table th:first-child,
+    .i2-sc-table td:first-child { text-align: left; }
+    .i2-sc-table tbody tr:hover { background: rgba(255,255,255,.05); }
+    .i2-sc-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      color: rgba(255,255,255,.54);
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: 5px;
+      background: rgba(0,0,0,.12);
+    }
+    @media (max-width: 1180px) {
+      .i2-sc-main { grid-template-columns: 280px minmax(520px, 1fr); }
+      .i2-sc-plot-wrap { grid-template-columns: 1fr; }
+      .i2-sc-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .i2-sc-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <div class="i2-sc-toolbar">
+    <span class="i2-sc-title">i2 阶段对比</span>
+    <label class="i2-sc-field">会话
+      <input id="i2-sc-session-ids" class="wide" value="" placeholder="勾选滑台会话">
+    </label>
+    <label class="i2-sc-field">每会话
+      <input id="i2-sc-limit" type="number" min="0" step="50" value="0">
+    </label>
+    <label class="i2-sc-field">误差
+      <select id="i2-sc-error-key">
+        <option value="base_error_mm">物理对齐误差</option>
+        <option value="dll_cal_error_mm">补偿后误差</option>
+        <option value="firmware_error_mm">数据库距离误差</option>
+        <option value="residual_mm">残差 true-base</option>
+      </select>
+    </label>
+    <label class="i2-sc-field">误差范围
+      <select id="i2-sc-y-cap">
+        <option value="auto">自动</option>
+        <option value="500">±500</option>
+        <option value="1000" selected>±1000</option>
+        <option value="2000">±2000</option>
+        <option value="all">全量</option>
+      </select>
+    </label>
+    <label class="i2-sc-field">反射率
+      <select id="i2-sc-refl-filter">
+        <option value="all" selected>全部</option>
+        <option value="10">仅 R10</option>
+        <option value="40">仅 R40</option>
+        <option value="80">仅 R80</option>
+        <option value="90">仅 R90</option>
+      </select>
+    </label>
+    <label class="i2-sc-check"><input id="i2-sc-hide-huge" type="checkbox" checked> 隐藏超大异常</label>
+    <label class="i2-sc-check"><input id="i2-sc-include-blind" type="checkbox" checked> 包含盲区</label>
+    <button id="i2-sc-load" class="i2-sc-btn primary" type="button">刷新对比</button>
+    <span id="i2-sc-status" class="i2-sc-status">只读取滑台会话</span>
+  </div>
+
+  <div class="i2-sc-main">
+    <section class="i2-sc-panel">
+      <div class="i2-sc-head">
+        <span>会话</span>
+        <button id="i2-sc-latest" class="i2-sc-btn" type="button">最近滑台</button>
+      </div>
+      <div class="i2-sc-scroll">
+        <div id="i2-sc-session-list" class="i2-sc-session-list">
+          <div class="i2-sc-empty">正在读取会话</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="i2-sc-content">
+      <div id="i2-sc-kpis" class="i2-sc-kpis"></div>
+
+      <div class="i2-sc-plot-wrap">
+        <div class="i2-sc-chart-panel">
+          <div class="i2-sc-chart-tools">
+            <span>阶段</span>
+            <span class="i2-sc-stage-picks" id="i2-sc-stage-picks">
+              <label><input type="checkbox" data-stage="0" checked> S0</label>
+              <label><input type="checkbox" data-stage="1" checked> S1</label>
+              <label><input type="checkbox" data-stage="2" checked> S2</label>
+            </span>
+            <span style="color:#68e6a4;font-weight:700;">📊 分组按</span>
+            <select id="i2-sc-color-by" style="border-color:#68e6a4;">
+              <option value="module" selected title="按模块UID自动分组(从project_name智能解析)">模块</option>
+              <option value="module_stage">模块+阶段</option>
+              <option value="session_stage">会话+阶段</option>
+              <option value="stage">阶段</option>
+              <option value="session">会话</option>
+              <option value="reflectance">反射率</option>
+              <option value="apd_ld">APD/LD</option>
+            </select>
+            <span>X</span>
+            <span class="i2-sc-axis-picks" id="i2-sc-x-axis-picks">
+              <label><input type="checkbox" data-axis="dist_refl_bucket" title="同一(距离桶,反射率桶)的样本叠在一起, 横向比不同模块/会话"> 距离+反射率桶</label>
+              <label><input type="checkbox" data-axis="true_mm" checked> 距离</label>
+              <label><input type="checkbox" data-axis="reflectance" checked> 反射率</label>
+              <label><input type="checkbox" data-axis="freq_raw"> 频率</label>
+              <label><input type="checkbox" data-axis="stage"> 阶段</label>
+              <label><input type="checkbox" data-axis="pulse_width"> 脉宽</label>
+              <label><input type="checkbox" data-axis="apd_vol"> APD</label>
+              <label><input type="checkbox" data-axis="ld_vol"> LD</label>
+              <label><input type="checkbox" data-axis="peak_val"> 峰值</label>
+              <label><input type="checkbox" data-axis="signal_norm100" checked> 信号差</label>
+              <label><input type="checkbox" data-axis="noise_max"> 噪声</label>
+            </span>
+            <span>Y</span>
+            <span class="i2-sc-axis-picks" id="i2-sc-y-axis-picks">
+              <label><input type="checkbox" data-axis="base_error_mm" checked> 物理误差</label>
+              <label><input type="checkbox" data-axis="freq_raw"> 频率</label>
+              <label><input type="checkbox" data-axis="stage"> 阶段</label>
+              <label><input type="checkbox" data-axis="pulse_width"> 脉宽</label>
+              <label><input type="checkbox" data-axis="apd_vol"> APD</label>
+              <label><input type="checkbox" data-axis="ld_vol"> LD</label>
+              <label><input type="checkbox" data-axis="reflectance"> 反射率</label>
+              <label><input type="checkbox" data-axis="peak_val"> 峰值</label>
+              <label><input type="checkbox" data-axis="signal_norm100"> 信号差</label>
+              <label><input type="checkbox" data-axis="noise_max"> 噪声</label>
+            </span>
+          </div>
+          <div id="i2-sc-chart-stack" class="i2-sc-chart-stack"></div>
+        </div>
+
+        <aside class="i2-sc-side">
+          <div class="i2-sc-mini-box">
+            <h4>相关性</h4>
+            <div id="i2-sc-corr"></div>
+          </div>
+          <div class="i2-sc-mini-box">
+            <h4>回放</h4>
+            <div id="i2-sc-replay-meta" style="color:rgba(255,255,255,.68);font-size:12px;line-height:1.55;"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="i2-sc-bottom">
+        <section class="i2-sc-panel">
+          <div class="i2-sc-head"><span>阶段汇总</span></div>
+          <div class="i2-sc-table-wrap">
+            <table class="i2-sc-table" id="i2-sc-summary-table"></table>
+          </div>
+        </section>
+        <section class="i2-sc-panel">
+          <div class="i2-sc-head"><span>同位置同反射率</span></div>
+          <div class="i2-sc-table-wrap">
+            <table class="i2-sc-table" id="i2-sc-same-table"></table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>

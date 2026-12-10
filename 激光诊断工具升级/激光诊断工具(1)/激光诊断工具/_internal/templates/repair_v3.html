@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激光测距仪维修诊断系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+        
+        .header { background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f3460; }
+        .header h1 { font-size: 1.5em; color: #00d9ff; }
+        .header .status { display: flex; gap: 20px; align-items: center; }
+        .status-badge { padding: 5px 15px; border-radius: 20px; font-size: 0.9em; }
+        .status-disconnected { background: #e94560; }
+        .status-connected { background: #00d9ff; color: #1a1a2e; }
+        
+        .main-container { display: flex; height: calc(100vh - 70px); }
+        
+        .sidebar { width: 200px; background: #16213e; padding: 20px 0; }
+        .nav-item { padding: 15px 25px; cursor: pointer; transition: all 0.3s; border-left: 3px solid transparent; }
+        .nav-item:hover { background: #0f3460; }
+        .nav-item.active { border-left-color: #00d9ff; background: #0f3460; }
+        .nav-item .icon { margin-right: 10px; }
+        
+        .content { flex: 1; padding: 30px; overflow-y: auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .card { background: #16213e; border-radius: 10px; padding: 25px; margin-bottom: 20px; }
+        .card-title { font-size: 1.2em; color: #00d9ff; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #0f3460; }
+        
+        .btn { padding: 10px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: all 0.3s; }
+        .btn-primary { background: #00d9ff; color: #1a1a2e; }
+        .btn-primary:hover { background: #00b8d9; }
+        .btn-danger { background: #e94560; color: white; }
+        .btn-danger:hover { background: #d63d56; }
+        .btn-success { background: #00ff88; color: #1a1a2e; }
+        .btn-success:hover { #00e678; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #aaa; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: #0f3460; border: 1px solid #1a1a2e; border-radius: 5px; color: #eee; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .info-item { background: #0f3460; padding: 15px; border-radius: 8px; }
+        .info-item .label { color: #aaa; font-size: 0.9em; }
+        .info-item .value { font-size: 1.2em; color: #00d9ff; margin-top: 5px; }
+        
+        .log-container { background: #0a0a15; border-radius: 8px; padding: 15px; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.9em; }
+        .log-item { padding: 5px 0; border-bottom: 1px solid #1a1a2e; }
+        .log-send { color: #00ff88; }
+        .log-recv { color: #00d9ff; }
+        .log-error { color: #e94560; }
+        .log-info { color: #ffd700; }
+        
+        .progress-bar { height: 20px; background: #0f3460; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #00d9ff, #00ff88); transition: width 0.3s; }
+        
+        .error-display { background: #0a0a15; border-radius: 8px; padding: 20px; font-family: monospace; font-size: 1.5em; text-align: center; margin: 20px 0; }
+        .error-code { color: #e94560; font-size: 2em; font-weight: bold; }
+        .error-desc { color: #aaa; margin-top: 10px; font-size: 0.9em; }
+        
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #0f3460; }
+        th { background: #0f3460; color: #00d9ff; }
+        tr:hover { background: #0f3460; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: #16213e; border-radius: 10px; padding: 30px; max-width: 500px; width: 90%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-close { cursor: pointer; font-size: 1.5em; }
+        
+        .port-list { max-height: 300px; overflow-y: auto; }
+        .port-item { padding: 15px; background: #0f3460; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s; }
+        .port-item:hover { background: #1a4a7a; }
+        .port-item.selected { border: 2px solid #00d9ff; }
+        
+        .waveform-canvas { width: 100%; height: 200px; background: #0a0a15; border-radius: 8px; }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse { animation: pulse 1.5s infinite; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🔧 激光测距仪维修诊断系统</h1>
+        <div class="status">
+            <span id="connectionStatus" class="status-badge status-disconnected">未连接</span>
+            <span id="deviceInfo">-</span>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="nav-item active" data-tab="connect">
+                <span class="icon">🔌</span>设备连接
+            </div>
+            <div class="nav-item" data-tab="selftest">
+                <span class="icon">🔍</span>设备自检
+            </div>
+            <div class="nav-item" data-tab="calibrate">
+                <span class="icon">📐</span>校准维修
+            </div>
+            <div class="nav-item" data-tab="records">
+                <span class="icon">📋</span>维修记录
+            </div>
+        </aside>
+        
+        <main class="content">
+            <!-- 设备连接 Tab -->
+            <div id="connect" class="tab-content active">
+                <div class="card">
+                    <h2 class="card-title">🔌 设备连接</h2>
+                    <div class="grid">
+                        <div>
+                            <div class="form-group">
+                                <label>选择串口</label>
+                                <select id="portSelect">
+                                    <option value="">请选择串口...</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" id="refreshPorts">刷新串口</button>
+                            <button class="btn btn-success" id="connectBtn">连接设备</button>
+                            <button class="btn btn-danger" id="disconnectBtn" disabled>断开连接</button>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="label">设备型号</div>
+                                <div class="value" id="deviceModel">-</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">设备ID</div>
+                                <div class="value" id="deviceId">-</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">固件版本</div>
+                                <div class="value" id="firmwareVer">-</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">CRC校验</div>
+                                <div class="value" id="appCrc">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">📡 通信日志</h2>
+                    <div class="log-container" id="commLog"></div>
+                </div>
+            </div>
+            
+            <!-- 设备自检 Tab -->
+            <div id="selftest" class="tab-content">
+                <div class="card">
+                    <h2 class="card-title">🔍 完整自检 (E6)</h2>
+                    <button class="btn btn-primary" id="runSelfTest">执行完整自检</button>
+                    <div class="progress-bar" id="selfTestProgress" style="display:none;">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">📊 自检结果</h2>
+                    <div class="error-display" id="errorDisplay">
+                        <div class="error-code">0x00000000</div>
+                        <div class="error-desc">等待执行自检...</div>
+                    </div>
+                    <div id="errorDetails"></div>
+                </div>
+            </div>
+            
+            <!-- 校准维修 Tab -->
+            <div id="calibrate" class="tab-content">
+                <div class="card">
+                    <h2 class="card-title">📐 校准控制</h2>
+                    <div class="grid">
+                        <div>
+                            <button class="btn btn-primary" id="openLaser">开启激光</button>
+                            <button class="btn btn-danger" id="closeLaser">关闭激光</button>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" id="findApd">自动查找APD</button>
+                            <button class="btn btn-success" id="saveCal">保存校准</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">⚡ 电压调节</h2>
+                    <div style="display: flex; gap: 20px; align-items: center;">
+                        <button class="btn btn-primary" id="voltageDown">- 电压</button>
+                        <span id="voltageValue" style="font-size: 1.5em; color: #00d9ff;">--</span>
+                        <button class="btn btn-primary" id="voltageUp">+ 电压</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 维修记录 Tab -->
+            <div id="records" class="tab-content">
+                <div class="card">
+                    <h2 class="card-title">📋 维修记录</h2>
+                    <button class="btn btn-primary" id="newRecord">新建记录</button>
+                    <div class="table-container" style="margin-top: 20px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>设备型号</th>
+                                    <th>错误码</th>
+                                    <th>处理结果</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsTable">
+                                <tr><td colspan="5" style="text-align: center; color: #aaa;">暂无记录</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 新建记录弹窗 -->
+    <div class="modal" id="recordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建维修记录</h3>
+                <span class="modal-close" onclick="closeModal('recordModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>设备型号</label>
+                <input type="text" id="recordModel">
+            </div>
+            <div class="form-group">
+                <label>错误码</label>
+                <input type="text" id="recordError">
+            </div>
+            <div class="form-group">
+                <label>处理结果</label>
+                <input type="text" id="recordResult">
+            </div>
+            <button class="btn btn-primary" onclick="saveRecord()">保存</button>
+        </div>
+    </div>
+    
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script>
+        // 全局状态
+        const state = {
+            connected: false,
+            port: '',
+            device: {}
+        };
+        
+        // Socket.IO 连接
+        const socket = io();
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            initEventListeners();
+            checkConnection();
+        });
+        
+        // 导航切换
+        function initNavigation() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                    item.classList.add('active');
+                    document.getElementById(item.dataset.tab).classList.add('active');
+                });
+            });
+        }
+        
+        // 事件监听
+        function initEventListeners() {
+            document.getElementById('refreshPorts').addEventListener('click', refreshPorts);
+            document.getElementById('connectBtn').addEventListener('click', connectDevice);
+            document.getElementById('disconnectBtn').addEventListener('click', disconnectDevice);
+            document.getElementById('runSelfTest').addEventListener('click', runSelfTest);
+            document.getElementById('openLaser').addEventListener('click', () => sendCommand('open_laser'));
+            document.getElementById('closeLaser').addEventListener('click', () => sendCommand('close_laser'));
+            document.getElementById('findApd').addEventListener('click', () => sendCommand('find_apd'));
+            document.getElementById('voltageUp').addEventListener('click', () => sendCommand('add_voltage'));
+            document.getElementById('voltageDown').addEventListener('click', () => sendCommand('sub_voltage'));
+            document.getElementById('newRecord').addEventListener('click', () => openModal('recordModal'));
+        }
+        
+        // Socket.IO 事件
+        socket.on('connect', () => {
+            log('通信', 'Socket.IO 已连接', 'info');
+        });
+        
+        socket.on('disconnect', () => {
+            log('通信', 'Socket.IO 断开连接', 'error');
+        });
+        
+        socket.on('auto_status', (data) => {
+            updateConnectionStatus(data.connected, data.port, data.version);
+        });
+        
+        socket.on('scan_status', (data) => {
+            if (data.connected) {
+                updateConnectionStatus(true, data.port, data.version);
+            }
+        });
+        
+        // API 调用
+        async function refreshPorts() {
+            try {
+                const res = await fetch('/api/ports');
+                const ports = await res.json();
+                const select = document.getElementById('portSelect');
+                select.innerHTML = '<option value="">请选择串口...</option>';
+                ports.forEach(p => {
+                    if (p.valid) {
+                        const opt = document.createElement('option');
+                        opt.value = p.device;
+                        opt.textContent = `${p.device} - ${p.description}`;
+                        select.appendChild(opt);
+                    }
+                });
+                log('连接', `刷新到 ${ports.length} 个串口`, 'info');
+            } catch (e) {
+                log('错误', `刷新串口失败: ${e}`, 'error');
+            }
+        }
+        
+        async function connectDevice() {
+            const port = document.getElementById('portSelect').value;
+            if (!port) {
+                alert('请选择串口');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/force_connect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({port})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    log('连接', `已连接到 ${port}`, 'success');
+                    state.connected = true;
+                    state.port = port;
+                    updateUIConnected();
+                    // 获取设备信息
+                    await getDeviceInfo();
+                } else {
+                    log('错误', `连接失败: ${data.message}`, 'error');
+                }
+            } catch (e) {
+                log('错误', `连接异常: ${e}`, 'error');
+            }
+        }
+        
+        async function disconnectDevice() {
+            try {
+                await fetch('/api/disconnect', {method: 'POST'});
+                state.connected = false;
+                state.port = '';
+                updateUIDisconnected();
+                log('连接', '已断开连接', 'info');
+            } catch (e) {
+                log('错误', `断开异常: ${e}`, 'error');
+            }
+        }
+        
+        async function getDeviceInfo() {
+            try {
+                const res = await fetch('/api/identify', {method: 'POST'});
+                const data = await res.json();
+                if (data.success && data.info) {
+                    state.device = data.info;
+                    document.getElementById('deviceModel').textContent = data.info.model || '-';
+                    document.getElementById('deviceId').textContent = data.info.device_id || '-';
+                    document.getElementById('firmwareVer').textContent = data.info.firmware_ver || '-';
+                    document.getElementById('appCrc').textContent = data.info.app_crc || '-';
+                    log('识别', `设备: ${data.info.model}`, 'success');
+                }
+            } catch (e) {
+                log('错误', `获取设备信息失败: ${e}`, 'error');
+            }
+        }
+        
+        async function runSelfTest() {
+            if (!state.connected) {
+                alert('请先连接设备');
+                return;
+            }
+            
+            document.getElementById('selfTestProgress').style.display = 'block';
+            document.querySelector('.progress-fill').style.width = '30%';
+            
+            try {
+                const res = await fetch('/api/selftest', {method: 'POST'});
+                const data = await res.json();
+                
+                document.querySelector('.progress-fill').style.width = '100%';
+                
+                if (data.success) {
+                    const errorCode = data.error_code;
+                    document.querySelector('.error-code').textContent = `0x${errorCode.toString(16).toUpperCase().padStart(8, '0')}`;
+                    document.querySelector('.error-desc').textContent = data.message || '自检完成';
+                    
+                    // 解析错误详情
+                    displayErrorDetails(errorCode);
+                    log('自检', `错误码: 0x${errorCode.toString(16).toUpperCase()}`, errorCode === 0 ? 'success' : 'error');
+                } else {
+                    document.querySelector('.error-desc').textContent = data.message || '自检失败';
+                    log('自检', data.message, 'error');
+                }
+            } catch (e) {
+                log('错误', `自检异常: ${e}`, 'error');
+            }
+            
+            setTimeout(() => {
+                document.getElementById('selfTestProgress').style.display = 'none';
+                document.querySelector('.progress-fill').style.width = '0%';
+            }, 1000);
+        }
+        
+        function displayErrorDetails(code) {
+            const errors = [
+                {bit: 0, name: 'LD过流', desc: '激光二极管电流异常'},
+                {bit: 1, name: 'LD温度', desc: '激光温度异常'},
+                {bit: 2, name: 'APD温度', desc: 'APD温度异常'},
+                {bit: 3, name: '供电电压', desc: '供电电压异常'},
+                {bit: 4, name: 'ADC超时', desc: 'ADC采集超时'},
+                {bit: 5, name: '波形异常', desc: '波形质量差'},
+                {bit: 6, name: '相位校准', desc: '相位未校准'},
+                {bit: 7, name: '速度校准', desc: '速度未校准'},
+                {bit: 8, name: 'APD电压低', desc: 'APD电压低于下限'},
+                {bit: 9, name: 'APD电压高', desc: 'APD电压高于上限'},
+                {bit: 10, name: 'Flash错误', desc: 'Flash读写错误'},
+                {bit: 11, name: 'CRC错误', desc: '固件CRC校验失败'},
+                {bit: 12, name: 'APD超范围', desc: 'APD电压超范围'},
+                {bit: 13, name: '保留', desc: '保留'},
+                {bit: 14, name: '保留', desc: '保留'},
+                {bit: 15, name: '保留', desc: '保留'},
+            ];
+            
+            let html = '<div style="margin-top: 20px;"><h4 style="color: #00d9ff; margin-bottom: 10px;">错误详情:</h4>';
+            let hasError = false;
+            
+            errors.forEach(err => {
+                if (code & (1 << err.bit)) {
+                    hasError = true;
+                    html += `<div style="padding: 8px; background: #0f3460; margin: 5px 0; border-radius: 5px;">
+                        <span style="color: #e94560;">[Bit${err.bit}]</span> 
+                        <strong>${err.name}</strong>: ${err.desc}
+                    </div>`;
+                }
+            });
+            
+            if (!hasError && code === 0) {
+                html += '<div style="padding: 15px; background: #00ff88; color: #1a1a2e; border-radius: 5px;">✓ 所有检测通过</div>';
+            }
+            
+            html += '</div>';
+            document.getElementById('errorDetails').innerHTML = html;
+        }
+        
+        async function sendCommand(cmd) {
+            if (!state.connected) {
+                alert('请先连接设备');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/api/${cmd}`, {method: 'POST'});
+                const data = await res.json();
+                log('命令', `${cmd}: ${data.message || data.success}`, data.success ? 'success' : 'error');
+            } catch (e) {
+                log('错误', `${cmd} 失败: ${e}`, 'error');
+            }
+        }
+        
+        // UI 更新
+        function updateConnectionStatus(connected, port, version) {
+            const badge = document.getElementById('connectionStatus');
+            if (connected) {
+                badge.textContent = '已连接';
+                badge.className = 'status-badge status-connected';
+                document.getElementById('deviceInfo').textContent = `${port} ${version || ''}`;
+            } else {
+                badge.textContent = '未连接';
+                badge.className = 'status-badge status-disconnected';
+                document.getElementById('deviceInfo').textContent = '-';
+            }
+        }
+        
+        function updateUIConnected() {
+            document.getElementById('connectBtn').disabled = true;
+            document.getElementById('disconnectBtn').disabled = false;
+            document.getElementById('portSelect').disabled = true;
+        }
+        
+        function updateUIDisconnected() {
+            document.getElementById('connectBtn').disabled = false;
+            document.getElementById('disconnectBtn').disabled = true;
+            document.getElementById('portSelect').disabled = false;
+            document.getElementById('deviceModel').textContent = '-';
+            document.getElementById('deviceId').textContent = '-';
+            document.getElementById('firmwareVer').textContent = '-';
+            document.getElementById('appCrc').textContent = '-';
+        }
+        
+        function checkConnection() {
+            fetch('/api/status').then(r => r.json()).then(data => {
+                updateConnectionStatus(data.connected, data.port, data.version);
+                if (data.connected) {
+                    state.connected = true;
+                    state.port = data.port;
+                    updateUIConnected();
+                }
+            });
+        }
+        
+        // 日志
+        function log(type, msg, level = 'info') {
+            const container = document.getElementById('commLog');
+            const item = document.createElement('div');
+            item.className = `log-item log-${level}`;
+            const time = new Date().toLocaleTimeString();
+            item.innerHTML = `<span style="color: #666;">[${time}]</span> <strong>${type}:</strong> ${msg}`;
+            container.insertBefore(item, container.firstChild);
+        }
+        
+        // 弹窗
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        // 记录管理
+        function saveRecord() {
+            const record = {
+                time: new Date().toLocaleString(),
+                model: document.getElementById('recordModel').value,
+                error: document.getElementById('recordError').value,
+                result: document.getElementById('recordResult').value
+            };
+            
+            let records = JSON.parse(localStorage.getItem('repairRecords') || '[]');
+            records.unshift(record);
+            localStorage.setItem('repairRecords', JSON.stringify(records));
+            
+            closeModal('recordModal');
+            loadRecords();
+            log('记录', '保存成功', 'success');
+        }
+        
+        function loadRecords() {
+            const records = JSON.parse(localStorage.getItem('repairRecords') || '[]');
+            const tbody = document.getElementById('recordsTable');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #aaa;">暂无记录</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = records.map(r => `
+                <tr>
+                    <td>${r.time}</td>
+                    <td>${r.model}</td>
+                    <td>${r.error}</td>
+                    <td>${r.result}</td>
+                    <td><button class="btn btn-danger" style="padding: 5px 10px;" onclick="deleteRecord('${r.time}')">删除</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function deleteRecord(time) {
+            let records = JSON.parse(localStorage.getItem('repairRecords') || '[]');
+            records = records.filter(r => r.time !== time);
+            localStorage.setItem('repairRecords', JSON.stringify(records));
+            loadRecords();
+        }
+        
+        // 初始化加载记录
+        loadRecords();
+    </script>
+</body>
+</html>

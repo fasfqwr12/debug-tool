@@ -1,0 +1,43 @@
+====================================================
+ 上位机 OOM 根治说明 (2026-12-05 更新)
+====================================================
+
+【结论：已从根上修好，不必再靠换浏览器绕】
+
+问题: WebView2 内嵌窗口 JS 堆上限过低，logs/diag_events.log 长期记录
+      heapLimitMB=160，堆跑到 162~165MB 就超限（2026-10-20 累计 67 条超限），
+      最终浏览器 OOM 白屏。
+
+真因: 不是网页代码，也不是 WebView2 天生只能给 160MB。
+      main_web.py 早在 2026-10-20 就打了补丁想传 --js-flags，
+      但参数值给 --js-flags 多加了引号，V8 直接忽略，等于从未生效。
+
+      实测对照（pywebview + WebView2 真窗口，读 performance.memory.jsHeapSizeLimit）:
+        --js-flags="--max-old-space-size=1024"   -> 1216 MB  ❌引号导致失效=默认值
+        完全不传该参数                           -> 1216 MB  （默认值）
+        --js-flags=--max-old-space-size=4096     -> 4095 MB  ✅生效
+
+修复: main_web.py 去掉引号，上限拉到 4096。
+      4096 是 WebView2 硬顶（实测 6144/8192 仍为 4095MB），再高无意义。
+
+      改动位置:
+        main_web.py  bootstrap 处的 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+        main_web.py  _patch_webview2_browser_args() 里的兜底值
+
+【怎么确认生效】
+  1. 必须重启上位机（旧进程仍用旧参数，不重启不生效）
+  2. 看最新心跳:
+       python E:\tof\k3\05_scripts\diag_log_view.py --tail 5
+     出现 heapLimitMB: 4095 即成功（修复前是 160 或 1216）
+  3. 若仍显示旧值，说明跑的不是新进程，或用了别的启动方式
+
+【崩溃时怎么把日志给我】
+  python E:\tof\k3\05_scripts\diag_log_view.py --ops
+  列出崩前最后几个操作 + 当时堆用量，超限的会标 <<<超限
+
+【桌面浏览器模式（现已非必需）】
+  早期堆上限确实低时，曾建议改用桌面 Chrome/Edge:
+    双击 "打开编辑器_浏览器模式.bat"（需主程序后端 8766 存活）
+  修复后 WebView2 已有 4095MB，正常编辑不需要再切换；
+  该方式仍可用，作为兜底手段保留。
+====================================================

@@ -1,0 +1,732 @@
+{
+  "version": "1.0",
+  "description": "LCD界面预设库",
+  "presets": {},
+  "pages": [
+    {
+      "id": "POWER_OFF",
+      "level": 0,
+      "parent": null,
+      "keymask": [
+        "KEY_SHOT"
+      ],
+      "loads": [],
+      "on_action": [
+        {
+          "act": "ACT_KEY_SHOT_LONG2S",
+          "goto": "BOOT_ALL",
+          "ui": []
+        }
+      ],
+      "on_event": [],
+      "note": "关机态：全组件OFF"
+    },
+    {
+      "id": "BOOT_ALL",
+      "level": 0,
+      "parent": "POWER_OFF",
+      "keymask": [],
+      "special": "ALL_ON",
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_DIST_LINE",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "sub_display",
+          "bind": "SRC_DIST_SLOPE",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "sub2_display",
+          "bind": "SRC_ANGLE",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "upper_club",
+          "bind": "SRC_CLUB_MAIN",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "lower_club",
+          "bind": "SRC_CLUB_ALT",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "battery",
+          "bind": "SRC_BAT_LEVEL",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "unit",
+          "bind": "SRC_CFG_UNIT",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "wind_unit",
+          "bind": "SRC_NONE",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "player",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "club_dir",
+          "bind": "SRC_CLUB_DIR",
+          "state": "ALL",
+          "text": ""
+        },
+        {
+          "comp": "light_ring",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "bluetooth",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "rain_water",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "rain_fog",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "temperature",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "pressure",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "mark",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "green",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ai_club",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "aim_point",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "aim_frame",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "crosshair",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "setup_bar",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "setup_text",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "pro_text",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "man_text",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "wo_text",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "golf_ball",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "frame_green",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "frame_right",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "frame_left",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "caddy_mode",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "wind",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_TIMER_500MS",
+          "goto": "PAGE_CLIENT_IDLE",
+          "ui": []
+        }
+      ],
+      "on_event": [],
+      "note": "开机全显自检：187段全亮"
+    },
+    {
+      "id": "PAGE_CLIENT",
+      "level": 1,
+      "parent": "BOOT_ALL",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE",
+        "KEY_SLOPE",
+        "DIP"
+      ],
+      "loads": [],
+      "on_action": [
+        {
+          "act": "ACT_KEY_SHOT_SHORT",
+          "goto": "PAGE_CLIENT_MEAS",
+          "ui": []
+        },
+        {
+          "act": "ACT_KEY_SHOT_LONG08",
+          "goto": "PAGE_CLIENT_MEAS",
+          "ui": []
+        },
+        {
+          "act": "ACT_KEY_MODE_SHORT",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "player",
+              "op": "NEXT"
+            }
+          ]
+        },
+        {
+          "act": "ACT_KEY_MODE_LONG2S",
+          "goto": "PAGE_SETTING",
+          "ui": []
+        },
+        {
+          "act": "ACT_BAT_LOW",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "battery",
+              "state": "BLINK"
+            }
+          ]
+        }
+      ],
+      "on_event": [],
+      "note": "客户模式(L1)：只放共享动作，不装组件"
+    },
+    {
+      "id": "PAGE_CLIENT_IDLE",
+      "level": 2,
+      "parent": "PAGE_CLIENT",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE",
+        "KEY_SLOPE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": "-- --"
+        },
+        {
+          "comp": "player",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "SHOW"
+        },
+        {
+          "comp": "battery",
+          "bind": "SRC_BAT_LEVEL",
+          "state": "SHOW"
+        },
+        {
+          "comp": "light_ring",
+          "bind": "SRC_NONE",
+          "state": "SHOW"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_KEY_SHOT_SHORT",
+          "goto": "PAGE_CLIENT_MEAS",
+          "ui": [
+            {
+              "comp": "club_dir",
+              "state": "BLINK"
+            }
+          ]
+        },
+        {
+          "act": "ACT_BAT_LOW",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "battery",
+              "state": "BLINK"
+            }
+          ]
+        }
+      ],
+      "on_event": [
+        {
+          "evt": "EVT_BAT_WARN",
+          "ui": [
+            {
+              "comp": "mark",
+              "state": "BLINK"
+            }
+          ]
+        }
+      ],
+      "note": "客户待机"
+    },
+    {
+      "id": "PAGE_CLIENT_MEAS",
+      "level": 2,
+      "parent": "PAGE_CLIENT",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": "-- --"
+        },
+        {
+          "comp": "club_dir",
+          "bind": "SRC_NONE",
+          "state": "BLINK"
+        },
+        {
+          "comp": "player",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "SHOW"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_MEAS_OK",
+          "goto": "PAGE_CLIENT_RESULT",
+          "ui": []
+        },
+        {
+          "act": "ACT_MEAS_FAIL",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "club_dir",
+              "state": "SHOW"
+            }
+          ]
+        },
+        {
+          "act": "ACT_KEY_SHOT_LONG08",
+          "goto": "PAGE_CLIENT_MEAS",
+          "ui": [
+            {
+              "comp": "club_dir",
+              "state": "BLINK"
+            }
+          ]
+        }
+      ],
+      "on_event": [],
+      "note": "测距中：靶心闪烁"
+    },
+    {
+      "id": "PAGE_CLIENT_RESULT",
+      "level": 2,
+      "parent": "PAGE_CLIENT",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_DIST_SLOPE",
+          "state": "SHOW"
+        },
+        {
+          "comp": "sub2_display",
+          "bind": "SRC_SLOPE_H",
+          "state": "SHOW"
+        },
+        {
+          "comp": "lower_club",
+          "bind": "SRC_CLUB_MAIN",
+          "state": "SHOW"
+        },
+        {
+          "comp": "club_dir",
+          "bind": "SRC_CLUB_DIR",
+          "state": "SHOW"
+        },
+        {
+          "comp": "ai_club",
+          "bind": "SRC_NONE",
+          "state": "SHOW"
+        },
+        {
+          "comp": "player",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "SHOW"
+        },
+        {
+          "comp": "battery",
+          "bind": "SRC_BAT_LEVEL",
+          "state": "SHOW"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_KEY_SHOT_SHORT",
+          "goto": "PAGE_CLIENT_MEAS",
+          "ui": []
+        },
+        {
+          "act": "ACT_KEY_MODE_LONG2S",
+          "goto": "PAGE_SETTING",
+          "ui": []
+        }
+      ],
+      "on_event": [
+        {
+          "evt": "EVT_BAT_WARN",
+          "ui": [
+            {
+              "comp": "battery",
+              "state": "BLINK"
+            }
+          ]
+        }
+      ],
+      "note": "测距结果：坡度开"
+    },
+    {
+      "id": "PAGE_SETTING",
+      "level": 1,
+      "parent": "BOOT_ALL",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": "SET"
+        },
+        {
+          "comp": "sub2_display",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "SHOW"
+        },
+        {
+          "comp": "player",
+          "bind": "SRC_CFG_PLAYER",
+          "state": "SHOW"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_KEY_MODE_SHORT",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "main_display",
+              "op": "NEXT"
+            }
+          ]
+        },
+        {
+          "act": "ACT_KEY_SHOT_SHORT",
+          "goto": null,
+          "ui": [
+            {
+              "comp": "sub2_display",
+              "op": "NEXT"
+            }
+          ]
+        },
+        {
+          "act": "ACT_KEY_MODE_LONG2S",
+          "goto": "PAGE_CLIENT_IDLE",
+          "ui": []
+        }
+      ],
+      "on_event": [],
+      "note": "设置界面（正交轴，全局空闲可进）"
+    },
+    {
+      "id": "PAGE_CAL",
+      "level": 1,
+      "parent": "BOOT_ALL",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_NONE",
+          "state": "SHOW",
+          "text": "CAL"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_KEY_SHOT_SHORT",
+          "goto": "PAGE_CAL_DIST",
+          "ui": []
+        },
+        {
+          "act": "ACT_KEY_MODE_LONG2S",
+          "goto": "PAGE_CLIENT_IDLE",
+          "ui": []
+        }
+      ],
+      "on_event": [],
+      "note": "校准模式主页"
+    },
+    {
+      "id": "PAGE_CAL_DIST",
+      "level": 2,
+      "parent": "PAGE_CAL",
+      "keymask": [
+        "KEY_SHOT",
+        "KEY_MODE"
+      ],
+      "loads": [
+        {
+          "comp": "main_display",
+          "bind": "SRC_DIST_LINE",
+          "state": "SHOW"
+        },
+        {
+          "comp": "sub2_display",
+          "bind": "SRC_ANGLE",
+          "state": "SHOW"
+        }
+      ],
+      "on_action": [
+        {
+          "act": "ACT_KEY_MODE_SHORT",
+          "goto": "PAGE_CAL",
+          "ui": []
+        }
+      ],
+      "on_event": [],
+      "note": "校准-测距"
+    }
+  ],
+  "actions": [
+    {
+      "id": "ACT_KEY_SHOT_SHORT",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按测量键：单次测距"
+    },
+    {
+      "id": "ACT_KEY_SHOT_LONG08",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "LONG08",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "长按0.8s：旗杆寻览"
+    },
+    {
+      "id": "ACT_KEY_SHOT_LONG2S",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "LONG2S",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "长按2s：开关机"
+    },
+    {
+      "id": "ACT_KEY_MODE_SHORT",
+      "src": "KEY",
+      "key": "MODE",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按模式键"
+    },
+    {
+      "id": "ACT_KEY_MODE_LONG2S",
+      "src": "KEY",
+      "key": "MODE",
+      "edge": "LONG2S",
+      "cond": "IDLE_ONLY",
+      "emit": [],
+      "note": "长按2s：进出设置（仅空闲）"
+    },
+    {
+      "id": "ACT_KEY_SLOPE_SHORT",
+      "src": "KEY",
+      "key": "SLOPE",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按坡度开关"
+    },
+    {
+      "id": "ACT_DIP_CHANGE",
+      "src": "DIP",
+      "key": "PB8",
+      "edge": "CHANGE",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "拨码开关变化"
+    },
+    {
+      "id": "ACT_BAT_LOW",
+      "src": "BAT",
+      "level_max": 1,
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_BAT_WARN"
+      ],
+      "note": "电量<=1格"
+    },
+    {
+      "id": "ACT_MEAS_OK",
+      "src": "MEAS",
+      "result": "OK",
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_SHOW_RESULT"
+      ],
+      "note": "测距成功"
+    },
+    {
+      "id": "ACT_MEAS_FAIL",
+      "src": "MEAS",
+      "result": "FAIL",
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_MEAS_FAIL"
+      ],
+      "note": "测距失败"
+    },
+    {
+      "id": "ACT_TIMER_500MS",
+      "src": "TIMER",
+      "ms": 500,
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "开机自检500ms"
+    },
+    {
+      "id": "ACT_TIMER_8S",
+      "src": "TIMER",
+      "ms": 8000,
+      "cond": "IDLE_ONLY",
+      "emit": [],
+      "note": "无操作8s关机"
+    }
+  ],
+  "events": [
+    {
+      "id": "EVT_BAT_WARN",
+      "note": "低电提示（事件只能改UI）"
+    },
+    {
+      "id": "EVT_SHOW_RESULT",
+      "note": "出结果显示"
+    },
+    {
+      "id": "EVT_MEAS_FAIL",
+      "note": "测距失败，显示位保持不变"
+    },
+    {
+      "id": "EVT_LOCKED",
+      "note": "旗杆锁定成功"
+    }
+  ],
+  "uiLibUpdatedAt": "2026-10-21T02:40:51.333Z"
+}

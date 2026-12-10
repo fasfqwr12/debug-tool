@@ -1,0 +1,77 @@
+{
+  "case": "poly2_freq_pulse_pen5000",
+  "success": true,
+  "elapsed_ms": 483.483,
+  "all_raw": {
+    "count": 148,
+    "mae": 228.675,
+    "rmse": 312.436,
+    "max_abs": 770.865,
+    "mean": -10.719,
+    "p95": 656.171,
+    "le30_pct": 16.22,
+    "le50_pct": 16.22,
+    "le100_pct": 41.22,
+    "le200_pct": 60.81,
+    "le300_pct": 68.92,
+    "le500_pct": 84.46,
+    "le300_count": 102
+  },
+  "all_fit": {
+    "count": 148,
+    "mae": 120.294,
+    "rmse": 167.734,
+    "max_abs": 683.041,
+    "mean": -5.461,
+    "p95": 362.943,
+    "le30_pct": 23.65,
+    "le50_pct": 27.03,
+    "le100_pct": 56.08,
+    "le200_pct": 80.41,
+    "le300_pct": 92.57,
+    "le500_pct": 98.65,
+    "le300_count": 137
+  },
+  "train_fit": {
+    "count": 133,
+    "mae": 121.52,
+    "rmse": 170.109,
+    "max_abs": 683.041,
+    "mean": -0.0,
+    "p95": 371.314,
+    "le30_pct": 23.31,
+    "le50_pct": 25.56,
+    "le100_pct": 56.39,
+    "le200_pct": 80.45,
+    "le300_pct": 92.48,
+    "le500_pct": 98.5,
+    "le300_count": 123
+  },
+  "test_fit": {
+    "count": 15,
+    "mae": 109.425,
+    "rmse": 144.981,
+    "max_abs": 328.758,
+    "mean": -53.885,
+    "p95": 328.758,
+    "le30_pct": 26.67,
+    "le50_pct": 40.0,
+    "le100_pct": 53.33,
+    "le200_pct": 80.0,
+    "le300_pct": 93.33,
+    "le500_pct": 100.0,
+    "le300_count": 14
+  },
+  "recommended_model": "poly2_stage_stage_freq_pulse_s0s1s2",
+  "base_features": [
+    "freq_k",
+    "pulse_100"
+  ],
+  "c_runtime_shape": "correction_mm = S0/S1 stage poly2(freq_k,pulse_100); S2 correction_mm=0; final_mm = base_mm + correction_mm",
+  "target_runtime_base_features": [
+    "freq_k",
+    "pulse_100"
+  ],
+  "c_model_line": "#define I2_TARGET_COMP_MODEL \"poly2_stage_stage_freq_pulse_s0s1s2\"",
+  "c_features_line": "#define I2_TARGET_COMP_FEATURES \"compact poly2(bias,freq_k,pulse_100,freq_k^2,pulse_100^2,freq_k*pulse_100); stage S0/S1/S2\""
+}

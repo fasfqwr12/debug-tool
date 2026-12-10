@@ -1,0 +1,1354 @@
+{
+  "id": "j5a10_f_1200m",
+  "name": "J5A10-F-1200M",
+  "model_pattern": "^J5A10-F-1200M$",
+  "default_workflow": "",
+  "version": "2.1",
+  "description": "weiyingi2 MCU multi-protocol: 55(8B)/FA(var)/AA_EE(10B)/AA_BB(10B+var)/CA(var)",
+  "frame_format": {
+    "comment": "多协议并存, 每条命令自带 request_hex 和 response_frame; 注意55协议RX校验scope=[2..6], TX scope=[0..6]",
+    "protocols": {
+      "55":    {"header":"55 AA","len":8,"checksum":"sum8","rx_checksum_scope":"2..6","tx_checksum_scope":"0..6","checksum_offset":7},
+      "FA":    {"header":"FA","var_len":true,"len_field_offset":3,"checksum":"sum8","checksum_scope":"0..len+3","checksum_offset":"len+4"},
+      "AA_EE": {"header":"AA EE","len":10,"footer":"BB FF","checksum":"none"},
+      "AA_BB": {"header":"AA BB","len":10,"footer":"BB AA","checksum":"none"},
+      "CA":    {"header":"CA CF","var_len":true,"len_field_offset":2,"footer":"FC AC","checksum":"sum16"},
+      "F7":    {"header":"AA FE","var_len":true,"len_field_offset":3,"footer":"BB FF","checksum":"xor","checksum_scope":"2..51","checksum_offset":52}
+    }
+  },
+  "commands": {
+
+    "device_info": {
+      "code": "F7",
+      "name": "获取设备信息",
+      "icon": "ℹ️",
+      "category": "info",
+      "function": "device_info",
+      "record_table": "device_info_records",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "AA EE F7 00 00 00 00 F7 BB FF",
+      "response_frame": {
+        "header": "AA FE",
+        "type_offset": 2,
+        "type": "F7",
+        "tail": "BB FF",
+        "fixed_len": 55,
+        "length_field": {
+          "offset": 3,
+          "type": "uint8",
+          "element_size": 1,
+          "base_len": 7
+        },
+        "checksum": "xor",
+        "checksum_scope": "2..51",
+        "checksum_offset": 52
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "mcu_uid",         "type": "uint32_le",  "offset": 4},
+        {"name": "hardware_version","type": "uint16_le",  "offset": 8},
+        {"name": "software_version","type": "uint16_le",  "offset": 10},
+        {"name": "bl_version",      "type": "uint16_le",  "offset": 12},
+        {"name": "reserved",        "type": "uint16_le",  "offset": 14},
+        {"name": "device_model",    "type": "string16",   "offset": 16},
+        {"name": "flash_size",      "type": "uint32_le",  "offset": 32},
+        {"name": "app_start",       "type": "uint32_le",  "offset": 36},
+        {"name": "app_max_size",    "type": "uint32_le",  "offset": 40},
+        {"name": "app_actual_size", "type": "uint32_le",  "offset": 44},
+        {"name": "app_crc",         "type": "uint32_le",  "offset": 48}
+      ],
+      "normalize": {
+        "record_type": "'device_info'",
+        "device_model": "device_model",
+        "mcu_uid": "mcu_uid",
+        "hardware_version": "hardware_version",
+        "software_version": "software_version",
+        "firmware_fingerprint": "app_crc"
+      }
+    },
+
+    "fast_range": {
+      "code": "88",
+      "name": "单次测距(55协议)",
+      "icon": "📏",
+      "category": "measure",
+      "function": "fast_range",
+      "record_table": "fast_range_records",
+      "timeout": 2000,
+      "retry": 1,
+      "request_hex": "55 AA 88 01 FF 00 01 89",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "88",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1],
+        "marker_offset": 4,
+        "marker": "FF"
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "distance",    "type": "uint16_be",   "offset": 5, "unit": "raw*100mm"}
+      ],
+      "normalize": {
+        "record_type": "'fast_range'",
+        "hit": "status_byte == 1 && distance > 0 && distance != 0xFFFF",
+        "distance_mm": "hit ? distance * 100 : null",
+        "status": "hit ? 'hit' : 'miss'"
+      },
+      "distance_unit_mm": 100,
+      "raw_distance_unit": "raw*100mm"
+    },
+
+    "continuous_range": {
+      "code": "89",
+      "name": "连续测距(55协议)",
+      "icon": "📊",
+      "category": "measure",
+      "function": "continuous_range",
+      "record_table": "fast_range_records",
+      "timeout": 2000,
+      "retry": 1,
+      "request_hex": "55 AA 89 01 FF FF FF 87",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "88",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1],
+        "marker_offset": 4,
+        "marker": "FF"
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "distance",    "type": "uint16_be",   "offset": 5, "unit": "raw*100mm"}
+      ],
+      "normalize": {
+        "record_type": "'continuous_range'",
+        "hit": "status_byte == 1 && distance > 0 && distance != 0xFFFF",
+        "distance_mm": "hit ? distance * 100 : null",
+        "status": "hit ? 'hit' : 'miss'"
+      },
+      "distance_unit_mm": 100
+    },
+
+    "stop_continuous": {
+      "code": "8E",
+      "name": "停止连续测距",
+      "icon": "⏹",
+      "category": "measure",
+      "function": "stop_continuous",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA 8E 01 FF FF FF 8C",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "8E",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3}
+      ],
+      "normalize": {
+        "record_type": "'stop_continuous'",
+        "stopped": "status_byte == 1"
+      }
+    },
+
+    "range_snapshot": {
+      "code": "01",
+      "name": "微影测距+快照回包(AA BB)",
+      "icon": "📸",
+      "category": "measure",
+      "function": "range_snapshot",
+      "record_table": "range_snapshots",
+      "timeout": 3000,
+      "retry": 1,
+      "request_hex": "AA BB 01 00 00 00 00 00 BB AA",
+      "response_frame": {
+        "header": "AA BB",
+        "type_offset": 2,
+        "types": ["22", "24", "26", "2A"],
+        "tail": "BB AA",
+        "endian": "be",
+        "length_field": {
+          "offset": 36,
+          "type": "uint16",
+          "element_size": 2,
+          "base_len": 40,
+          "by_type": {
+            "24": {"offset": 38, "base_len": 42},
+            "26": {"offset": 40, "base_len": 44},
+            "2A": {"offset": 44, "base_len": 48}
+          }
+        }
+      },
+      "send_params": [
+        {"name":"stage","type":"uint8","default":0,"offset_hex":"3"}
+      ],
+      "recv_params": [
+        {"name": "dbg_ver",           "type": "uint8",     "offset": 3},
+        {"name": "distance_raw",     "type": "uint16_be",  "offset": 4},
+        {"name": "pulse_width",      "type": "uint16_be",  "offset": 6},
+        {"name": "stage",            "type": "uint16_be",  "offset": 8},
+        {"name": "front_x10",        "type": "uint16_be",  "offset": 10},
+        {"name": "uncal_raw",        "type": "uint16_be",  "offset": 12},
+        {"name": "stop_reason",      "type": "uint8",      "offset": 14},
+        {"name": "actual_seg_count", "type": "uint8",      "offset": 15},
+        {"name": "reserved",         "type": "uint16",     "offset": 16},
+        {"name": "drift",            "type": "uint16_be",  "offset": 18},
+        {"name": "anchor_pos",       "type": "uint16_be",  "offset": 20},
+        {"name": "peak_pos",         "type": "uint16_be",  "offset": 22},
+        {"name": "peak_val",         "type": "uint16_be",  "offset": 24},
+        {"name": "noise_max",        "type": "uint16_be",  "offset": 26},
+        {"name": "freq_raw",         "type": "uint16_be",  "offset": 28},
+        {"name": "add_num_wave",     "type": "uint16_be",  "offset": 30},
+        {"name": "apd_vol",          "type": "uint16_be",  "offset": 32},
+        {"name": "mcu_temp_x10",     "type": "int16_be",   "offset": 34},
+        {"name": "ld_vol",           "type": "uint16_be",  "offset_by_type": {"24": 36, "26": 36, "2A": 36}, "optional": true},
+        {"name": "front_dist_raw",   "type": "uint16_be",  "offset_by_type": {"26": 38, "2A": 38}, "optional": true},
+        {"name": "peak_x10",         "type": "uint16_be",  "offset_by_type": {"2A": 40}, "optional": true},
+        {"name": "peak_dist_raw",    "type": "uint16_be",  "offset_by_type": {"2A": 42}, "optional": true},
+        {"name": "wave_count",       "type": "uint16_be",  "offset": 36, "offset_by_type": {"24": 38, "26": 40, "2A": 44}}
+      ],
+      "arrays": [
+        {
+          "name": "wave",
+          "offset": 38,
+          "offset_by_type": {"24": 40, "26": 42, "2A": 46},
+          "count": "wave_count",
+          "type": "uint16",
+          "encoding": "u16be_b64",
+          "output": "wave_b64"
+        }
+      ],
+      "normalize": {
+        "record_type": "'range_snapshot'",
+        "distance_mm": "distance_raw * 100.0",
+        "uncal_distance_mm": "uncal_raw * 100.0",
+        "front_distance_mm": "front_dist_raw * 100.0",
+        "peak_distance_mm": "peak_dist_raw * 100.0",
+        "wave_format": "'u16be_b64'"
+      }
+    },
+
+    "normal_measure_snapshot": {
+      "code": "02",
+      "name": "普通测距+快照(AA BB)",
+      "icon": "📐",
+      "category": "measure",
+      "function": "normal_measure_snapshot",
+      "record_table": "range_snapshots",
+      "timeout": 3000,
+      "retry": 1,
+      "request_hex": "AA BB 02 00 00 00 00 00 BB AA",
+      "response_frame": {
+        "header": "AA BB",
+        "type_offset": 2,
+        "types": ["22", "24", "26", "2A"],
+        "tail": "BB AA",
+        "endian": "be",
+        "length_field": {
+          "offset": 36,
+          "type": "uint16",
+          "element_size": 2,
+          "base_len": 40,
+          "by_type": {
+            "24": {"offset": 38, "base_len": 42},
+            "26": {"offset": 40, "base_len": 44},
+            "2A": {"offset": 44, "base_len": 48}
+          }
+        }
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "dbg_ver",           "type": "uint8",     "offset": 3},
+        {"name": "distance_raw",     "type": "uint16_be",  "offset": 4},
+        {"name": "pulse_width",      "type": "uint16_be",  "offset": 6},
+        {"name": "stage",            "type": "uint16_be",  "offset": 8},
+        {"name": "front_x10",        "type": "uint16_be",  "offset": 10},
+        {"name": "uncal_raw",        "type": "uint16_be",  "offset": 12},
+        {"name": "stop_reason",      "type": "uint8",      "offset": 14},
+        {"name": "actual_seg_count", "type": "uint8",      "offset": 15},
+        {"name": "reserved",         "type": "uint16",     "offset": 16},
+        {"name": "drift",            "type": "uint16_be",  "offset": 18},
+        {"name": "anchor_pos",       "type": "uint16_be",  "offset": 20},
+        {"name": "peak_pos",         "type": "uint16_be",  "offset": 22},
+        {"name": "peak_val",         "type": "uint16_be",  "offset": 24},
+        {"name": "noise_max",        "type": "uint16_be",  "offset": 26},
+        {"name": "freq_raw",         "type": "uint16_be",  "offset": 28},
+        {"name": "add_num_wave",     "type": "uint16_be",  "offset": 30},
+        {"name": "apd_vol",          "type": "uint16_be",  "offset": 32},
+        {"name": "mcu_temp_x10",     "type": "int16_be",   "offset": 34},
+        {"name": "ld_vol",           "type": "uint16_be",  "offset_by_type": {"24": 36, "26": 36, "2A": 36}, "optional": true},
+        {"name": "front_dist_raw",   "type": "uint16_be",  "offset_by_type": {"26": 38, "2A": 38}, "optional": true},
+        {"name": "peak_x10",         "type": "uint16_be",  "offset_by_type": {"2A": 40}, "optional": true},
+        {"name": "peak_dist_raw",    "type": "uint16_be",  "offset_by_type": {"2A": 42}, "optional": true},
+        {"name": "wave_count",       "type": "uint16_be",  "offset": 36, "offset_by_type": {"24": 38, "26": 40, "2A": 44}}
+      ],
+      "arrays": [
+        {
+          "name": "wave",
+          "offset": 38,
+          "offset_by_type": {"24": 40, "26": 42, "2A": 46},
+          "count": "wave_count",
+          "type": "uint16",
+          "encoding": "u16be_b64",
+          "output": "wave_b64"
+        }
+      ],
+      "normalize": {
+        "record_type": "'range_snapshot'",
+        "distance_mm": "distance_raw * 100.0",
+        "uncal_distance_mm": "uncal_raw * 100.0",
+        "front_distance_mm": "front_dist_raw * 100.0",
+        "peak_distance_mm": "peak_dist_raw * 100.0",
+        "wave_format": "'u16be_b64'"
+      }
+    },
+
+    "angle_single": {
+      "code": "8A",
+      "name": "单次角度测量",
+      "icon": "📐",
+      "category": "measure",
+      "function": "angle_single",
+      "timeout": 2000,
+      "retry": 1,
+      "request_hex": "55 AA 8A 01 FF FF FF 88",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "8A",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "angle_raw",   "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'angle_single'",
+        "angle_deg": "angle_raw * 0.1"
+      }
+    },
+
+    "angle_continuous": {
+      "code": "86",
+      "name": "连续角度测量",
+      "icon": "📊",
+      "category": "measure",
+      "function": "angle_continuous",
+      "timeout": 2000,
+      "retry": 1,
+      "request_hex": "55 AA 86 01 FF FF FF 84",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "86",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "angle_raw",   "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'angle_continuous'",
+        "angle_deg": "angle_raw * 0.1"
+      }
+    },
+
+    "angle_stop": {
+      "code": "87",
+      "name": "停止角度测量",
+      "icon": "⏹",
+      "category": "measure",
+      "function": "angle_stop",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA 87 01 FF FF FF 85",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "87",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3}
+      ],
+      "normalize": {
+        "record_type": "'angle_stop'",
+        "stopped": "status_byte == 1"
+      }
+    },
+
+    "laser_enable": {
+      "code": "90",
+      "name": "开激光",
+      "icon": "🔴",
+      "category": "control",
+      "function": "laser_enable",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA 90 01 FF FF FF 8E",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "90",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'laser_enable'"
+      }
+    },
+
+    "cal_voltage": {
+      "code": "66",
+      "name": "电压校准(LD+APD)",
+      "icon": "⚡",
+      "category": "calibration",
+      "function": "cal_voltage",
+      "record_table": "calibration_records",
+      "timeout": 15000,
+      "retry": 0,
+      "request_hex": "55 AA 66 01 FF FF 00 65",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "66",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "cal_step",    "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_voltage'",
+        "success": "status_byte == 1",
+        "step": "cal_step",
+        "step_name": "cal_step == 1 ? 'LD近' : cal_step == 2 ? 'LD中' : cal_step == 3 ? 'LD远' : cal_step == 4 ? 'APD近' : cal_step == 5 ? 'APD中' : cal_step == 6 ? 'APD远' : 'unknown'"
+      }
+    },
+
+    "cal_angle": {
+      "code": "67",
+      "name": "角度校准",
+      "icon": "📐",
+      "category": "calibration",
+      "function": "cal_angle",
+      "record_table": "calibration_records",
+      "timeout": 5000,
+      "retry": 0,
+      "request_hex": "55 AA 67 01 FF FF FF 65",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "67",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "cal_step",    "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_angle'",
+        "success": "status_byte == 1",
+        "step": "cal_step"
+      }
+    },
+
+    "cal_dist_10m": {
+      "code": "68",
+      "name": "10m距离标定",
+      "icon": "📏",
+      "category": "calibration",
+      "function": "cal_dist_10m",
+      "record_table": "calibration_records",
+      "timeout": 10000,
+      "retry": 0,
+      "request_hex": "55 AA 68 01 FF FF 02 69",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "68",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "cal_step",    "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_dist'",
+        "distance_m": 10,
+        "success": "status_byte == 1",
+        "step": "cal_step"
+      }
+    },
+
+    "cal_dist_35m": {
+      "code": "68",
+      "name": "35m距离标定",
+      "icon": "📏",
+      "category": "calibration",
+      "function": "cal_dist_35m",
+      "record_table": "calibration_records",
+      "timeout": 10000,
+      "retry": 0,
+      "request_hex": "55 AA 68 01 FF FF 03 6A",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "68",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "cal_step",    "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_dist'",
+        "distance_m": 35,
+        "success": "status_byte == 1",
+        "step": "cal_step"
+      }
+    },
+
+    "cal_dist_244m": {
+      "code": "68",
+      "name": "244.5m距离标定",
+      "icon": "📏",
+      "category": "calibration",
+      "function": "cal_dist_244m",
+      "record_table": "calibration_records",
+      "timeout": 10000,
+      "retry": 0,
+      "request_hex": "55 AA 68 01 FF FF 04 6B",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "68",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "cal_step",    "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_dist'",
+        "distance_m": 244.5,
+        "success": "status_byte == 1",
+        "step": "cal_step"
+      }
+    },
+
+    "cal_info_query": {
+      "code": "CE",
+      "name": "校准状态查询",
+      "icon": "📋",
+      "category": "calibration",
+      "function": "cal_info_query",
+      "record_table": "cal_info_records",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA CE 01 FF FF FF CC",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "CE",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte",   "type": "uint8", "offset": 3},
+        {"name": "cal_state_raw", "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'cal_info'",
+        "volt_calibrated":  "(cal_state_raw >> 0) & 1",
+        "dist_calibrated":  "(cal_state_raw >> 1) & 1",
+        "angle_calibrated": "(cal_state_raw >> 2) & 1",
+        "volt_has_module":  "(cal_state_raw >> 4) & 1",
+        "dist_has_module":  "(cal_state_raw >> 5) & 1",
+        "angle_has_module": "(cal_state_raw >> 6) & 1"
+      }
+    },
+
+    "hw_version": {
+      "code": "B0",
+      "name": "硬件版本查询",
+      "icon": "🔧",
+      "category": "info",
+      "function": "hw_version",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA B0 01 FF FF FF AE",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "B0",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte",  "type": "uint8",      "offset": 3},
+        {"name": "version_raw",  "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'hw_version'",
+        "version": "version_raw"
+      }
+    },
+
+    "sw_version": {
+      "code": "B1",
+      "name": "软件版本查询",
+      "icon": "🔧",
+      "category": "info",
+      "function": "sw_version",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA B1 01 FF FF FF AF",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "B1",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte",  "type": "uint8",      "offset": 3},
+        {"name": "version_raw",  "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'sw_version'",
+        "version_hex": "'0x%04X' % version_raw"
+      }
+    },
+
+    "comm_state_query": {
+      "code": "C1",
+      "name": "串口通讯状态查询",
+      "icon": "📡",
+      "category": "info",
+      "function": "comm_state_query",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA C1 01 FF FF FF BF",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "C1",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "info_raw",    "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'comm_state'",
+        "online": "status_byte == 1",
+        "info": "info_raw"
+      }
+    },
+
+    "module_sw_info": {
+      "code": "C2",
+      "name": "模块软件版本查询",
+      "icon": "🔧",
+      "category": "info",
+      "function": "module_sw_info",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA C2 01 FF FF FF C0",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "C2",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "info_raw",    "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'module_sw_info'",
+        "version": "info_raw"
+      }
+    },
+
+    "module_range_info": {
+      "code": "C3",
+      "name": "模块距离信息查询",
+      "icon": "📏",
+      "category": "info",
+      "function": "module_range_info",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA C3 01 FF FF FF C1",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "C3",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "info_raw",    "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'module_range_info'",
+        "range_info": "info_raw"
+      }
+    },
+
+    "module_sw_info2": {
+      "code": "C4",
+      "name": "模块软件版本查询(扩展32位)",
+      "icon": "🔧",
+      "category": "info",
+      "function": "module_sw_info2",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA C4 01 FF FF FF C2",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "C4",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "info_raw",    "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'module_sw_info2'",
+        "version": "info_raw"
+      }
+    },
+
+    "baud_set_115200": {
+      "code": "01",
+      "name": "波特率设置(115200,55协议)",
+      "icon": "📶",
+      "category": "config",
+      "function": "baud_set",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "55 AA 01 00 FF FF 06 05",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "01",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7,
+        "status_offset": 3,
+        "valid_status": [0, 1]
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8", "offset": 3},
+        {"name": "baud_code",  "type": "uint8", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'baud_set'",
+        "success": "status_byte == 1",
+        "baud_code": "baud_code"
+      }
+    },
+
+    "init_delay_query": {
+      "code": "3C",
+      "name": "初始延时查询(触发重启)",
+      "icon": "⏱",
+      "category": "config",
+      "function": "init_delay_query",
+      "timeout": 1000,
+      "retry": 0,
+      "request_hex": "55 AA 3C 01 FF FF FF 3A",
+      "response_frame": {
+        "header": "55 AA",
+        "type_offset": 2,
+        "type": "3D",
+        "fixed_len": 8,
+        "checksum": "sum8",
+        "checksum_scope": "0..6",
+        "checksum_offset": 7
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "status_byte", "type": "uint8",      "offset": 3},
+        {"name": "info_raw",    "type": "uint16_be",   "offset": 5}
+      ],
+      "normalize": {
+        "record_type": "'init_delay'",
+        "success": "status_byte == 1",
+        "info": "info_raw"
+      }
+    },
+
+    "log_on": {
+      "code": "10",
+      "name": "开启运行日志",
+      "icon": "📝",
+      "category": "debug",
+      "function": "log_on",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 10 01 00 00 00 00 BB FF",
+      "send_params": [],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'log_on'"
+      }
+    },
+
+    "log_off": {
+      "code": "10",
+      "name": "关闭运行日志",
+      "icon": "🔇",
+      "category": "debug",
+      "function": "log_off",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 10 00 00 00 00 00 BB FF",
+      "send_params": [],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'log_off'"
+      }
+    },
+
+    "wave_print_toggle": {
+      "code": "21",
+      "name": "波形打印切换",
+      "icon": "〰️",
+      "category": "debug",
+      "function": "wave_print_toggle",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 21 00 00 00 00 00 BB FF",
+      "send_params": [],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'wave_print_toggle'"
+      }
+    },
+
+    "ld_add": {
+      "code": "11",
+      "name": "LD电压+1",
+      "icon": "➕",
+      "category": "debug",
+      "function": "ld_add",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 11 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'ld_add'"
+      }
+    },
+
+    "ld_sub": {
+      "code": "12",
+      "name": "LD电压-1",
+      "icon": "➖",
+      "category": "debug",
+      "function": "ld_sub",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 12 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'ld_sub'"
+      }
+    },
+
+    "apd_add": {
+      "code": "13",
+      "name": "APD电压+1",
+      "icon": "➕",
+      "category": "debug",
+      "function": "apd_add",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 13 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'apd_add'"
+      }
+    },
+
+    "apd_sub": {
+      "code": "14",
+      "name": "APD电压-1",
+      "icon": "➖",
+      "category": "debug",
+      "function": "apd_sub",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 14 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'apd_sub'"
+      }
+    },
+
+    "freq_add": {
+      "code": "15",
+      "name": "频率+1",
+      "icon": "➕",
+      "category": "debug",
+      "function": "freq_add",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 15 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'freq_add'"
+      }
+    },
+
+    "freq_sub": {
+      "code": "16",
+      "name": "频率-1",
+      "icon": "➖",
+      "category": "debug",
+      "function": "freq_sub",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 16 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'freq_sub'"
+      }
+    },
+
+    "acc_add": {
+      "code": "17",
+      "name": "累加+1",
+      "icon": "➕",
+      "category": "debug",
+      "function": "acc_add",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 17 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'acc_add'"
+      }
+    },
+
+    "acc_sub": {
+      "code": "18",
+      "name": "累加-1",
+      "icon": "➖",
+      "category": "debug",
+      "function": "acc_sub",
+      "timeout": 200,
+      "retry": 0,
+      "request_hex": "AA EE 18 01 00 00 00 00 BB FF",
+      "send_params": [{"name":"value","type":"uint8","default":1,"offset_hex":"3"}],
+      "recv_params": [],
+      "normalize": {
+        "record_type": "'acc_sub'"
+      }
+    },
+
+    "debug_measure": {
+      "code": "20",
+      "name": "调试测距(AA EE)",
+      "icon": "🔬",
+      "category": "debug",
+      "function": "debug_measure",
+      "record_table": "range_snapshots",
+      "timeout": 3000,
+      "retry": 1,
+      "request_hex": "AA EE 20 00 00 00 00 00 BB FF",
+      "response_frame": {
+        "header": "AA BB",
+        "type_offset": 2,
+        "types": ["22", "24", "26", "2A"],
+        "tail": "BB AA",
+        "endian": "be",
+        "length_field": {
+          "offset": 36,
+          "type": "uint16",
+          "element_size": 2,
+          "base_len": 40,
+          "by_type": {
+            "24": {"offset": 38, "base_len": 42},
+            "26": {"offset": 40, "base_len": 44},
+            "2A": {"offset": 44, "base_len": 48}
+          }
+        }
+      },
+      "send_params": [
+        {"name":"stage",        "type":"uint8","default":0,"offset_hex":"3"},
+        {"name":"measure_test", "type":"uint8","default":0,"offset_hex":"4"}
+      ],
+      "recv_params": [
+        {"name": "dbg_ver",           "type": "uint8",     "offset": 3},
+        {"name": "distance_raw",     "type": "uint16_be",  "offset": 4},
+        {"name": "pulse_width",      "type": "uint16_be",  "offset": 6},
+        {"name": "stage",            "type": "uint16_be",  "offset": 8},
+        {"name": "front_x10",        "type": "uint16_be",  "offset": 10},
+        {"name": "uncal_raw",        "type": "uint16_be",  "offset": 12},
+        {"name": "stop_reason",      "type": "uint8",      "offset": 14},
+        {"name": "actual_seg_count", "type": "uint8",      "offset": 15},
+        {"name": "reserved",         "type": "uint16",     "offset": 16},
+        {"name": "drift",            "type": "uint16_be",  "offset": 18},
+        {"name": "anchor_pos",       "type": "uint16_be",  "offset": 20},
+        {"name": "peak_pos",         "type": "uint16_be",  "offset": 22},
+        {"name": "peak_val",         "type": "uint16_be",  "offset": 24},
+        {"name": "noise_max",        "type": "uint16_be",  "offset": 26},
+        {"name": "freq_raw",         "type": "uint16_be",  "offset": 28},
+        {"name": "add_num_wave",     "type": "uint16_be",  "offset": 30},
+        {"name": "apd_vol",          "type": "uint16_be",  "offset": 32},
+        {"name": "mcu_temp_x10",     "type": "int16_be",   "offset": 34},
+        {"name": "ld_vol",           "type": "uint16_be",  "offset_by_type": {"24": 36, "26": 36, "2A": 36}, "optional": true},
+        {"name": "front_dist_raw",   "type": "uint16_be",  "offset_by_type": {"26": 38, "2A": 38}, "optional": true},
+        {"name": "peak_x10",         "type": "uint16_be",  "offset_by_type": {"2A": 40}, "optional": true},
+        {"name": "peak_dist_raw",    "type": "uint16_be",  "offset_by_type": {"2A": 42}, "optional": true},
+        {"name": "wave_count",       "type": "uint16_be",  "offset": 36, "offset_by_type": {"24": 38, "26": 40, "2A": 44}}
+      ],
+      "normalize": {
+        "record_type": "'debug_measure'",
+        "distance_mm": "distance_raw * 100.0",
+        "uncal_distance_mm": "uncal_raw * 100.0",
+        "front_distance_mm": "front_dist_raw * 100.0",
+        "peak_distance_mm": "peak_dist_raw * 100.0"
+      }
+    },
+
+    "data_acq_measure": {
+      "code": "CC",
+      "name": "数据采集模式测距(AA EE)",
+      "icon": "📏",
+      "category": "data_acq",
+      "function": "data_acq_measure",
+      "record_table": "range_snapshots",
+      "timeout": 3000,
+      "retry": 1,
+      "request_hex": "AA EE CC 00 00 00 00 00 BB FF",
+      "response_frame": {
+        "header": "AA BB",
+        "type_offset": 2,
+        "types": ["22", "24", "26", "2A"],
+        "tail": "BB AA",
+        "endian": "be",
+        "length_field": {
+          "offset": 36,
+          "type": "uint16",
+          "element_size": 2,
+          "base_len": 40,
+          "by_type": {
+            "24": {"offset": 38, "base_len": 42},
+            "26": {"offset": 40, "base_len": 44},
+            "2A": {"offset": 44, "base_len": 48}
+          }
+        }
+      },
+      "send_params": [
+        {"name":"stage","type":"uint8","default":0,"offset_hex":"3"}
+      ],
+      "recv_params": [
+        {"name": "dbg_ver",           "type": "uint8",     "offset": 3},
+        {"name": "distance_raw",     "type": "uint16_be",  "offset": 4},
+        {"name": "pulse_width",      "type": "uint16_be",  "offset": 6},
+        {"name": "stage",            "type": "uint16_be",  "offset": 8},
+        {"name": "front_x10",        "type": "uint16_be",  "offset": 10},
+        {"name": "uncal_raw",        "type": "uint16_be",  "offset": 12},
+        {"name": "stop_reason",      "type": "uint8",      "offset": 14},
+        {"name": "actual_seg_count", "type": "uint8",      "offset": 15},
+        {"name": "reserved",         "type": "uint16",     "offset": 16},
+        {"name": "drift",            "type": "uint16_be",  "offset": 18},
+        {"name": "anchor_pos",       "type": "uint16_be",  "offset": 20},
+        {"name": "peak_pos",         "type": "uint16_be",  "offset": 22},
+        {"name": "peak_val",         "type": "uint16_be",  "offset": 24},
+        {"name": "noise_max",        "type": "uint16_be",  "offset": 26},
+        {"name": "freq_raw",         "type": "uint16_be",  "offset": 28},
+        {"name": "add_num_wave",     "type": "uint16_be",  "offset": 30},
+        {"name": "apd_vol",          "type": "uint16_be",  "offset": 32},
+        {"name": "mcu_temp_x10",     "type": "int16_be",   "offset": 34},
+        {"name": "ld_vol",           "type": "uint16_be",  "offset_by_type": {"24": 36, "26": 36, "2A": 36}, "optional": true},
+        {"name": "front_dist_raw",   "type": "uint16_be",  "offset_by_type": {"26": 38, "2A": 38}, "optional": true},
+        {"name": "peak_x10",         "type": "uint16_be",  "offset_by_type": {"2A": 40}, "optional": true},
+        {"name": "peak_dist_raw",    "type": "uint16_be",  "offset_by_type": {"2A": 42}, "optional": true},
+        {"name": "wave_count",       "type": "uint16_be",  "offset": 36, "offset_by_type": {"24": 38, "26": 40, "2A": 44}}
+      ],
+      "normalize": {
+        "record_type": "'data_acq_measure'",
+        "distance_mm": "distance_raw * 100.0",
+        "uncal_distance_mm": "uncal_raw * 100.0",
+        "front_distance_mm": "front_dist_raw * 100.0",
+        "peak_distance_mm": "peak_dist_raw * 100.0"
+      }
+    },
+
+    "identify_query": {
+      "code": "E2",
+      "name": "产品ID查询(CA协议)",
+      "icon": "🏷",
+      "category": "info",
+      "function": "identify_query",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "CA CF 03 E2 00 FC AC",
+      "response_frame": {
+        "header": "CA CF",
+        "type_offset": 3,
+        "type": "E2",
+        "tail": "FC AC",
+        "fixed_len": 34,
+        "length_field": {
+          "offset": 2,
+          "type": "uint8",
+          "element_size": 1,
+          "base_len": 4
+        }
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "product_info", "type": "string26", "offset": 4}
+      ],
+      "normalize": {
+        "record_type": "'identify_query'",
+        "product_id": "product_info"
+      }
+    },
+
+    "fa_measure": {
+      "code": "01",
+      "name": "FA协议测距(广播)",
+      "icon": "📏",
+      "category": "measure",
+      "function": "fa_measure",
+      "timeout": 2000,
+      "retry": 1,
+      "request_hex": "FA 01 FF 04 01 00 01 00 00",
+      "response_frame": {
+        "header": "FB",
+        "type_offset": 1,
+        "type": "03",
+        "fixed_len": 9,
+        "checksum": "sum8",
+        "checksum_scope": "0..7",
+        "checksum_offset": 8
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "sub_cmd",   "type": "uint8", "offset": 1},
+        {"name": "brdid",     "type": "uint8", "offset": 2},
+        {"name": "status_lo", "type": "uint8", "offset": 4},
+        {"name": "status_hi", "type": "uint8", "offset": 5},
+        {"name": "dist_lo",   "type": "uint8", "offset": 6},
+        {"name": "dist_hi",   "type": "uint8", "offset": 7}
+      ],
+      "normalize": {
+        "record_type": "'fa_measure'",
+        "distance_raw": "(dist_hi << 8) | dist_lo",
+        "distance_mm": "((dist_hi << 8) | dist_lo) * 100.0"
+      }
+    },
+
+    "fa_baud_set": {
+      "code": "06",
+      "name": "FA协议波特率设置(广播)",
+      "icon": "📶",
+      "category": "config",
+      "function": "fa_baud_set",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "FA 06 FF 04 00 01 04 80 90",
+      "response_frame": {
+        "header": "FB",
+        "type_offset": 1,
+        "type": "07",
+        "fixed_len": 9,
+        "checksum": "sum8",
+        "checksum_scope": "0..7",
+        "checksum_offset": 8
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "sub_cmd",   "type": "uint8", "offset": 1},
+        {"name": "brdid",     "type": "uint8", "offset": 2},
+        {"name": "status_lo", "type": "uint8", "offset": 4},
+        {"name": "status_hi", "type": "uint8", "offset": 5},
+        {"name": "type_lo",   "type": "uint8", "offset": 6},
+        {"name": "type_hi",   "type": "uint8", "offset": 7}
+      ],
+      "normalize": {
+        "record_type": "'fa_baud_set'",
+        "success": "status_lo == 0"
+      }
+    },
+
+    "fa_param_read": {
+      "code": "08",
+      "name": "FA协议参数读取(广播)",
+      "icon": "📖",
+      "category": "config",
+      "function": "fa_param_read",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "FA 08 FF 02 00 01 05",
+      "response_frame": {
+        "header": "FB",
+        "type_offset": 1,
+        "type": "09",
+        "fixed_len": 9,
+        "checksum": "sum8",
+        "checksum_scope": "0..7",
+        "checksum_offset": 8
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "sub_cmd",    "type": "uint8", "offset": 1},
+        {"name": "brdid",      "type": "uint8", "offset": 2},
+        {"name": "type_lo",    "type": "uint8", "offset": 4},
+        {"name": "type_hi",    "type": "uint8", "offset": 5},
+        {"name": "value_lo",   "type": "uint8", "offset": 6},
+        {"name": "value_hi",   "type": "uint8", "offset": 7}
+      ],
+      "normalize": {
+        "record_type": "'fa_param_read'",
+        "param_type": "(type_hi << 8) | type_lo",
+        "param_value": "(value_hi << 8) | value_lo"
+      }
+    }
+
+    ,"max_range_config": {
+      "code": "FA",
+      "name": "最大测量距离限制配置/查询",
+      "icon": "📏",
+      "category": "config",
+      "function": "max_range_config",
+      "timeout": 1500,
+      "retry": 1,
+      "request_hex": "AA EE FA 03 03 00 00 00 BB FF",
+      "request_checksum": {"checksum": "xor", "checksum_scope": "2..6", "checksum_offset": 7},
+      "response_frame": {
+        "header": "AA FE",
+        "type_offset": 2,
+        "type": "FA",
+        "tail": "BB FF",
+        "fixed_len": 11,
+        "checksum": "xor",
+        "checksum_scope": "2..7",
+        "checksum_offset": 8
+      },
+      "send_params": [
+        {"name":"op",    "type":"uint8",     "default":3, "offset":4},
+        {"name":"value", "type":"uint16_be", "default":0, "offset":5}
+      ],
+      "recv_params": [
+        {"name": "op",    "type": "uint8",     "offset": 4},
+        {"name": "rc",    "type": "uint8",     "offset": 5},
+        {"name": "value", "type": "uint16_be", "offset": 6}
+      ],
+      "normalize": {
+        "record_type": "'max_range_config'",
+        "success": "rc == 0",
+        "distance_m": "value / 10.0"
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "j57aa_w515",
+  "name": "J57AA-W515",
+  "model_pattern": "^J57AA-W515$",
+  "default_workflow": "",
+  "version": "1.0",
+  "description": "J57AA W515 APP business F7 and Boot SDK debug protocol",
+  "frame_format": {
+    "protocols": {
+      "BUSINESS_F7": {
+        "header": "AA FE",
+        "var_len": true,
+        "len_field_offset": 3,
+        "footer": "BB FF",
+        "checksum": "xor",
+        "checksum_scope": "2..51",
+        "checksum_offset": 52
+      },
+      "BOOT_SDK": {
+        "header": "AA",
+        "var_len": true,
+        "len_field_offset": 2,
+        "len_field_size": 2,
+        "footer": "55",
+        "checksum": "crc16_modbus"
+      }
+    }
+  },
+  "commands": {
+    "business_f7_device_info": {
+      "code": "F7",
+      "name": "APP/业务 F7 获取设备信息",
+      "category": "info",
+      "function": "device_info",
+      "timeout": 500,
+      "retry": 1,
+      "request_hex": "AA EE F7 00 00 00 00 F7 BB FF",
+      "response_frame": {
+        "header": "AA FE",
+        "type_offset": 2,
+        "type": "F7",
+        "tail": "BB FF",
+        "fixed_len": 55,
+        "length_field": {
+          "offset": 3,
+          "type": "uint8",
+          "element_size": 1,
+          "base_len": 7
+        },
+        "checksum": "xor",
+        "checksum_scope": "2..51",
+        "checksum_offset": 52
+      },
+      "send_params": [],
+      "recv_params": [
+        {"name": "mcu_uid", "type": "uint32_le", "offset": 4},
+        {"name": "hardware_version", "type": "uint16_le", "offset": 8},
+        {"name": "software_version", "type": "uint16_le", "offset": 10},
+        {"name": "bootloader_version", "type": "uint16_le", "offset": 12},
+        {"name": "device_model", "type": "string16", "offset": 16},
+        {"name": "flash_size", "type": "uint32_le", "offset": 32},
+        {"name": "app_start", "type": "uint32_le", "offset": 36},
+        {"name": "app_max_size", "type": "uint32_le", "offset": 40},
+        {"name": "app_actual_size", "type": "uint32_le", "offset": 44},
+        {"name": "app_crc", "type": "uint32_le", "offset": 48}
+      ]
+    },
+    "boot_get_info": {
+      "code": "02",
+      "name": "Boot 读取信息",
+      "category": "boot",
+      "function": "boot_get_info",
+      "timeout": 1000,
+      "retry": 1,
+      "request_hex": "AA 02 00 00 00 D0 55",
+      "send_params": [],
+      "recv_params": []
+    }
+  }
+}

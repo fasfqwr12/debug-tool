@@ -1,0 +1,306 @@
+<div class="range-report-page">
+  <style>
+    .range-report-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 8px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .range-report-page * { box-sizing: border-box; }
+    .rr-toolbar,
+    .rr-panel {
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      background: var(--card-bg, rgba(15, 25, 40, 0.88));
+      border-radius: 6px;
+    }
+    .rr-toolbar {
+      min-height: 44px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .rr-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent, #38d996);
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+    .rr-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .rr-field input,
+    .rr-field select {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .rr-field select.session { min-width: 300px; max-width: 480px; }
+    .rr-field input.short { width: 92px; }
+    .rr-btn {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--card-bg, rgba(20, 35, 50, .92));
+      color: var(--text-color, #e5edf5);
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rr-btn.primary {
+      border-color: var(--accent, #38d996);
+      background: var(--accent, #38d996);
+      color: #06110c;
+      font-weight: 700;
+    }
+    .rr-btn:disabled { opacity: .55; cursor: default; }
+    .rr-status {
+      min-width: 220px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rr-status.bad { color: #ff7d7d; font-weight: 700; }
+    .rr-status.good { color: var(--accent, #38d996); font-weight: 700; }
+    .rr-meta {
+      padding: 8px 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .rr-layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .rr-left,
+    .rr-right {
+      min-height: 0;
+      overflow: auto;
+      padding: 10px;
+    }
+    .rr-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rr-kpi {
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      background: rgba(255,255,255,.035);
+      padding: 9px 10px;
+      min-height: 58px;
+    }
+    .rr-kpi .label {
+      color: var(--text-muted, rgba(255,255,255,.62));
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .rr-kpi .value {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent, #38d996);
+      line-height: 1.1;
+    }
+    .rr-kpi .hint {
+      margin-top: 3px;
+      font-size: 11px;
+      color: rgba(255,255,255,.55);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rr-section-title {
+      margin: 12px 0 6px;
+      font-weight: 700;
+      color: var(--accent, #38d996);
+    }
+    .rr-table-wrap {
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 100%;
+    }
+    .rr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .rr-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(5, 12, 18, .95);
+      color: rgba(230,240,255,.82);
+      text-align: left;
+      padding: 6px 7px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      white-space: nowrap;
+    }
+    .rr-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid rgba(255,255,255,.045);
+      white-space: nowrap;
+    }
+    .rr-table tr.bad { background: rgba(255, 80, 80, .11); }
+    .rr-table tr.warn { background: rgba(255, 210, 74, .09); }
+    .rr-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 20px;
+      border-radius: 999px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,.10);
+    }
+    .rr-pill.ok { color: #34d399; }
+    .rr-pill.fail { color: #ff7d7d; }
+    .rr-pill.miss { color: #ffd24a; }
+    .rr-chart-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rr-chart {
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      background: rgba(255,255,255,.028);
+      padding: 8px;
+      min-width: 0;
+    }
+    .rr-chart-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--accent, #38d996);
+      font-weight: 700;
+    }
+    .rr-chart-head .sub {
+      color: rgba(255,255,255,.58);
+      font-size: 11px;
+      font-weight: 400;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rr-chart svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+    .rr-chart text {
+      fill: rgba(230,240,255,.68);
+      font-size: 10px;
+    }
+    .rr-chart .axis,
+    .rr-chart .grid {
+      stroke: rgba(255,255,255,.14);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+    .rr-chart .tol {
+      stroke: rgba(255,210,74,.78);
+      stroke-width: 1.2;
+      stroke-dasharray: 5 4;
+      vector-effect: non-scaling-stroke;
+    }
+    .rr-chart .zero {
+      stroke: rgba(52,211,153,.68);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+    .rr-chart .ok-point { fill: #34d399; }
+    .rr-chart .fail-point { fill: #ff7d7d; }
+    .rr-chart .miss-point { fill: #ffd24a; }
+    .rr-empty {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted, rgba(255,255,255,.58));
+      border: 1px dashed rgba(255,255,255,.14);
+      border-radius: 6px;
+      background: rgba(255,255,255,.025);
+    }
+  </style>
+
+  <div class="rr-toolbar">
+    <span class="rr-title">测距报告</span>
+    <label class="rr-field">
+      <span>会话</span>
+      <select id="rr-session" class="session" onchange="RangeReportPage.updateMeta()"></select>
+    </label>
+    <label class="rr-field">
+      <span>类型</span>
+      <select id="rr-type" onchange="RangeReportPage.updateMeta()">
+        <option value="auto">自动识别</option>
+        <option value="fixed">定点精度</option>
+        <option value="slipway">滑台精度</option>
+        <option value="air">对空乱显</option>
+        <option value="stability">稳定性</option>
+      </select>
+    </label>
+    <label class="rr-field">
+      <span>来源</span>
+      <select id="rr-source" onchange="RangeReportPage.updateMeta()">
+        <option value="all">全部</option>
+        <option value="range_snapshot">测距+波形</option>
+        <option value="fast_range">快速测距</option>
+        <option value="slipway">滑台记录</option>
+        <option value="legacy">旧波形</option>
+      </select>
+    </label>
+    <label class="rr-field">
+      <span>真实距离(m)</span>
+      <input id="rr-true-m" class="short" type="text" placeholder="自动/1256" oninput="RangeReportPage.updateMeta()">
+    </label>
+    <label class="rr-field">
+      <span>滑台零点(m)</span>
+      <input id="rr-slipway-offset-m" class="short" type="text" placeholder="0/1/0.1" oninput="RangeReportPage.updateMeta()">
+    </label>
+    <button class="rr-btn" id="rr-refresh" onclick="RangeReportPage.refreshSessions()">刷新</button>
+    <button class="rr-btn primary" id="rr-generate" onclick="RangeReportPage.generate()">生成</button>
+    <button class="rr-btn" id="rr-export-csv" onclick="RangeReportPage.exportCsv()">CSV+图</button>
+    <button class="rr-btn" id="rr-open-export" onclick="RangeReportPage.openExportLocation()" disabled>打开位置</button>
+    <span id="rr-status" class="rr-status">请选择会话生成报告</span>
+  </div>
+
+  <div class="rr-meta rr-panel" id="rr-meta">判定标准: <=400m 用 +/-1m, >400m 用 +/-0.3%d；对空时 MISS 或距离 0 为 OK。</div>
+
+  <div class="rr-layout">
+    <div class="rr-left rr-panel">
+      <div class="rr-kpis" id="rr-kpis"><div class="rr-empty" style="grid-column:1/-1;height:86px;">选择会话后点击生成</div></div>
+      <div class="rr-section-title">按真实距离/反射率分组</div>
+      <div class="rr-table-wrap" id="rr-groups"><div class="rr-empty">等待生成报告</div></div>
+    </div>
+    <div class="rr-right rr-panel">
+      <div class="rr-section-title" style="margin-top:0;">按反射率图表</div>
+      <div id="rr-charts"><div class="rr-empty">等待生成报告</div></div>
+      <div class="rr-section-title">样本明细</div>
+      <div class="rr-table-wrap" id="rr-points"><div class="rr-empty">等待生成报告</div></div>
+    </div>
+  </div>
+</div>

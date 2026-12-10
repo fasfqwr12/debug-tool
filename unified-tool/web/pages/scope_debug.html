@@ -1,0 +1,2740 @@
+<!-- 枪瞄调试页面 - 传感器 / 测量结果 / 弹道解算 (J57AA 蓝牙协议) -->
+<div class="scope-debug-page">
+
+  <!-- 顶部连接栏 -->
+  <div class="sc-topbar">
+    <div class="sc-conn">
+      <span class="sc-dot" id="sc-conn-dot"></span>
+      <span id="sc-conn-text">未连接</span>
+    </div>
+    <button class="sc-btn sc-btn-ble" id="sc-btn-connect" onclick="ScopeDebug.connect()">🔵 连接蓝牙</button>
+    <button class="sc-btn" id="sc-btn-disconnect" onclick="ScopeDebug.disconnect()">断开</button>
+    <button class="sc-btn sc-btn-go" onclick="ScopeDebug.refreshLiveStatus(true)">刷新全部状态</button>
+    <span class="sc-hint">W515主控: SHT40/BMP388/MC3416/QMI8658/QMC6309/屏幕/按键；N32测距板: SP56622测距/Boot/代理</span>
+  </div>
+
+  <div class="sc-grid">
+    <!-- W515 主控 / 环境传感器 -->
+    <section class="sc-card">
+      <div class="sc-card-head">
+        <div>
+          <h3>🌡️ W515主控 / 环境传感器</h3>
+          <div class="sc-subtitle">读取对象: SHT40(温湿度) + BMP388(气压/海拔)</div>
+        </div>
+        <button class="sc-btn sc-btn-go" onclick="ScopeDebug.readSensor()">读取SHT40/BMP388</button>
+      </div>
+      <div class="sc-metrics">
+        <div class="sc-metric"><span class="sc-label">BMP388 海拔</span><span class="sc-value" id="sc-altitude">--</span><span class="sc-unit">m</span></div>
+        <div class="sc-metric"><span class="sc-label">SHT40 温度</span><span class="sc-value" id="sc-temp">--</span><span class="sc-unit">℃</span></div>
+        <div class="sc-metric"><span class="sc-label">SHT40 湿度</span><span class="sc-value" id="sc-humid">--</span><span class="sc-unit">%</span></div>
+        <div class="sc-metric"><span class="sc-label">BMP388 气压</span><span class="sc-value" id="sc-press">--</span><span class="sc-unit">Pa</span></div>
+      </div>
+      <div class="sc-frameinfo" id="sc-sensor-frame"></div>
+    </section>
+
+    <!-- N32 测距板 / 测量结果 -->
+    <section class="sc-card">
+      <div class="sc-card-head">
+        <div>
+          <h3>📏 N32测距板 / 测量结果</h3>
+          <div class="sc-subtitle">链路: W515代理 → N32(SP56622) → W515 → BLE</div>
+        </div>
+        <div class="sc-actions">
+          <button class="sc-btn sc-btn-go" onclick="ScopeDebug.triggerMeasurement()">N32主动触发测距</button>
+          <button class="sc-btn" onclick="ScopeDebug.listenMeasurement()">监听N32结果</button>
+        </div>
+      </div>
+      <div class="sc-metrics">
+        <div class="sc-metric"><span class="sc-label">N32距离</span><span class="sc-value" id="sc-distance">--</span><span class="sc-unit">m</span></div>
+        <div class="sc-metric"><span class="sc-label">测距板电量</span><span class="sc-value" id="sc-battery">--</span><span class="sc-unit">格</span></div>
+        <div class="sc-metric"><span class="sc-label">弹道风偏</span><span class="sc-value" id="sc-wind">--</span><span class="sc-unit">px</span></div>
+        <div class="sc-metric"><span class="sc-label">弹道俯仰</span><span class="sc-value" id="sc-pitch">--</span><span class="sc-unit">px</span></div>
+        <div class="sc-metric"><span class="sc-label">弹落距离</span><span class="sc-value" id="sc-drop">--</span><span class="sc-unit">m</span></div>
+        <div class="sc-metric"><span class="sc-label">垂直下坠</span><span class="sc-value" id="sc-vdrop">--</span><span class="sc-unit">m</span></div>
+      </div>
+      <div class="sc-frameinfo" id="sc-meas-frame"></div>
+    </section>
+
+    <!-- W515 主控 / 姿态传感器 -->
+    <section class="sc-card sc-card-wide">
+      <div class="sc-card-head">
+        <div>
+          <h3>🧭 W515主控 / 姿态与地磁</h3>
+          <div class="sc-subtitle">三芯片分层: MC3416加速度计、QMI8658 IMU、QMC6309地磁；当前仅QMI8658校准可写</div>
+        </div>
+        <div class="sc-actions">
+          <button class="sc-btn sc-btn-go" onclick="ScopeDebug.readSystemStatus()">读取姿态总览</button>
+          <button class="sc-btn" onclick="ScopeDebug.readAttitudeDiag()">读取三芯片诊断</button>
+          <button class="sc-btn" onclick="ScopeDebug.readAttitudeCal()">读取QMI8658校准</button>
+          <button class="sc-btn" onclick="ScopeDebug.zeroQmiAngleFromCurrent()">当前角清零</button>
+          <button class="sc-btn" onclick="ScopeDebug.writeAttitudeCal(false)">写入QMI8658</button>
+          <button class="sc-btn" onclick="ScopeDebug.writeAttitudeCal(true)">写入并保存Flash</button>
+        </div>
+      </div>
+      <div class="sc-split">
+        <div class="sc-panel">
+          <div class="sc-section-head">
+            <h4>W515姿态总览</h4>
+            <span class="sc-source sc-source-auto">scope_read_system_status</span>
+          </div>
+          <div class="sc-result sc-result-compact">
+            <div class="sc-metric"><span class="sc-label">QMI8658 Pitch</span><span class="sc-value" id="att-qmi-pitch">--</span><span class="sc-unit">°</span></div>
+            <div class="sc-metric"><span class="sc-label">QMI8658 Roll</span><span class="sc-value" id="att-qmi-roll">--</span><span class="sc-unit">°</span></div>
+            <div class="sc-metric"><span class="sc-label">QMC6309 Heading</span><span class="sc-value" id="att-heading">--</span><span class="sc-unit">°</span></div>
+            <div class="sc-metric"><span class="sc-label">QMI修正角</span><span class="sc-value" id="att-corrected">--</span><span class="sc-unit">°</span></div>
+            <div class="sc-metric"><span class="sc-label">MC/QMI原始角</span><span class="sc-value" id="att-raw-angle">--</span><span class="sc-unit">°</span></div>
+            <div class="sc-metric"><span class="sc-label">QMI8658状态</span><span class="sc-value" id="att-imu-state">--</span></div>
+            <div class="sc-metric"><span class="sc-label">QMC6309状态</span><span class="sc-value" id="att-mag-state">--</span></div>
+            <div class="sc-metric"><span class="sc-label">总览状态</span><span class="sc-value" id="att-system-state">--</span></div>
+          </div>
+        </div>
+        <div class="sc-panel">
+          <div class="sc-section-head">
+            <h4>QMI8658 角度校准</h4>
+            <span class="sc-source sc-source-calib">写入对象: QMI8658</span>
+          </div>
+          <div class="sc-form sc-form-single">
+            <label><span class="sc-field-head"><span>QMI8658角度零偏(°)</span><span class="sc-source sc-source-calib">校准</span></span><input id="att-cal-angle" type="number" step="0.01" value="0"></label>
+            <label><span class="sc-field-head"><span>QMI8658拟合开关</span><span class="sc-source sc-source-calib">校准</span></span>
+              <select id="att-fit-enabled">
+                <option value="0">关闭</option>
+                <option value="1">开启</option>
+              </select>
+            </label>
+            <label><span class="sc-field-head"><span>QMI拟合C0</span><span class="sc-source sc-source-calib">校准</span></span><input id="att-c0" type="number" step="0.000001" value="0"></label>
+            <label><span class="sc-field-head"><span>QMI拟合C1</span><span class="sc-source sc-source-calib">校准</span></span><input id="att-c1" type="number" step="0.000001" value="0"></label>
+            <label><span class="sc-field-head"><span>QMI拟合C2</span><span class="sc-source sc-source-calib">校准</span></span><input id="att-c2" type="number" step="0.000001" value="0"></label>
+            <label><span class="sc-field-head"><span>QMI拟合C3</span><span class="sc-source sc-source-calib">校准</span></span><input id="att-c3" type="number" step="0.000001" value="0"></label>
+          </div>
+          <div class="sc-note">清零只作用到QMI8658角度零偏输入；MC3416和QMC6309当前只读诊断，未写校准。</div>
+        </div>
+      </div>
+      <div class="sc-frameinfo" id="sc-att-frame"></div>
+      <div class="sc-sensor-grid" id="sc-att-sensor-frame">
+        <div class="sc-mini-card">
+          <div class="sc-mini-title">W515 / MC3416 加速度计 <span class="sc-chip-tag">只读诊断</span></div>
+          <div class="sc-mini-rows">
+            <div><span>Raw XYZ</span><b id="att-mc-raw">--</b></div>
+            <div><span>g XYZ</span><b id="att-mc-g">--</b></div>
+            <div><span>Pitch / Roll</span><b id="att-mc-angle">--</b></div>
+          </div>
+        </div>
+        <div class="sc-mini-card">
+          <div class="sc-mini-title">W515 / QMI8658 IMU <span class="sc-chip-tag sc-chip-write">可写校准</span></div>
+          <div class="sc-mini-rows">
+            <div><span>Acc Raw XYZ</span><b id="att-qmi-raw">--</b></div>
+            <div><span>Acc g XYZ</span><b id="att-qmi-g">--</b></div>
+            <div><span>Acc归一化</span><b id="att-qmi-norm">--</b></div>
+            <div><span>单加速度角</span><b id="att-qmi-acc-angle">--</b></div>
+            <div><span>融合Pitch/Roll/Yaw</span><b id="att-qmi-fusion">--</b></div>
+          </div>
+        </div>
+        <div class="sc-mini-card">
+          <div class="sc-mini-title">W515 / QMC6309 地磁 <span class="sc-chip-tag">只读诊断</span></div>
+          <div class="sc-mini-rows">
+            <div><span>Raw XYZ</span><b id="att-qmc-raw">--</b></div>
+            <div><span>归一化</span><b id="att-qmc-norm">--</b></div>
+            <div><span>航向</span><b id="att-qmc-heading">--</b></div>
+            <div><span>有效位</span><b id="att-qmc-valid">--</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- W515 外设 / 电源 / 输入 -->
+    <section class="sc-card sc-card-wide">
+      <div class="sc-card-head">
+        <h3>🧩 W515 外设 / 电源 / 按键</h3>
+        <div class="sc-actions">
+          <button class="sc-btn sc-btn-go" onclick="ScopeDebug.readResourceStatus()">读取资源状态</button>
+          <button class="sc-btn" onclick="ScopeDebug.writeResourceSetting(false)">写入当前设置</button>
+          <button class="sc-btn" onclick="ScopeDebug.writeResourceSetting(true)">写入并保存</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(3)">段屏全显</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(4)">段屏全灭</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(5)">段屏恢复</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(9)">原始FF</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(10)">原始AA</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(11)">原始55</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(12)">OLED纯8888</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(14)">OLED距离888.8</button>
+          <button class="sc-btn" onclick="ScopeDebug.lcdTest(15)">LCD距离888.8</button>
+        </div>
+      </div>
+      <div class="sc-split">
+        <div class="sc-panel sc-panel-narrow">
+          <div class="sc-section-head"><h4>主控可控外设</h4></div>
+          <div class="sc-form sc-form-single">
+            <label><span class="sc-field-head"><span>背光模式</span><span class="sc-source sc-source-auto">W515</span></span>
+              <select id="rs-backlight">
+                <option value="0">关闭</option>
+                <option value="1">红光</option>
+                <option value="2">绿光</option>
+              </select>
+            </label>
+            <label><span class="sc-field-head"><span>亮度(0-99)</span><span class="sc-source sc-source-auto">W515</span></span><input id="rs-brightness" type="number" min="0" max="99" step="1" value="33"></label>
+            <label><span class="sc-field-head"><span>自动关机</span><span class="sc-source sc-source-auto">W515</span></span>
+              <select id="rs-shutdown">
+                <option value="0">关闭</option>
+                <option value="1">5分钟</option>
+                <option value="2">10分钟</option>
+                <option value="3">15分钟</option>
+                <option value="4">30分钟</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="sc-panel">
+          <div class="sc-section-head"><h4>外设 / 电源 / 按键状态</h4></div>
+          <div class="sc-resource-grid">
+            <div class="sc-mini-card">
+              <div class="sc-mini-title">背光 / 亮度</div>
+              <div class="sc-mini-rows">
+                <div><span>模式</span><b id="rs-backlight-text">--</b></div>
+                <div><span>亮度</span><b id="rs-brightness-text">--</b></div>
+              </div>
+            </div>
+            <div class="sc-mini-card">
+              <div class="sc-mini-title">显示 / 段屏</div>
+              <div class="sc-mini-rows">
+                <div><span>段屏状态</span><b id="rs-lcd">--</b></div>
+                <div><span>显示标志</span><b id="rs-flags">--</b></div>
+                <div><span>显示驱动</span><b>IST3226 / 240-bit 段码链</b></div>
+              </div>
+            </div>
+            <div class="sc-mini-card">
+              <div class="sc-mini-title">电源 / 自动关机</div>
+              <div class="sc-mini-rows">
+                <div><span>自动关机</span><b id="rs-shutdown-text">--</b></div>
+                <div><span>关机计时</span><b><span id="rs-power-ticks">--</span> x10ms</b></div>
+                <div><span>电池段码</span><b id="rs-battery">--</b></div>
+              </div>
+            </div>
+            <div class="sc-mini-card">
+              <div class="sc-mini-title">按键 / 测距动作</div>
+              <div class="sc-mini-rows">
+                <div><span>原始电平</span><b id="rs-keys">--</b></div>
+                <div><span>按键事件</span><b id="rs-key-events">--</b></div>
+                <div><span>测距动作</span><b id="rs-ranging">--</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sc-lcd-diagnostic">
+        <div class="sc-section-head">
+          <div>
+            <h4>IST3226 显示驱动自检</h4>
+            <div class="sc-subtitle">短暂发送 0xFF / 0x55 两帧并回读 W515 发送状态，结束后恢复正常显示</div>
+          </div>
+          <button class="sc-btn sc-btn-go" id="lcd-diag-run" onclick="ScopeDebug.runLcdDriverDiagnostic()">执行驱动自检（会短暂切换 FF/55）</button>
+        </div>
+        <div class="sc-result sc-lcd-diag-summary">
+          <div class="sc-metric"><span class="sc-label">W515 通信</span><span class="sc-value sc-lcd-state" id="lcd-diag-link">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">驱动软件链</span><span class="sc-value sc-lcd-state" id="lcd-diag-driver">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">240-bit 帧生成</span><span class="sc-value sc-lcd-state" id="lcd-diag-frame">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">刷新计数</span><span class="sc-value sc-lcd-state" id="lcd-diag-refresh">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">MCU 引脚输出证据</span><span class="sc-value sc-lcd-state" id="lcd-diag-mcu-output">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">测试态恢复</span><span class="sc-value sc-lcd-state" id="lcd-diag-restore">未检测</span></div>
+          <div class="sc-metric"><span class="sc-label">芯片 ID</span><span class="sc-value sc-lcd-state sc-state-unknown" id="lcd-diag-id">不支持读取</span></div>
+          <div class="sc-metric"><span class="sc-label">实体屏在位</span><span class="sc-value sc-lcd-state sc-state-unknown" id="lcd-diag-presence">硬件无反馈</span></div>
+        </div>
+        <div class="sc-lcd-diag-evidence">
+          <div><span>刷新计数（前 → 后 / 增量）</span><b id="lcd-diag-count">--</b></div>
+          <div><span>0xFF 帧核对</span><b id="lcd-diag-ff">--</b></div>
+          <div><span>0x55 帧核对</span><b id="lcd-diag-55">--</b></div>
+          <div><span>最后帧</span><b id="lcd-diag-last-frame">--</b></div>
+        </div>
+        <div class="sc-section-head">
+          <div>
+            <h4>MCU 引脚输出证据</h4>
+            <div class="sc-subtitle">以下并列 W515 GPIO 输出锁存、实际输入电平和方向配置；仍不代表 FPC 已收到波形或实体屏在线</div>
+          </div>
+        </div>
+        <div class="sc-lcd-diag-evidence">
+          <div><span>/DISPOFF · PA15</span><b id="lcd-diag-gpio-dispoff">--</b></div>
+          <div><span>FR · PC5</span><b id="lcd-diag-gpio-fr">--</b></div>
+          <div><span>LP · PC4</span><b id="lcd-diag-gpio-lp">--</b></div>
+          <div><span>EIO · PA7</span><b id="lcd-diag-gpio-eio">--</b></div>
+          <div><span>0xFF 输出增量</span><b id="lcd-diag-ff-counters">--</b></div>
+          <div><span>0x55 输出增量</span><b id="lcd-diag-55-counters">--</b></div>
+          <div><span>0xFF ones / zeros / CRC8</span><b id="lcd-diag-ff-stats">--</b></div>
+          <div><span>0x55 ones / zeros / CRC8</span><b id="lcd-diag-55-stats">--</b></div>
+        </div>
+        <div class="sc-note sc-lcd-boundary" id="lcd-diag-conclusion">
+          结论边界：IST3226 接口没有可读芯片 ID 或 ACK；当前硬件没有末级 EIO 回读、屏幕在位脚和 LCD 偏压 ADC。自检只能证明 W515 侧生成并发送了显示帧，不能证明屏体已插入或玻璃段实际点亮。
+        </div>
+        <div class="sc-frameinfo sc-lcd-diag-frame" id="lcd-diag-frame-info">尚未执行自检</div>
+      </div>
+      <div class="sc-frameinfo" id="sc-resource-frame"></div>
+    </section>
+
+    <!-- N32 测距板 / 代理 -->
+    <section class="sc-card sc-card-wide">
+      <div class="sc-card-head">
+        <h3>🔌 N32 测距板 / W515代理</h3>
+        <div class="sc-actions">
+          <button class="sc-btn sc-btn-go" onclick="ScopeDebug.n32ProxyStart(false)">启动分析代理</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32Probe()">探测N32</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32BootProbe()">Boot探测</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32EnterBoot()">App进Boot</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32BootStatus()">Boot状态</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32ProxyStatus()">代理状态</button>
+          <button class="sc-btn" onclick="ScopeDebug.n32ProxyStop()">停止代理</button>
+        </div>
+      </div>
+      <div class="sc-param-section">
+        <div class="sc-section-head"><h4>代理参数</h4></div>
+        <div class="sc-form">
+          <label><span class="sc-field-head"><span>UART1波特率</span><span class="sc-source sc-source-auto">W515→N32</span></span><input id="n32-baud" type="number" step="1" value="115200"></label>
+          <label><span class="sc-field-head"><span>空闲超时(ms)</span><span class="sc-source sc-source-auto">代理</span></span><input id="n32-idle" type="number" step="100" value="60000"></label>
+          <label><span class="sc-field-head"><span>总超时(ms)</span><span class="sc-source sc-source-auto">代理</span></span><input id="n32-total" type="number" step="1000" value="300000"></label>
+          <label><span class="sc-field-head"><span>API超时(ms)</span><span class="sc-source sc-source-auto">上位机</span></span><input id="n32-timeout" type="number" step="100" value="3000"></label>
+        </div>
+      </div>
+      <div class="sc-result">
+        <div class="sc-metric"><span class="sc-label">代理</span><span class="sc-value" id="n32-proxy-state">--</span></div>
+        <div class="sc-metric"><span class="sc-label">N32模式</span><span class="sc-value" id="n32-mode">--</span></div>
+        <div class="sc-metric"><span class="sc-label">版本</span><span class="sc-value" id="n32-version">--</span></div>
+        <div class="sc-metric"><span class="sc-label">App区</span><span class="sc-value" id="n32-app-range">--</span></div>
+        <div class="sc-metric"><span class="sc-label">CRC</span><span class="sc-value" id="n32-crc">--</span></div>
+        <div class="sc-metric"><span class="sc-label">写入</span><span class="sc-value" id="n32-written">--</span><span class="sc-unit">B</span></div>
+        <div class="sc-metric"><span class="sc-label">错误</span><span class="sc-value" id="n32-errors">--</span></div>
+        <div class="sc-metric"><span class="sc-label">最后命令</span><span class="sc-value" id="n32-last-cmd">--</span></div>
+      </div>
+      <div class="sc-frameinfo" id="sc-n32-frame"></div>
+    </section>
+
+    <!-- 弹道解算 -->
+    <section class="sc-card sc-card-wide">
+      <div class="sc-card-head">
+        <div>
+          <h3>🎯 弹道解算对比</h3>
+          <div class="sc-subtitle">三方统一按物理落点比较：水平右正、垂直上正；像素仅保留为协议/显示原始证据</div>
+        </div>
+        <div class="sc-actions">
+          <button class="sc-btn" onclick="ScopeDebug.buildBallisticsCore()">编译C</button>
+          <button class="sc-btn" id="bp-btn-local" onclick="ScopeDebug.solveLocal()">本地C解算</button>
+          <button class="sc-btn" id="bp-btn-device" onclick="ScopeDebug.solveDevice()">设备解算（单次）</button>
+          <button class="sc-btn sc-btn-go" id="bp-btn-compare" onclick="ScopeDebug.compareBallistics()">同参数对比</button>
+          <button class="sc-btn" id="bp-btn-cache" onclick="ScopeDebug.openBallisticDeviceCache()">查看设备板缓存（<span id="bp-btn-cache-count">53</span>）</button>
+          <button class="sc-btn" id="bp-btn-reg-quick" onclick="ScopeDebug.runBallisticRegression('quick')">快速回归</button>
+          <button class="sc-btn" id="bp-btn-reg-cover" onclick="ScopeDebug.runBallisticRegression('coverage')">覆盖回归</button>
+        </div>
+      </div>
+      <div class="sc-ballistic-tabs" role="tablist" aria-label="弹道工具页签">
+        <button class="sc-ballistic-tab active" id="bp-tab-single" role="tab" aria-selected="true" onclick="ScopeDebug.switchBallisticTab('single')">单点联调</button>
+        <button class="sc-ballistic-tab" id="bp-tab-device-cache" role="tab" aria-selected="false" onclick="ScopeDebug.switchBallisticTab('device-cache')">设备板缓存 <span class="sc-tab-count" id="bp-tab-device-cache-count">53</span></button>
+        <button class="sc-ballistic-tab" id="bp-tab-closure" role="tab" aria-selected="false" onclick="ScopeDebug.switchBallisticTab('closure')">三方回归表 <span class="sc-tab-count" id="bp-tab-closure-count">52</span></button>
+        <button class="sc-ballistic-tab" id="bp-tab-adjudication" role="tab" aria-selected="false" onclick="ScopeDebug.switchBallisticTab('adjudication')">算法裁决 <span class="sc-tab-count" id="bp-tab-adjudication-count">52</span></button>
+        <button class="sc-ballistic-tab" id="bp-tab-external-model" role="tab" aria-selected="false" onclick="ScopeDebug.switchBallisticTab('external-model')">外板模型 <span class="sc-tab-count" id="bp-tab-external-model-count">--</span></button>
+      </div>
+      <div class="sc-ballistic-tab-panel" id="bp-tab-panel-single" role="tabpanel" aria-labelledby="bp-tab-single">
+      <div class="sc-param-section">
+        <div class="sc-section-head">
+          <h4>上位机可获取 / 回填</h4>
+          <div class="sc-actions">
+            <button class="sc-btn sc-btn-mini" onclick="ScopeDebug.readSensor()">读取环境</button>
+            <button class="sc-btn sc-btn-mini" onclick="ScopeDebug.listenMeasurement()">监听测距</button>
+          </div>
+        </div>
+        <div class="sc-form">
+          <label><span class="sc-field-head"><span>射程(m)</span><span class="sc-source sc-source-auto">测距板</span></span><input id="bp-range" type="number" step="0.01" value="300"></label>
+          <label><span class="sc-field-head"><span>海拔(m)</span><span class="sc-source sc-source-auto">BMP388</span></span><input id="bp-altitude" type="number" step="0.1" value="200"></label>
+          <label><span class="sc-field-head"><span>气温(℃)</span><span class="sc-source sc-source-auto">SHT40</span></span><input id="bp-temp" type="number" step="0.1" value="25"></label>
+          <label><span class="sc-field-head"><span>湿度(%)</span><span class="sc-source sc-source-auto">SHT40</span></span><input id="bp-humid" type="number" step="0.1" value="50"></label>
+          <label><span class="sc-field-head"><span>气压(Pa)</span><span class="sc-source sc-source-auto">BMP388</span></span><input id="bp-press" type="number" step="1" value="100000"></label>
+        </div>
+      </div>
+
+      <div class="sc-param-section">
+        <div class="sc-section-head">
+          <h4>用户 / 配置库输入</h4>
+        </div>
+        <div class="sc-form">
+          <label><span class="sc-field-head"><span>弹道系数</span><span class="sc-source sc-source-manual">弹库</span></span><input id="bp-bc" type="number" step="0.001" value="0.48"></label>
+          <label><span class="sc-field-head"><span>弹道模式</span><span class="sc-source sc-source-manual">弹库</span></span>
+            <select id="bp-model">
+              <option>G1</option><option>G2</option><option>GA</option><option>G5</option>
+              <option>G6</option><option>G7</option><option>G8</option><option>GL</option>
+            </select>
+          </label>
+          <label><span class="sc-field-head"><span>初速(m/s)</span><span class="sc-source sc-source-manual">弹库/测速</span></span><input id="bp-velocity" type="number" step="1" value="500"></label>
+          <label><span class="sc-field-head"><span>镜高/基线(mm)</span><span class="sc-source sc-source-manual">装配</span></span><input id="bp-baseline" type="number" step="1" value="20"></label>
+          <label><span class="sc-field-head"><span>归零距离(m)</span><span class="sc-source sc-source-manual">校枪</span></span><input id="bp-zero" type="number" step="1" value="100"></label>
+          <label><span class="sc-field-head"><span>射角(°)</span><span class="sc-source sc-source-pending">IMU待接入</span></span><input id="bp-angle" type="number" step="0.1" value="20"></label>
+          <label><span class="sc-field-head"><span>纵风(m/s)</span><span class="sc-source sc-source-manual">手填</span></span><input id="bp-headwind" type="number" step="0.1" value="-2"></label>
+          <label><span class="sc-field-head"><span>横风(m/s)</span><span class="sc-source sc-source-manual">手填</span></span><input id="bp-crosswind" type="number" step="0.1" value="1"></label>
+        </div>
+      </div>
+
+      <div class="sc-param-section">
+        <div class="sc-section-head">
+          <h4>光学 / 显示标定</h4>
+        </div>
+        <div class="sc-form">
+          <label><span class="sc-field-head"><span>镜头焦距(mm)</span><span class="sc-source sc-source-calib">标定</span></span><input id="bp-focal" type="number" step="1" value="50"></label>
+          <label><span class="sc-field-head"><span>像元尺寸(μm)</span><span class="sc-source sc-source-calib">规格</span></span><input id="bp-pixel" type="number" step="0.1" value="12"></label>
+          <label><span class="sc-field-head"><span>探测器宽</span><span class="sc-source sc-source-calib">规格</span></span><input id="bp-detw" type="number" step="1" value="640"></label>
+          <label><span class="sc-field-head"><span>探测器高</span><span class="sc-source sc-source-calib">规格</span></span><input id="bp-deth" type="number" step="1" value="480"></label>
+          <label><span class="sc-field-head"><span>显示宽</span><span class="sc-source sc-source-calib">屏参</span></span><input id="bp-dispw" type="number" step="1" value="1024"></label>
+          <label><span class="sc-field-head"><span>显示高</span><span class="sc-source sc-source-calib">屏参</span></span><input id="bp-disph" type="number" step="1" value="600"></label>
+        </div>
+      </div>
+      <div class="sc-ballistic-results">
+        <section class="sc-ballistic-panel sc-ballistic-local">
+          <div class="sc-section-head">
+            <h4>本地 C｜我们的算法</h4>
+            <span class="sc-source sc-source-auto">LOCAL-C</span>
+          </div>
+          <div class="sc-result sc-ballistic-metrics" id="sc-ballistic-local-result">
+            <div class="sc-metric"><span class="sc-label">结果</span><span class="sc-value" id="br-local-flag">--</span></div>
+            <div class="sc-metric"><span class="sc-label">射程</span><span class="sc-value" id="br-local-range">--</span><span class="sc-unit">m</span></div>
+            <div class="sc-metric"><span class="sc-label">水平落点偏移（右+）</span><span class="sc-value" id="br-local-hoff">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">垂直落点偏移（上+）</span><span class="sc-value" id="br-local-voff">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">原始 X 像素</span><span class="sc-value" id="br-local-xpx">--</span><span class="sc-unit">px</span></div>
+            <div class="sc-metric"><span class="sc-label">原始 Y 像素</span><span class="sc-value" id="br-local-ypx">--</span><span class="sc-unit">px</span></div>
+            <div class="sc-metric"><span class="sc-label">飞行时间</span><span class="sc-value" id="br-local-time">--</span><span class="sc-unit">s</span></div>
+            <div class="sc-metric"><span class="sc-label">末速</span><span class="sc-value" id="br-local-vel">--</span><span class="sc-unit">m/s</span></div>
+            <div class="sc-metric"><span class="sc-label">俯仰</span><span class="sc-value" id="br-local-emil">--</span><span class="sc-unit">mil</span></div>
+            <div class="sc-metric"><span class="sc-label">风偏</span><span class="sc-value" id="br-local-wmil">--</span><span class="sc-unit">mil</span></div>
+          </div>
+          <div class="sc-frameinfo sc-ballistic-frame" id="br-local-frame">尚未运行本地 C</div>
+        </section>
+
+        <section class="sc-ballistic-panel sc-ballistic-device">
+          <div class="sc-section-head">
+            <h4>设备弹道板 V1.0｜外部模块</h4>
+            <span class="sc-source sc-source-calib">DEVICE-BOARD</span>
+          </div>
+          <div class="sc-result sc-ballistic-metrics" id="sc-ballistic-device-result">
+            <div class="sc-metric"><span class="sc-label">结果</span><span class="sc-value" id="br-device-flag">--</span></div>
+            <div class="sc-metric"><span class="sc-label">射程</span><span class="sc-value" id="br-device-range">--</span><span class="sc-unit">m</span></div>
+            <div class="sc-metric"><span class="sc-label">水平落点偏移（右+）</span><span class="sc-value" id="br-device-hoff">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">垂直落点偏移（上+）</span><span class="sc-value" id="br-device-voff">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">协议 X 像素</span><span class="sc-value" id="br-device-xpx">--</span><span class="sc-unit">px</span></div>
+            <div class="sc-metric"><span class="sc-label">协议 Y 像素</span><span class="sc-value" id="br-device-ypx">--</span><span class="sc-unit">px</span></div>
+            <div class="sc-metric"><span class="sc-label">飞行时间</span><span class="sc-value sc-value-note" id="br-device-time">协议未返回</span></div>
+            <div class="sc-metric"><span class="sc-label">末速</span><span class="sc-value sc-value-note" id="br-device-vel">协议未返回</span></div>
+            <div class="sc-metric"><span class="sc-label">俯仰 mil</span><span class="sc-value sc-value-note" id="br-device-emil">协议未返回</span></div>
+            <div class="sc-metric"><span class="sc-label">风偏 mil</span><span class="sc-value sc-value-note" id="br-device-wmil">协议未返回</span></div>
+          </div>
+          <div class="sc-frameinfo sc-ballistic-frame" id="br-device-tx">TX: 尚未发送</div>
+          <div class="sc-frameinfo sc-ballistic-frame" id="br-device-rx">RX: 尚未接收</div>
+        </section>
+      </div>
+
+      <section class="sc-ballistic-compare">
+        <div class="sc-section-head">
+          <h4>同参数落点差值｜设备 − 本地 C</h4>
+          <span class="sc-compare-state" id="br-compare-state">等待两侧结果</span>
+        </div>
+        <div class="sc-result sc-ballistic-deltas">
+          <div class="sc-metric"><span class="sc-label">Δ射程</span><span class="sc-value" id="br-delta-range">--</span><span class="sc-unit">m</span></div>
+          <div class="sc-metric"><span class="sc-label">Δ水平</span><span class="sc-value" id="br-delta-hoff">--</span><span class="sc-unit">mm</span></div>
+          <div class="sc-metric"><span class="sc-label">Δ垂直</span><span class="sc-value" id="br-delta-voff">--</span><span class="sc-unit">mm</span></div>
+          <div class="sc-metric"><span class="sc-label">像素比较</span><span class="sc-value sc-value-note" id="br-delta-xpx">不比较</span></div>
+          <div class="sc-metric"><span class="sc-label">坐标契约</span><span class="sc-value sc-value-note" id="br-delta-ypx">右+/上+</span></div>
+        </div>
+        <div class="sc-note">比较量固定为物理落点偏移：外板直接使用落点；本地 C 的历史 H/V 是瞄准修正，边界层各轴取反一次。屏幕 Y 向下与物理“上正”分离，像素不参与算法差值。</div>
+      </section>
+
+      <section class="sc-ballistic-regression">
+        <div class="sc-section-head">
+          <h4>本地回归｜C 核心 vs 标准参考</h4>
+          <span class="sc-compare-state" id="br-reg-state">尚未运行</span>
+        </div>
+        <div class="sc-result sc-ballistic-reg-metrics">
+          <div class="sc-metric"><span class="sc-label">矩阵</span><span class="sc-value" id="br-reg-matrix">--</span></div>
+          <div class="sc-metric"><span class="sc-label">用例</span><span class="sc-value" id="br-reg-total">--</span></div>
+          <div class="sc-metric"><span class="sc-label">OK</span><span class="sc-value" id="br-reg-ok">--</span></div>
+          <div class="sc-metric"><span class="sc-label">缓存</span><span class="sc-value" id="br-reg-cache">--</span></div>
+          <div class="sc-metric"><span class="sc-label">最大速度差</span><span class="sc-value" id="br-reg-vel">--</span><span class="sc-unit">%</span></div>
+          <div class="sc-metric"><span class="sc-label">最大俯仰差</span><span class="sc-value" id="br-reg-elev">--</span><span class="sc-unit">mil</span></div>
+          <div class="sc-metric"><span class="sc-label">最大风偏差</span><span class="sc-value" id="br-reg-wind">--</span><span class="sc-unit">mil</span></div>
+          <div class="sc-metric"><span class="sc-label">耗时</span><span class="sc-value" id="br-reg-elapsed">--</span><span class="sc-unit">s</span></div>
+        </div>
+        <div class="sc-regression-worst" id="br-reg-worst">等待回归结果</div>
+        <div class="sc-frameinfo sc-ballistic-frame" id="br-reg-frame">缓存参考和每次运行记录会写入 data/ballistics_regression</div>
+      </section>
+      </div>
+
+      <div class="sc-ballistic-tab-panel" id="bp-tab-panel-device-cache" role="tabpanel" aria-labelledby="bp-tab-device-cache" hidden>
+        <section class="sc-ballistic-device-cache-workbench">
+          <div class="sc-section-head sc-closure-head">
+            <div>
+              <h4>外部设备弹道板原始事务缓存</h4>
+              <div class="sc-subtitle">展示已保存的实际52B TX、23B RX、外部板解析结果和事务终态；这里只读本地缓存，不发送 BLE/W515/N32/外部板命令。</div>
+            </div>
+            <div class="sc-actions sc-closure-toolbar">
+              <label>证据
+                <select id="br-device-cache-evidence" onchange="ScopeDebug.renderBallisticDeviceCacheTable()">
+                  <option value="ALL">全部</option><option value="CHAIN">正式W515/N32链路</option><option value="DIRECT">人工直连候选</option>
+                </select>
+              </label>
+              <label>模型
+                <select id="br-device-cache-model" onchange="ScopeDebug.renderBallisticDeviceCacheTable()">
+                  <option value="ALL">全部</option><option value="G1">G1</option><option value="G7">G7</option>
+                </select>
+              </label>
+              <label>事务
+                <select id="br-device-cache-result" onchange="ScopeDebug.renderBallisticDeviceCacheTable()">
+                  <option value="ALL">全部</option><option value="SUCCESS">成功</option><option value="FAILURE">失败/终态</option>
+                </select>
+              </label>
+              <button class="sc-btn sc-btn-go" id="br-device-cache-refresh" onclick="ScopeDebug.refreshBallisticDeviceCache(true)">只读刷新</button>
+              <button class="sc-btn" id="br-device-cache-export" onclick="ScopeDebug.exportBallisticDeviceCacheCsv()">导出当前缓存CSV</button>
+            </div>
+          </div>
+
+          <div class="sc-result sc-device-cache-summary">
+            <div class="sc-metric"><span class="sc-label">原始事务</span><span class="sc-value" id="br-device-cache-total">--</span></div>
+            <div class="sc-metric"><span class="sc-label">正式W515/N32链路</span><span class="sc-value" id="br-device-cache-chain">--</span></div>
+            <div class="sc-metric"><span class="sc-label">人工直连候选</span><span class="sc-value" id="br-device-cache-direct">--</span></div>
+            <div class="sc-metric"><span class="sc-label">成功 / 失败</span><span class="sc-value" id="br-device-cache-success">--</span></div>
+            <div class="sc-metric"><span class="sc-label">正式唯一52B查询</span><span class="sc-value" id="br-device-cache-unique">--</span></div>
+            <div class="sc-metric"><span class="sc-label">稳定参考(每点≥3次)</span><span class="sc-value" id="br-device-cache-stable">--</span></div>
+            <div class="sc-metric"><span class="sc-label">当前筛选</span><span class="sc-value" id="br-device-cache-filtered">--</span></div>
+            <div class="sc-metric"><span class="sc-label">本次设备I/O</span><span class="sc-value sc-value-note" id="br-device-cache-io">0次/只读</span></div>
+          </div>
+          <div class="sc-note sc-device-cache-contract" id="br-device-cache-contract">正式证据链：8766上位机 → BLE 115200 → W515 → N32 → 外部弹道板。人工直连样本只作为协议候选，绝不计入正式链路基线。</div>
+
+          <div class="sc-closure-table-wrap sc-device-cache-table-wrap">
+            <table class="sc-closure-table sc-device-cache-table">
+              <thead><tr>
+                <th>时间</th><th>来源 / 证据</th><th>链路资格</th><th>模型 / 距离</th><th>事务终态</th>
+                <th>TX / RX SHA-256</th><th>外部板 H/V mm<br>X/Y px</th><th>记录ID</th><th>详情</th>
+              </tr></thead>
+              <tbody id="br-device-cache-tbody"><tr><td colspan="9" class="sc-table-empty">打开本页签后自动只读加载53条设备事务</td></tr></tbody>
+            </table>
+          </div>
+          <div class="sc-frameinfo sc-closure-detail sc-device-cache-detail" id="br-device-cache-detail">点击任意一行的“详情”查看完整52B TX、23B RX、量化输入、外部板结果和证据契约；详情同样只读缓存。</div>
+        </section>
+      </div>
+
+      <div class="sc-ballistic-tab-panel" id="bp-tab-panel-closure" role="tabpanel" aria-labelledby="bp-tab-closure" hidden>
+        <section class="sc-ballistic-closure">
+          <div class="sc-section-head sc-closure-head">
+            <div>
+              <h4>外部弹道板 × 模块化前 C × 模块化后 C</h4>
+              <div class="sc-subtitle">按实际52字节请求帧SHA-256一一对应；刷新只读 SQLite 缓存，不发送 BLE/W515/N32/外部板命令。</div>
+            </div>
+            <div class="sc-actions sc-closure-toolbar">
+              <label>模型
+                <select id="br-closure-model" onchange="ScopeDebug.renderBallisticClosureTable()">
+                  <option value="ALL">全部</option><option value="G1">G1</option><option value="G7">G7</option>
+                </select>
+              </label>
+              <label>场景
+                <select id="br-closure-scenario" onchange="ScopeDebug.renderBallisticClosureTable()">
+                  <option value="ALL">全部</option><option value="BASE">基础距离</option><option value="ANGLE">倾角</option><option value="WIND">风场</option>
+                </select>
+              </label>
+              <button class="sc-btn sc-btn-go" id="br-closure-refresh" onclick="ScopeDebug.refreshBallisticClosure(true)">刷新只读表</button>
+              <button class="sc-btn" onclick="ScopeDebug.exportBallisticClosureCsv()">导出当前表CSV</button>
+            </div>
+          </div>
+
+          <div class="sc-result sc-closure-summary">
+            <div class="sc-metric"><span class="sc-label">闭环用例</span><span class="sc-value" id="br-closure-cases">--</span></div>
+            <div class="sc-metric"><span class="sc-label">正式外板样本</span><span class="sc-value" id="br-closure-samples">--</span></div>
+            <div class="sc-metric"><span class="sc-label">模块化前后字节一致</span><span class="sc-value" id="br-closure-c-equal">--</span></div>
+            <div class="sc-metric"><span class="sc-label">外板与C五字段全同</span><span class="sc-value" id="br-closure-ext-equal">--</span></div>
+            <div class="sc-metric"><span class="sc-label">稳定参考(每点≥3次)</span><span class="sc-value" id="br-closure-stable">--</span></div>
+            <div class="sc-metric"><span class="sc-label">本次设备I/O</span><span class="sc-value sc-value-note" id="br-closure-io">0次/只读</span></div>
+          </div>
+          <div class="sc-closure-conclusion" id="br-closure-conclusion">正在等待三方缓存数据...</div>
+          <div class="sc-note sc-closure-warning">本表保留模块化前后原始 ABI 字段，用来证明 C 重构没有改变结果；物理算法优劣请以“算法裁决”页的统一落点 H/V 为准，像素不作为物理差值。</div>
+
+          <div class="sc-closure-table-wrap">
+            <table class="sc-closure-table">
+              <thead><tr>
+                <th>#</th><th>模型</th><th>距离m</th><th>倾角°</th><th>纵/横风m/s</th>
+                <th>外部板 H/V mm<br>X/Y px</th><th>模块化前 C H/V mm<br>X/Y px</th><th>模块化后 C H/V mm<br>X/Y px</th>
+                <th>外板−旧C ΔH/ΔV<br>ΔX/ΔY</th><th>外板−模块C ΔH/ΔV<br>ΔX/ΔY</th>
+                <th>旧C=模块C</th><th>正式样本/稳定</th><th>详情</th>
+              </tr></thead>
+              <tbody id="br-closure-tbody"><tr><td colspan="13" class="sc-table-empty">打开本页签后自动读取缓存</td></tr></tbody>
+            </table>
+          </div>
+          <div class="sc-frameinfo sc-closure-detail" id="br-closure-detail">点击任意一行的“详情”查看52B TX、设备RX和完整量化参数；详情同样只读缓存。</div>
+        </section>
+      </div>
+
+      <div class="sc-ballistic-tab-panel" id="bp-tab-panel-adjudication" role="tabpanel" aria-labelledby="bp-tab-adjudication" hidden>
+        <section class="sc-ballistic-adjudication">
+          <div class="sc-section-head sc-closure-head">
+            <div>
+              <h4>算法裁决 52｜外部弹道板 × 当前 C × 独立 RK4 参考</h4>
+              <div class="sc-subtitle">同一52B量化输入逐例裁决；外板纵向回绕只使用外板自己的Y像素和光学参数恢复，不借用当前C，也不重新访问设备。</div>
+            </div>
+            <div class="sc-actions sc-closure-toolbar">
+              <label>模型
+                <select id="br-adjudication-model" onchange="ScopeDebug.renderBallisticAdjudicationTable()">
+                  <option value="ALL">全部</option><option value="G1">G1</option><option value="G7">G7</option>
+                </select>
+              </label>
+              <label>裁决
+                <select id="br-adjudication-winner" onchange="ScopeDebug.renderBallisticAdjudicationTable()">
+                  <option value="ALL">全部</option><option value="local_c">当前C更近</option><option value="external_board">外板更近</option><option value="tie">持平</option>
+                </select>
+              </label>
+              <button class="sc-btn sc-btn-go" id="br-adjudication-refresh" onclick="ScopeDebug.refreshBallisticAdjudication(true)">只读重算裁决</button>
+              <button class="sc-btn" id="br-adjudication-export" onclick="ScopeDebug.exportBallisticAdjudicationCsv()">导出裁决CSV</button>
+            </div>
+          </div>
+
+          <div class="sc-result sc-adjudication-summary">
+            <div class="sc-metric"><span class="sc-label">正式案例 / 可裁决</span><span class="sc-value" id="br-adjudication-cases">--</span></div>
+            <div class="sc-metric"><span class="sc-label">当前 C 更近</span><span class="sc-value sc-winner-c" id="br-adjudication-c-wins">--</span></div>
+            <div class="sc-metric"><span class="sc-label">外部板更近</span><span class="sc-value sc-winner-device" id="br-adjudication-device-wins">--</span></div>
+            <div class="sc-metric"><span class="sc-label">持平</span><span class="sc-value" id="br-adjudication-ties">--</span></div>
+            <div class="sc-metric"><span class="sc-label">发生纵向回绕</span><span class="sc-value" id="br-adjudication-wraps">--</span></div>
+            <div class="sc-metric"><span class="sc-label">C 纵向 MAE</span><span class="sc-value" id="br-adjudication-c-mae">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">外板纵向 MAE</span><span class="sc-value" id="br-adjudication-device-mae">--</span><span class="sc-unit">mm</span></div>
+            <div class="sc-metric"><span class="sc-label">本次设备 I/O</span><span class="sc-value sc-value-note" id="br-adjudication-io">0次/只读</span></div>
+          </div>
+          <div class="sc-closure-conclusion sc-adjudication-conclusion" id="br-adjudication-conclusion">打开页签后自动读取本地裁决缓存。</div>
+          <div class="sc-note sc-closure-warning">⚠ 这里判定的是“谁更接近独立 py_ballisticcalc RK4 软件参考”，不是实弹真值。最终物理正确性仍需靶纸落点中心、真实初速和同步环境测量。</div>
+
+          <div class="sc-closure-table-wrap">
+            <table class="sc-closure-table sc-adjudication-table">
+              <thead><tr>
+                <th>#</th><th>模型 / 工况</th><th>距离 / 倾角</th><th>外板原始 V / Y</th><th>外板解回绕</th>
+                <th>外板落点 H/V</th><th>当前 C 落点 H/V</th><th>RK4 落点 H/V</th><th>C 落点误差</th><th>外板落点误差</th><th>软件参考裁决</th><th>详情</th>
+              </tr></thead>
+              <tbody id="br-adjudication-tbody"><tr><td colspan="12" class="sc-table-empty">打开本页签后自动只读裁决52条缓存</td></tr></tbody>
+            </table>
+          </div>
+          <div class="sc-frameinfo sc-closure-detail sc-adjudication-detail" id="br-adjudication-detail">点击“详情”查看完整52B TX、23B RX、回绕候选来源、显示映射残差与裁决理由；详情仍然只读。</div>
+        </section>
+      </div>
+
+      <div class="sc-ballistic-tab-panel" id="bp-tab-panel-external-model" role="tabpanel" aria-labelledby="bp-tab-external-model" hidden>
+        <section class="sc-ballistic-external-model">
+          <div class="sc-section-head sc-closure-head">
+            <div>
+              <h4>外部弹道板黑盒响应模型｜正式缓存构建</h4>
+              <div class="sc-subtitle">独立于本地 C：相同 52B 量化输入精确命中；只有同一外板参数签名且射程被样本夹住时才插值。未覆盖就拒绝预测并提示增量采集。</div>
+            </div>
+            <div class="sc-actions sc-closure-toolbar">
+              <label>模型 <select id="br-external-model-filter" onchange="ScopeDebug.renderExternalBoardModelTable()"><option value="ALL">全部</option><option value="G1">G1</option><option value="G7">G7</option></select></label>
+              <button class="sc-btn sc-btn-go" id="br-external-model-refresh" onclick="ScopeDebug.refreshExternalBoardModel(true)">只读重建模型</button>
+              <button class="sc-btn" id="br-external-model-predict" onclick="ScopeDebug.predictExternalBoardModel()">按当前参数预测外板</button>
+            </div>
+          </div>
+          <div class="sc-result sc-external-model-summary">
+            <div class="sc-metric"><span class="sc-label">正式样本</span><span class="sc-value" id="br-external-model-samples">--</span></div>
+            <div class="sc-metric"><span class="sc-label">精确输入键</span><span class="sc-value" id="br-external-model-exact">--</span></div>
+            <div class="sc-metric"><span class="sc-label">可插值曲线</span><span class="sc-value" id="br-external-model-curves">--</span></div>
+            <div class="sc-metric"><span class="sc-label">模型版本</span><span class="sc-value sc-value-note" id="br-external-model-version">--</span></div>
+            <div class="sc-metric"><span class="sc-label">本次设备 I/O</span><span class="sc-value sc-value-note" id="br-external-model-io">0次/只读</span></div>
+          </div>
+          <div class="sc-frameinfo sc-closure-detail" id="br-external-model-prediction">先加载模型；当前参数预测只读缓存，不会发送外板请求。</div>
+          <div class="sc-closure-table-wrap"><table class="sc-closure-table"><thead><tr><th>案例</th><th>模型</th><th>射程/工况</th><th>外板协议 H/V</th><th>外板落点 H/V（右+/上+）</th><th>显示 X/Y（原始）</th><th>H/V 回绕</th><th>TX/RX证据</th></tr></thead><tbody id="br-external-model-tbody"><tr><td colspan="8" class="sc-table-empty">打开页签后从正式缓存只读建立外板模型</td></tr></tbody></table></div>
+          <div class="sc-note sc-closure-warning">边界：这是外部板的已观测响应模型，不是外板内部算法源码，也不是实弹真值；未覆盖的参数组合必须通过 N32 透传增量采集后才会纳入模型。</div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- 原始收发日志 -->
+  <section class="sc-card sc-log-card">
+    <div class="sc-card-head">
+      <h3>📜 收发日志</h3>
+      <button class="sc-btn" onclick="ScopeDebug.clearLog()">清空</button>
+    </div>
+    <div class="sc-log" id="sc-log"></div>
+  </section>
+</div>
+
+<style>
+.scope-debug-page { padding:16px; height:100%; overflow:auto; color:var(--text-color); }
+.sc-topbar { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding:12px 16px;
+  background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; }
+.sc-conn { display:flex; align-items:center; gap:8px; font-weight:600; }
+.sc-dot { width:10px; height:10px; border-radius:50%; background:#9ca3af; display:inline-block; }
+.sc-dot.on { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+.sc-hint { color:var(--text-muted); font-size:12px; margin-left:auto; }
+.sc-btn { background:var(--input-bg); color:var(--text-color); border:1px solid var(--border-color);
+  padding:7px 14px; border-radius:7px; cursor:pointer; font-size:13px; transition:all .15s; }
+.sc-btn:hover { border-color:var(--accent); }
+.sc-btn-ble { background:#3b82f6; color:#fff; border:none; }
+.sc-btn-go { background:var(--accent,#22c55e); color:var(--text-on-accent,#fff); border:none; }
+.sc-btn-mini { padding:5px 9px; font-size:12px; }
+.sc-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.sc-card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:10px; padding:14px 16px; }
+.sc-card-wide { grid-column:1 / -1; }
+.sc-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.sc-card-head h3 { margin:0; font-size:15px; }
+.sc-subtitle { margin-top:4px; color:var(--text-muted); font-size:12px; line-height:1.35; }
+.sc-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.sc-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+.sc-metric { background:var(--input-bg); border:1px solid var(--border-color); border-radius:8px;
+  padding:10px 12px; display:flex; flex-direction:column; }
+.sc-label { font-size:11px; color:var(--text-muted); }
+.sc-value { font-size:20px; font-weight:700; line-height:1.3; }
+.sc-unit { font-size:11px; color:var(--text-muted); }
+.sc-param-section { border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:12px; }
+.sc-split { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:12px; margin-bottom:12px; align-items:start; }
+.sc-panel { border:1px solid var(--border-color); border-radius:8px; padding:12px; min-width:0; }
+.sc-panel-narrow { max-width:360px; }
+.sc-section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.sc-section-head h4 { margin:0; font-size:13px; color:var(--text-color); }
+.sc-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+.sc-form-single { grid-template-columns:1fr; }
+.sc-form label { display:flex; flex-direction:column; font-size:12px; color:var(--text-muted); gap:4px; }
+.sc-field-head { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:18px; }
+.sc-source { border:1px solid var(--border-color); border-radius:999px; padding:1px 6px; font-size:10px; line-height:1.4; white-space:nowrap; }
+.sc-source-auto { color:#86efac; border-color:rgba(34,197,94,.5); }
+.sc-source-manual { color:#fcd34d; border-color:rgba(245,158,11,.55); }
+.sc-source-calib { color:#93c5fd; border-color:rgba(59,130,246,.55); }
+.sc-source-pending { color:#c4b5fd; border-color:rgba(139,92,246,.55); }
+.sc-form input, .sc-form select { background:var(--input-bg); color:var(--text-color);
+  border:1px solid var(--border-color); border-radius:6px; padding:6px 8px; font-size:13px; }
+.sc-result { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-bottom:10px; }
+.sc-result-compact { grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); margin-bottom:0; }
+.sc-ballistic-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.sc-ballistic-panel, .sc-ballistic-compare, .sc-ballistic-cache, .sc-ballistic-regression { border:1px solid var(--border-color); border-radius:9px; padding:12px; min-width:0; }
+.sc-ballistic-local { border-color:rgba(34,197,94,.45); }
+.sc-ballistic-device { border-color:rgba(59,130,246,.5); }
+.sc-ballistic-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.sc-ballistic-frame + .sc-ballistic-frame { margin-top:4px; }
+.sc-ballistic-compare { margin-top:12px; background:rgba(148,163,184,.06); }
+.sc-ballistic-deltas { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.sc-ballistic-cache { margin-top:12px; border-color:rgba(59,130,246,.45); background:rgba(59,130,246,.045); }
+.sc-ballistic-cache-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.sc-ballistic-regression { margin-top:12px; border-color:rgba(245,158,11,.45); background:rgba(245,158,11,.05); }
+.sc-ballistic-reg-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.sc-ballistic-tabs { display:flex; gap:6px; margin:2px 0 14px; padding:4px; width:max-content; max-width:100%; background:var(--input-bg); border:1px solid var(--border-color); border-radius:9px; }
+.sc-ballistic-tab { border:0; border-radius:6px; padding:7px 14px; color:var(--text-muted); background:transparent; cursor:pointer; font-size:13px; }
+.sc-ballistic-tab:hover { color:var(--text-color); }
+.sc-ballistic-tab.active { color:#fff; background:#2563eb; box-shadow:0 2px 8px rgba(37,99,235,.25); }
+.sc-tab-count { display:inline-block; min-width:19px; margin-left:4px; padding:0 5px; border-radius:999px; background:rgba(255,255,255,.16); font-size:10px; line-height:18px; }
+.sc-ballistic-tab-panel[hidden] { display:none !important; }
+.sc-ballistic-closure { border:1px solid rgba(59,130,246,.45); border-radius:9px; padding:12px; min-width:0; background:rgba(59,130,246,.035); }
+.sc-ballistic-device-cache-workbench { border:1px solid rgba(14,165,233,.5); border-radius:9px; padding:12px; min-width:0; background:rgba(14,165,233,.035); }
+.sc-ballistic-adjudication { border:1px solid rgba(168,85,247,.5); border-radius:9px; padding:12px; min-width:0; background:rgba(168,85,247,.035); }
+.sc-ballistic-external-model { border:1px solid rgba(20,184,166,.55); border-radius:9px; padding:12px; min-width:0; background:rgba(20,184,166,.035); }
+.sc-closure-head { align-items:flex-start; }
+.sc-closure-toolbar label { display:flex; align-items:center; gap:5px; color:var(--text-muted); font-size:11px; }
+.sc-closure-toolbar select { min-width:88px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; color:var(--text-color); background:var(--input-bg); }
+.sc-closure-summary { grid-template-columns:repeat(6,minmax(120px,1fr)); }
+.sc-device-cache-summary { grid-template-columns:repeat(4,minmax(125px,1fr)); }
+.sc-adjudication-summary { grid-template-columns:repeat(4,minmax(125px,1fr)); }
+.sc-adjudication-conclusion { border-left-color:#a855f7; background:rgba(168,85,247,.09); }
+.sc-adjudication-table { min-width:1760px; }
+.sc-adjudication-detail { max-height:520px; line-height:1.55; }
+.sc-winner-c { color:#86efac; }
+.sc-winner-device { color:#fcd34d; }
+.sc-winner-tie { color:#c4b5fd; }
+.sc-device-cache-contract { margin:8px 0 10px; padding:8px 10px; border:1px solid rgba(14,165,233,.4); border-radius:6px; color:#7dd3fc; background:rgba(14,165,233,.055); }
+.sc-closure-conclusion { margin:8px 0; padding:10px 12px; border-left:3px solid #3b82f6; border-radius:5px; background:rgba(59,130,246,.09); color:var(--text-color); font-size:12px; line-height:1.6; }
+.sc-closure-warning { margin:8px 0 10px; padding:8px 10px; border:1px solid rgba(245,158,11,.4); border-radius:6px; color:#fcd34d; background:rgba(245,158,11,.055); }
+.sc-closure-table-wrap { max-height:620px; overflow:auto; border:1px solid var(--border-color); border-radius:8px; background:var(--card-bg); }
+.sc-closure-table { width:100%; min-width:1480px; border-collapse:separate; border-spacing:0; font-size:11px; font-variant-numeric:tabular-nums; }
+.sc-device-cache-table { min-width:1280px; }
+.sc-device-cache-table small { display:block; margin-top:2px; color:var(--text-muted); font-size:10px; line-height:1.35; }
+.sc-closure-table th, .sc-closure-table td { padding:7px 8px; border-right:1px solid var(--border-color); border-bottom:1px solid var(--border-color); text-align:center; white-space:nowrap; }
+.sc-closure-table th { position:sticky; top:0; z-index:3; color:var(--text-muted); background:var(--input-bg); font-weight:600; line-height:1.45; }
+.sc-closure-table tbody tr:hover td { background:rgba(59,130,246,.07); }
+.sc-closure-table td:nth-child(1), .sc-closure-table th:nth-child(1) { position:sticky; left:0; z-index:2; background:var(--card-bg); }
+.sc-closure-table th:nth-child(1) { z-index:4; background:var(--input-bg); }
+.sc-table-value { font-family:Consolas,monospace; line-height:1.5; }
+.sc-table-value small { display:block; color:var(--text-muted); font-size:10px; }
+.sc-table-ok { color:#86efac; font-weight:700; }
+.sc-table-warn { color:#fcd34d; font-weight:700; }
+.sc-table-empty { padding:26px !important; color:var(--text-muted); }
+.sc-closure-detail { margin-top:10px; padding:10px; min-height:38px; max-height:240px; overflow:auto; white-space:pre-wrap; border:1px solid var(--border-color); border-radius:7px; background:var(--input-bg); }
+.sc-device-cache-detail { max-height:480px; line-height:1.55; }
+.sc-cache-chain { color:#86efac; font-weight:700; }
+.sc-cache-direct { color:#fcd34d; font-weight:700; }
+.sc-regression-worst { font-family:Consolas,monospace; font-size:11px; color:var(--text-muted); line-height:1.45; white-space:pre-wrap; word-break:break-word; margin:8px 0; }
+.sc-value-note { font-size:12px; line-height:26px; color:var(--text-muted); white-space:nowrap; }
+.sc-compare-state { border:1px solid var(--border-color); border-radius:999px; padding:2px 8px; font-size:11px; color:var(--text-muted); }
+.sc-compare-state.ready { color:#86efac; border-color:rgba(34,197,94,.5); }
+.sc-compare-state.mismatch { color:#fcd34d; border-color:rgba(245,158,11,.55); }
+.sc-sensor-grid, .sc-resource-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; margin:10px 0; }
+.sc-lcd-diagnostic { margin-top:12px; padding:12px; border:1px solid rgba(14,165,233,.45); border-radius:9px; background:rgba(14,165,233,.035); }
+.sc-lcd-diag-summary { grid-template-columns:repeat(7,minmax(105px,1fr)); }
+.sc-lcd-state { margin-top:4px; font-size:14px; line-height:1.35; }
+.sc-state-ok { color:#86efac; }
+.sc-state-fail { color:#fca5a5; }
+.sc-state-unknown { color:#fcd34d; }
+.sc-state-busy { color:#7dd3fc; }
+.sc-lcd-diag-evidence { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 14px; margin-top:8px; padding:10px 12px; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); }
+.sc-lcd-diag-evidence div { display:grid; grid-template-columns:minmax(150px,.55fr) minmax(0,1fr); gap:8px; align-items:start; font-size:11px; }
+.sc-lcd-diag-evidence span { color:var(--text-muted); }
+.sc-lcd-diag-evidence b { color:var(--text-color); font-family:Consolas,monospace; font-weight:600; word-break:break-all; }
+.sc-lcd-boundary { padding:9px 10px; border:1px solid rgba(245,158,11,.4); border-radius:7px; color:#fcd34d; background:rgba(245,158,11,.055); }
+.sc-lcd-diag-frame { margin-top:7px; }
+.sc-mini-card { background:var(--input-bg); border:1px solid var(--border-color); border-radius:8px; padding:10px 12px; min-width:0; }
+.sc-mini-title { font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-color); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sc-chip-tag { font-size:10px; font-weight:600; border:1px solid rgba(148,163,184,.45); color:var(--text-muted); border-radius:999px; padding:1px 6px; }
+.sc-chip-write { border-color:rgba(59,130,246,.55); color:#93c5fd; }
+.sc-mini-rows { display:grid; gap:6px; }
+.sc-mini-rows div { display:grid; grid-template-columns:92px minmax(0,1fr); gap:8px; align-items:start; font-size:12px; }
+.sc-mini-rows span { color:var(--text-muted); }
+.sc-mini-rows b { color:var(--text-color); font-weight:600; word-break:break-word; font-family:Consolas,monospace; }
+.sc-frameinfo { font-family:Consolas,monospace; font-size:11px; color:var(--text-muted); word-break:break-all; min-height:16px; }
+.sc-note { margin-top:8px; color:var(--text-muted); font-size:11px; line-height:1.4; }
+.sc-log-card { margin-bottom:16px; }
+.sc-log { font-family:Consolas,monospace; font-size:12px; background:#0b1220; color:#cbd5e1;
+  border-radius:8px; padding:10px; height:160px; overflow:auto; white-space:pre-wrap; }
+.sc-log .tx { color:#7dd3fc; }
+.sc-log .rx { color:#86efac; }
+.sc-log .err { color:#fca5a5; }
+@media (max-width: 900px) {
+  .sc-grid { grid-template-columns:1fr; }
+  .sc-card-head { align-items:flex-start; flex-direction:column; }
+  .sc-topbar { align-items:flex-start; flex-wrap:wrap; }
+  .sc-hint { margin-left:0; width:100%; }
+  .sc-split { grid-template-columns:1fr; }
+  .sc-panel-narrow { max-width:none; }
+  .sc-ballistic-results { grid-template-columns:1fr; }
+  .sc-ballistic-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-ballistic-deltas { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-ballistic-cache-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-ballistic-reg-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-closure-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-device-cache-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-adjudication-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-lcd-diag-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sc-lcd-diag-evidence { grid-template-columns:1fr; }
+  .sc-closure-head { display:block; }
+  .sc-closure-toolbar { justify-content:flex-start; margin-top:10px; }
+}
+</style>
+
+<script>
+window.ScopeDebug = {
+    _ballisticResults: { local: null, device: null },
+    _ballisticCompareBusy: false,
+    _ballisticDeviceBusy: false,
+    _ballisticRegressionBusy: false,
+    _ballisticCacheBusy: false,
+    _ballisticDeviceCacheRows: [],
+    _ballisticDeviceCacheFilteredRows: [],
+    _ballisticDeviceCacheSummary: null,
+    _ballisticClosureBusy: false,
+    _ballisticClosureRows: [],
+    _ballisticClosureSummary: null,
+    _ballisticClosureFilteredRows: [],
+    _ballisticAdjudicationBusy: false,
+    _ballisticAdjudicationRows: [],
+    _ballisticAdjudicationSummary: null,
+    _ballisticAdjudicationFilteredRows: [],
+    _externalBoardModelBusy: false,
+    _externalBoardModelSummary: null,
+    _externalBoardModelRows: [],
+    _lcdDiagnosticBusy: false,
+
+    _api() {
+        return window.pywebview?.api || window.parent?.pywebview?.api || window.top?.pywebview?.api || null;
+    },
+
+    // 统一调用：优先用全局 API.call (pywebview 缺方法时自动回退 HTTP /api/call)。
+    async _call(method, ...args) {
+        if (window.API && typeof window.API.call === 'function') {
+            return await window.API.call(method, ...args);
+        }
+        if (window.parent && window.parent.API && typeof window.parent.API.call === 'function') {
+            return await window.parent.API.call(method, ...args);
+        }
+        // 最后兜底：直接打 HTTP
+        const base = (window.location && /^https?:$/.test(window.location.protocol))
+            ? window.location.origin : 'http://127.0.0.1:8766';
+        const resp = await fetch(base + '/api/call', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ method, params: args || [] })
+        });
+        return await resp.json();
+    },
+
+    async init() {
+        this.log('SYS', '枪瞄调试页面就绪');
+        // 同步当前连接状态
+        try {
+            const st = await this._call('debug_get_status');
+            if (st && st.connected) {
+                this._setConnected(true, st.name || st.port || '已连接');
+            }
+        } catch (e) { /* ignore */ }
+        // 页面初始化和设备缓存均只读本地状态/证据。实机状态仅由用户显式点击“刷新全部状态”读取。
+        await this.refreshBallisticDeviceCache(false);
+    },
+
+    async switchBallisticTab(tab) {
+        const selected = ['single', 'device-cache', 'closure', 'adjudication', 'external-model'].includes(tab) ? tab : 'single';
+        for (const name of ['single', 'device-cache', 'closure', 'adjudication', 'external-model']) {
+            const button = document.getElementById('bp-tab-' + name);
+            const panel = document.getElementById('bp-tab-panel-' + name);
+            const active = name === selected;
+            if (button) {
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-selected', active ? 'true' : 'false');
+            }
+            if (panel) panel.hidden = !active;
+        }
+        if (selected === 'closure' && this._ballisticClosureRows.length === 0 && !this._ballisticClosureBusy) {
+            await this.refreshBallisticClosure(false);
+        }
+        if (selected === 'device-cache' && this._ballisticDeviceCacheRows.length === 0 && !this._ballisticCacheBusy) {
+            await this.refreshBallisticDeviceCache(false);
+        }
+        if (selected === 'adjudication' && this._ballisticAdjudicationRows.length === 0 && !this._ballisticAdjudicationBusy) {
+            await this.refreshBallisticAdjudication(false);
+        }
+        if (selected === 'external-model' && this._externalBoardModelRows.length === 0 && !this._externalBoardModelBusy) {
+            await this.refreshExternalBoardModel(false);
+        }
+    },
+
+    async openBallisticDeviceCache() {
+        await this.switchBallisticTab('device-cache');
+        document.getElementById('bp-tab-device-cache')?.scrollIntoView({block:'nearest', inline:'nearest'});
+    },
+
+    async deactivate() { /* 离开页面，无需特殊清理 */ },
+
+    _setConnected(on, text) {
+        const dot = document.getElementById('sc-conn-dot');
+        const txt = document.getElementById('sc-conn-text');
+        if (dot) dot.classList.toggle('on', !!on);
+        if (txt) txt.textContent = text || (on ? '已连接' : '未连接');
+    },
+
+    log(kind, msg) {
+        const el = document.getElementById('sc-log');
+        if (!el) return;
+        const t = new Date().toLocaleTimeString();
+        const cls = kind === 'TX' ? 'tx' : kind === 'RX' ? 'rx' : kind === 'ERR' ? 'err' : '';
+        el.innerHTML += `<div class="${cls}">[${t}] ${kind}: ${msg}</div>`;
+        el.scrollTop = el.scrollHeight;
+    },
+
+    clearLog() { const el = document.getElementById('sc-log'); if (el) el.innerHTML = ''; },
+
+    async connect() {
+        this._setConnected(false, '扫描中...');
+        this.log('SYS', '快速扫描 BLE 设备(目标出现即停止，最长2.5s)...');
+        try {
+            let address = null;
+            const listed = await this._call('debug_list_ble_ports', 2.5);
+            const ports = (listed && listed.ports) || [];
+            const transparent = ports.filter(p => p.transparent);
+            if (transparent.length === 0) {
+                this._setConnected(false, '未发现模块');
+                this.log('ERR', `未发现透传模块(★)，扫到 ${ports.length} 个其它设备。确认板子上电/广播，可再点一次。`);
+                return;
+            }
+            if (transparent.length === 1) {
+                address = transparent[0].address;
+                this.log('SYS', `锁定 ${transparent[0].name} [${address}]`);
+            } else {
+                const list = transparent.map((p, i) => `${i+1}. ${p.name||'(无名)'} [${p.address}] RSSI=${p.rssi}`).join('\n');
+                const input = prompt(`多个透传模块，选择 (1-${transparent.length}):\n\n${list}`, '1');
+                if (!input) { this._setConnected(false); return; }
+                const idx = parseInt(input) - 1;
+                if (isNaN(idx) || idx < 0 || idx >= transparent.length) { this.log('ERR', '无效选择'); this._setConnected(false); return; }
+                address = transparent[idx].address;
+            }
+            this._setConnected(false, '连接中...');
+            this.log('SYS', `连接 ${address}...`);
+            const r = await this._call('debug_connect_ble', address, null, true);
+            if (r && r.success) {
+                this._setConnected(true, r.port || '已连接');
+                this.log('SYS', `✓ 已连接 ${r.port || ''} (${r.connect_strategy || 'unknown'}, ${r.connect_elapsed_ms || 0}ms)`);
+                await this.refreshLiveStatus(false);
+            } else {
+                this._setConnected(false);
+                this.log('ERR', (r && r.error) || '连接失败');
+            }
+        } catch (e) {
+            this._setConnected(false);
+            this.log('ERR', e.message || e);
+        }
+    },
+
+    async disconnect() {
+        try { await this._call('debug_disconnect'); } catch (e) {}
+        this._setConnected(false);
+        this.log('SYS', '已断开');
+    },
+
+    async readSensor() {
+        this.log('SYS', '读取传感器...');
+        try {
+            const r = await this._call('scope_read_sensor');
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                const s = r.sensor;
+                document.getElementById('sc-altitude').textContent = s.altitude_m.toFixed(1);
+                document.getElementById('sc-temp').textContent = s.temperature_c;
+                document.getElementById('sc-humid').textContent = s.humidity_pct.toFixed(1);
+                document.getElementById('sc-press').textContent = s.pressure_pa;
+                document.getElementById('sc-sensor-frame').textContent = 'RX: ' + (r.rx || '');
+                this._setInput('bp-altitude', s.altitude_m, 1);
+                this._setInput('bp-temp', s.temperature_c, 1);
+                this._setInput('bp-humid', s.humidity_pct, 1);
+                this._setInput('bp-press', s.pressure_pa, 0);
+                if (r.rx) this.log('RX', r.rx);
+                this.log('SYS', '已回填弹道环境参数');
+            } else {
+                document.getElementById('sc-sensor-frame').textContent = (r && r.error) || '失败';
+                this.log('ERR', `${(r && r.error) || '失败'}${r && r.raw ? ' raw=' + r.raw : ''}`);
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async listenMeasurement() {
+        this.log('SYS', '监听测量结果(请在设备上触发一次测距)...');
+        try {
+            const r = await this._call('scope_read_measurement', 5.0);
+            this._renderMeasurement(r, '监听测距');
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async refreshLiveStatus(verbose=true) {
+        if (this._refreshingLiveStatus) return;
+        this._refreshingLiveStatus = true;
+        try {
+            if (verbose) this.log('SYS', '刷新姿态/资源状态...');
+            await this.readSystemStatus();
+            await this.readAttitudeDiag();
+            await this.readAttitudeCal();
+            await this.readResourceStatus();
+        } finally {
+            this._refreshingLiveStatus = false;
+        }
+    },
+
+    async triggerMeasurement() {
+        this.log('SYS', '主动触发测距并等待结果...');
+        try {
+            const r = await this._call('scope_trigger_measurement', 6.0);
+            this._renderMeasurement(r, '主动触发');
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    _renderMeasurement(r, label) {
+        if (r && r.tx) this.log('TX', r.tx);
+        if (r && r.trigger_rx) this.log('RX', 'trigger=' + r.trigger_rx);
+        if (r && r.success) {
+            const m = r.measurement || {};
+            document.getElementById('sc-distance').textContent = this._fmt(m.distance_m, 2);
+            document.getElementById('sc-battery').textContent = m.battery ?? '--';
+            document.getElementById('sc-wind').textContent = m.wind_correction_px ?? '--';
+            document.getElementById('sc-pitch').textContent = m.pitch_correction_px ?? '--';
+            document.getElementById('sc-drop').textContent = this._fmt(m.drop_distance_m, 2);
+            document.getElementById('sc-vdrop').textContent = this._fmt(m.vertical_drop_m, 2);
+            document.getElementById('sc-meas-frame').textContent = `${label} RX: ${r.rx || ''}`;
+            this._setInput('bp-range', m.distance_m, 2);
+            if (r.rx) this.log('RX', r.rx);
+            this.log('SYS', '已回填弹道射程参数');
+        } else {
+            const stageMap = {
+                trigger_no_ack: '触发未确认',
+                trigger_rejected: '触发被拒绝',
+                trigger_exception: '触发异常',
+                disconnected_after_trigger: '触发后断连',
+                measurement_no_reply: '已触发，无测距回包',
+                device_failed: '设备返回测距失败'
+            };
+            const stageText = stageMap[(r && r.stage) || ''] || '测距失败';
+            let detail = `${label}: ${stageText} - ${(r && r.error) || '失败'}`;
+            if (r && r.measurement) detail += ` measurement=${JSON.stringify(r.measurement)}`;
+            if (r && r.raw) detail += ' RAW: ' + r.raw;
+            document.getElementById('sc-meas-frame').textContent = detail;
+            this.log('ERR', detail);
+        }
+    },
+
+    _num(id, def) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? def : v; },
+
+    _setInput(id, value, digits) {
+        const el = document.getElementById(id);
+        const n = Number(value);
+        if (!el || !Number.isFinite(n)) return;
+        el.value = digits === 0 ? String(Math.round(n)) : n.toFixed(digits);
+    },
+
+    _setSelect(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = String(value);
+    },
+
+    _attitudeCalValues() {
+        return {
+            angle: this._num('att-cal-angle', 0),
+            coeffs: [
+                this._num('att-c0', 0),
+                this._num('att-c1', 0),
+                this._num('att-c2', 0),
+                this._num('att-c3', 0)
+            ],
+            fit: document.getElementById('att-fit-enabled')?.value === '1'
+        };
+    },
+
+    zeroQmiAngleFromCurrent() {
+        const raw = document.getElementById('att-corrected')?.textContent || '';
+        const value = parseFloat(raw);
+        if (!Number.isFinite(value)) {
+            this.log('ERR', '当前没有QMI8658修正角，先读取姿态总览或三芯片诊断');
+            return;
+        }
+        this._setInput('att-cal-angle', value, 2);
+        this.log('SYS', `已把当前QMI8658修正角 ${value.toFixed(2)}° 填入零偏输入，尚未写入固件`);
+    },
+
+    _renderSystemStatus(data, source) {
+        const s = data || {};
+        const att = s.attitude || s.system_status || s;
+        document.getElementById('att-system-state').textContent = s.mode || s.state || s.status || (s.success === false ? 'ERR' : 'OK');
+        document.getElementById('att-imu-state').textContent = att.imu_state ?? att.qmi_state ?? att.imu_ok ?? '--';
+        document.getElementById('att-mag-state').textContent = att.angle_source_text ?? att.mag_state ?? att.qmc_valid_raw ?? '--';
+        document.getElementById('att-qmi-pitch').textContent = this._fmt(att.pitch_deg ?? att.qmi_pitch_deg, 2);
+        document.getElementById('att-qmi-roll').textContent = this._fmt(att.roll_deg ?? att.qmi_roll_deg, 2);
+        document.getElementById('att-heading').textContent = this._fmt(att.yaw_deg ?? att.qmc_heading_deg, 2);
+        document.getElementById('att-raw-angle').textContent = this._fmt(att.pitch_deg ?? att.raw_angle_deg ?? att.angle_deg ?? att.qmi_pitch_deg, 2);
+        document.getElementById('att-corrected').textContent = this._fmt(att.corrected_angle_deg ?? att.pitch_corrected_deg ?? att.angle_corrected_deg ?? att.pitch_deg, 2);
+        document.getElementById('sc-att-frame').textContent = source || '';
+    },
+
+    _renderAttitudeDiag(data, source) {
+        const d = data || {};
+        document.getElementById('att-qmi-pitch').textContent = this._fmt(d.qmi_pitch_deg ?? d.pitch_deg, 2);
+        document.getElementById('att-qmi-roll').textContent = this._fmt(d.qmi_roll_deg ?? d.roll_deg, 2);
+        document.getElementById('att-heading').textContent = this._fmt(d.qmc_heading_xy_deg ?? d.qmc_heading_deg ?? d.mmc_heading_deg ?? d.heading_deg, 2);
+        document.getElementById('att-corrected').textContent = this._fmt(d.qmi_corrected_pitch_deg ?? d.corrected_angle_deg ?? d.pitch_corrected_deg, 2);
+        document.getElementById('att-raw-angle').textContent = this._fmt(d.qmi_acc_pitch_deg ?? d.raw_angle_deg ?? d.qmi_pitch_deg ?? d.pitch_deg, 2);
+        document.getElementById('att-imu-state').textContent = d.qmi_state ?? d.imu_state ?? d.imu_ok ?? '--';
+        const f = d.flags_detail || {};
+        document.getElementById('att-mag-state').textContent = `${d.angle_source_text ?? '--'} qmc=${d.qmc_valid_raw ?? (f.qmc_valid ? 1 : 0)}`;
+        document.getElementById('sc-att-frame').textContent = source || '';
+        this._renderSensorVectors(d);
+    },
+
+    _axisText(v, digits = 3) {
+        if (!v) return '--';
+        return `x=${this._fmt(v.x, digits)} y=${this._fmt(v.y, digits)} z=${this._fmt(v.z, digits)}`;
+    },
+
+    _renderSensorVectors(d) {
+        const mc = d.mc3416 || {};
+        const qmi = d.qmi8658 || {};
+        const qmiAcc = qmi.acc || {};
+        const qmc = d.qmc6309 || {};
+        const set = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value ?? '--';
+        };
+        set('att-mc-raw', this._axisText(mc.raw || d.mc_raw, 0));
+        set('att-mc-g', this._axisText(mc.g || d.mc_g, 3));
+        set('att-mc-angle', `P=${this._fmt(mc.pitch_deg ?? d.mc_pitch_deg, 2)} R=${this._fmt(mc.roll_deg ?? d.mc_roll_deg, 2)}`);
+        set('att-qmi-raw', this._axisText(qmiAcc.raw || d.qmi_acc_raw, 0));
+        set('att-qmi-g', this._axisText(qmiAcc.g || d.qmi_acc_g, 3));
+        set('att-qmi-norm', this._axisText(qmiAcc.norm || d.qmi_acc_norm, 3));
+        set('att-qmi-acc-angle', `P=${this._fmt(qmiAcc.pitch_deg ?? d.qmi_acc_pitch_deg, 2)} R=${this._fmt(qmiAcc.roll_deg ?? d.qmi_acc_roll_deg, 2)}`);
+        set('att-qmi-fusion', `P=${this._fmt(d.qmi_pitch_deg, 2)} R=${this._fmt(d.qmi_roll_deg, 2)} Y=${this._fmt(d.qmi_yaw_deg, 2)}`);
+        set('att-qmc-raw', this._axisText(qmc.raw || d.qmc_raw, 0));
+        set('att-qmc-norm', this._axisText(qmc.norm || d.qmc_norm, 3));
+        set('att-qmc-heading', `XY=${this._fmt(qmc.heading_xy_deg ?? d.qmc_heading_xy_deg, 2)} existing=${this._fmt(qmc.heading_existing_deg ?? d.qmc_heading_deg, 2)}`);
+        set('att-qmc-valid', d.qmc_valid_raw ?? d.flags_detail?.qmc_valid ?? '--');
+    },
+
+    _renderAttitudeCal(data, source) {
+        const c = data || {};
+        const coeffs = Array.isArray(c.coeffs) ? c.coeffs : [0, 0, 0, 0];
+        this._setInput('att-cal-angle', c.cal_angle_deg ?? 0, 2);
+        this._setSelect('att-fit-enabled', c.fit_enabled ? 1 : 0);
+        this._setInput('att-c0', coeffs[0] ?? 0, 6);
+        this._setInput('att-c1', coeffs[1] ?? 0, 6);
+        this._setInput('att-c2', coeffs[2] ?? 0, 6);
+        this._setInput('att-c3', coeffs[3] ?? 0, 6);
+        document.getElementById('sc-att-frame').textContent = source || '';
+    },
+
+    async readSystemStatus() {
+        this.log('SYS', '读取W515姿态总览(QMI8658/QMC6309汇总)...');
+        try {
+            const r = await this._call('scope_read_system_status', 1.5);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderSystemStatus(r.system_status || r, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+            } else {
+                document.getElementById('sc-att-frame').textContent = (r && r.error) || 'W515姿态总览读取失败';
+                this.log('ERR', (r && r.error) || 'W515姿态总览读取失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async readAttitudeDiag() {
+        this.log('SYS', '读取W515三芯片诊断(MC3416/QMI8658/QMC6309)...');
+        try {
+            const r = await this._call('scope_read_attitude_diag', 1.5);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderAttitudeDiag(r.attitude_diag || r, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+            } else {
+                document.getElementById('sc-att-frame').textContent = (r && r.error) || '三芯片姿态诊断读取失败';
+                this.log('ERR', (r && r.error) || '三芯片姿态诊断读取失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async readAttitudeCal() {
+        this.log('SYS', '读取QMI8658角度校准...');
+        try {
+            const r = await this._call('scope_read_attitude_cal', 1.5);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderAttitudeCal(r.attitude_cal || r, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+            } else {
+                document.getElementById('sc-att-frame').textContent = (r && r.error) || 'QMI8658校准读取失败';
+                this.log('ERR', (r && r.error) || 'QMI8658校准读取失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async writeAttitudeCal(save) {
+        const c = this._attitudeCalValues();
+        this.log('SYS', `写入QMI8658校准 angle=${c.angle} fit=${c.fit ? 1 : 0} save=${save ? 1 : 0}`);
+        try {
+            const r = await this._call('scope_write_attitude_cal', c.angle, c.coeffs, c.fit, 1.5);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderAttitudeCal(r.attitude_cal || { cal_angle_deg: c.angle, coeffs: c.coeffs, fit_enabled: c.fit }, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+                this.log('SYS', save ? 'QMI8658校准已写入，固件保存位按接口返回为准' : 'QMI8658校准已写入');
+            } else {
+                document.getElementById('sc-att-frame').textContent = (r && r.error) || 'QMI8658校准写入失败';
+                this.log('ERR', (r && r.error) || 'QMI8658校准写入失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    _resourceSetting() {
+        const backlight = parseInt(document.getElementById('rs-backlight').value, 10);
+        const brightness = Math.max(0, Math.min(99, parseInt(document.getElementById('rs-brightness').value, 10) || 0));
+        const shutdown = parseInt(document.getElementById('rs-shutdown').value, 10);
+        return { backlight, brightness, shutdown };
+    },
+
+    _renderResourceStatus(data, source) {
+        const s = data || {};
+        document.getElementById('rs-backlight-text').textContent = s.backlight_text ?? (s.backlight_mode ?? '--');
+        document.getElementById('rs-brightness-text').textContent = Number.isFinite(Number(s.brightness)) ? s.brightness : '--';
+        document.getElementById('rs-shutdown-text').textContent = s.shutdown?.label ?? (s.shutdown_setting ?? '--');
+        document.getElementById('rs-battery').textContent = s.battery_state_text
+            ? `${s.battery_state_text} (${s.battery_state})`
+            : (Number.isFinite(Number(s.battery_state)) ? s.battery_state : '--');
+        document.getElementById('rs-lcd').textContent = s.lcd_state_text
+            ? `${s.lcd_state_text} (${s.lcd_state})`
+            : (Number.isFinite(Number(s.lcd_state)) ? s.lcd_state : '--');
+        document.getElementById('rs-ranging').textContent = s.ranging_action_text
+            ? `${s.ranging_action_text} (${s.ranging_action})`
+            : (Number.isFinite(Number(s.ranging_action)) ? s.ranging_action : '--');
+        const keys = s.keys_raw || {};
+        document.getElementById('rs-keys').textContent = `RANGE=${keys.range ?? '-'} UP=${keys.up ?? '-'} DOWN=${keys.down ?? '-'}`;
+        const events = s.keys_events || {};
+        const ev = [
+            `R:${events.range_short ?? '-'} / ${events.range_long ?? '-'}`,
+            `U:${events.up_short ?? '-'} / ${events.up_long ?? '-'}`,
+            `D:${events.down_short ?? '-'} / ${events.down_long ?? '-'}`
+        ];
+        const evEl = document.getElementById('rs-key-events');
+        if (evEl) evEl.textContent = ev.join('  ');
+        const flags = s.display_flags || {};
+        document.getElementById('rs-flags').textContent = s.flags_text
+            ? `${s.flags_text} [D${flags.distance_enabled ? 1 : 0} A${flags.angle_enabled ? 1 : 0} G${flags.get_distance_flag ? 1 : 0}]`
+            : `D${flags.distance_enabled ? 1 : 0} A${flags.angle_enabled ? 1 : 0} G${flags.get_distance_flag ? 1 : 0}`;
+        document.getElementById('rs-power-ticks').textContent = Number.isFinite(Number(s.power_count_ticks_10ms)) ? s.power_count_ticks_10ms : '--';
+        this._setSelect('rs-backlight', s.backlight_mode ?? 0);
+        this._setInput('rs-brightness', s.brightness ?? 0, 0);
+        this._setSelect('rs-shutdown', s.shutdown_setting ?? 0);
+        document.getElementById('sc-resource-frame').textContent = source || '';
+    },
+
+    async readResourceStatus() {
+        this.log('SYS', '读取主控资源状态...');
+        try {
+            const r = await this._call('scope_read_resource_status');
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderResourceStatus(r.resource_status, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+                this.log('SYS', '已读取背光/亮度/自动关机/屏幕/按键状态');
+            } else {
+                document.getElementById('sc-resource-frame').textContent = (r && r.error) || '失败';
+                this.log('ERR', (r && r.error) || '资源状态读取失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async writeResourceSetting(save) {
+        const s = this._resourceSetting();
+        this.log('SYS', `写入资源设置 backlight=${s.backlight} brightness=${s.brightness} shutdown=${s.shutdown} save=${save ? 1 : 0}`);
+        try {
+            const r = await this._call('scope_write_resource_setting', s.backlight, s.brightness, s.shutdown, !!save);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderResourceStatus(r.resource_status, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+                this.log('SYS', '资源设置已写入并读回');
+            } else {
+                document.getElementById('sc-resource-frame').textContent = (r && r.error) || '失败';
+                this.log('ERR', (r && r.error) || '资源设置写入失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    // 只渲染 W515 侧可证明的事实；无 EIO 回读/在位脚时，绝不把“已发送”写成“实体屏正常”。
+    _setLcdDiagnosticState(id, value, okText='正常', failText='异常', unknownText='无法判断') {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('sc-state-ok', 'sc-state-fail', 'sc-state-unknown', 'sc-state-busy');
+        if (value === true) {
+            el.textContent = okText;
+            el.classList.add('sc-state-ok');
+        } else if (value === false) {
+            el.textContent = failText;
+            el.classList.add('sc-state-fail');
+        } else {
+            el.textContent = unknownText;
+            el.classList.add('sc-state-unknown');
+        }
+    },
+
+    _setLcdDiagnosticBusy(busy) {
+        this._lcdDiagnosticBusy = !!busy;
+        const button = document.getElementById('lcd-diag-run');
+        if (button) {
+            button.disabled = !!busy;
+            button.textContent = busy ? '自检中…' : '执行驱动自检（会短暂切换 FF/55）';
+        }
+        if (!busy) return;
+        for (const id of ['lcd-diag-link', 'lcd-diag-driver', 'lcd-diag-frame', 'lcd-diag-refresh', 'lcd-diag-mcu-output', 'lcd-diag-restore']) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            el.textContent = '检测中…';
+            el.classList.remove('sc-state-ok', 'sc-state-fail', 'sc-state-unknown');
+            el.classList.add('sc-state-busy');
+        }
+        const frame = document.getElementById('lcd-diag-frame-info');
+        if (frame) frame.textContent = '正在依次发送 0xFF / 0x55，并在结束时恢复正常显示…';
+    },
+
+    _renderLcdDriverDiagnostic(result) {
+        const r = result || {};
+        const d = r.diagnostic || r.lcd_driver_diagnostic || r.data || r;
+        const steps = r.steps || d.steps || {};
+        const restore = r.restore || d.restore || {};
+        const before = d.before_count ?? d.display_count_before ?? d.refresh_count_before ?? steps.before?.display_count;
+        const after = d.pattern_55_count ?? d.display_count_after ?? d.refresh_count_after ?? steps.pattern_55?.readback?.display_count;
+        let delta = d.display_count_delta ?? d.refresh_count_delta ?? d.count_delta;
+        if (!Number.isFinite(Number(delta)) && Number.isFinite(Number(before)) && Number.isFinite(Number(after))) {
+            delta = Number(after) - Number(before);
+        }
+
+        const ff = steps.ff || d.ff || d.tests?.ff || d.patterns?.ff || {};
+        const p55 = steps.pattern_55 || d.pattern_55 || d.p55 || d.tests?.p55 || d.tests?.['55'] || d.patterns?.['55'] || {};
+        const ffMatch = d.ff_frame_ok ?? d.ff_frame_match ?? d.ff_match ?? ff.frame_ok ?? ff.frame_match ?? ff.match;
+        const p55Match = d.pattern_55_frame_ok ?? d.p55_frame_match ?? d.pattern_55_match ?? d.frame_55_match ?? d['55_match'] ?? p55.frame_ok ?? p55.frame_match ?? p55.match;
+        const linkOk = d.controller_link_ok ?? d.w515_link_ok ?? d.communication_ok;
+        const frameOk = d.frame_generation_ok ?? ((ffMatch === true && p55Match === true) ? true : ((ffMatch === false || p55Match === false) ? false : undefined));
+        const refreshOk = d.refresh_counter_ok ?? d.display_task_refresh_ok ?? d.refresh_counter_increased ?? d.refresh_ok
+            ?? (Number.isFinite(Number(delta)) ? Number(delta) > 0 : undefined);
+        const driverOk = d.driver_software_ok ?? d.software_output_chain_ok
+            ?? ((linkOk === true && frameOk === true && refreshOk === true) ? true : ((linkOk === false || frameOk === false || refreshOk === false) ? false : undefined));
+        const restoreOk = d.restored_to_normal ?? d.restore_ok ?? d.normal_mode_restored
+            ?? ((restore.command_ok === true && restore.readback_ok === true && restore.mode_normal === true) ? true : undefined);
+        const mcuTelemetrySupported = d.mcu_output_telemetry_supported === true;
+        const mcuOutputOk = mcuTelemetrySupported ? d.mcu_output_execution_ok : undefined;
+
+        this._setLcdDiagnosticState('lcd-diag-link', linkOk, '通信正常', '通信异常', '未获得回执');
+        this._setLcdDiagnosticState('lcd-diag-driver', driverOk, '软件链正常', '软件链异常', '证据不足');
+        this._setLcdDiagnosticState('lcd-diag-frame', frameOk, 'FF/55 匹配', '帧不匹配', '未核对');
+        this._setLcdDiagnosticState('lcd-diag-refresh', refreshOk, '计数增长', '计数未增长', '无计数证据');
+        this._setLcdDiagnosticState(
+            'lcd-diag-mcu-output',
+            mcuOutputOk,
+            '锁存/计数正常', '锁存/计数异常',
+            mcuTelemetrySupported ? '证据不完整' : '固件未提供'
+        );
+        this._setLcdDiagnosticState('lcd-diag-restore', restoreOk, '已恢复 normal', '恢复失败', '恢复未确认');
+
+        const chipIdSupported = d.chip_id_supported === true;
+        const chipId = d.chip_id ?? d.driver_id;
+        const idEl = document.getElementById('lcd-diag-id');
+        if (idEl) {
+            idEl.classList.remove('sc-state-ok', 'sc-state-fail', 'sc-state-unknown');
+            if (chipIdSupported && chipId != null) {
+                idEl.textContent = String(chipId);
+                idEl.classList.add('sc-state-ok');
+            } else {
+                idEl.textContent = chipIdSupported ? '支持，但未读到' : '不支持读取';
+                idEl.classList.add(chipIdSupported ? 'sc-state-fail' : 'sc-state-unknown');
+            }
+        }
+
+        const presenceFeedback = d.presence_feedback_supported === true;
+        const presence = d.physical_presence;
+        const present = presence === true || presence === 'present' || presence === 'online';
+        const absent = presence === false || presence === 'absent' || presence === 'offline';
+        this._setLcdDiagnosticState(
+            'lcd-diag-presence',
+            presenceFeedback ? (present ? true : (absent ? false : undefined)) : undefined,
+            '检测到屏幕', '未检测到屏幕', presenceFeedback ? '反馈不确定' : '硬件无反馈'
+        );
+
+        const ffHex = d.ff_frame_hex ?? d.ff_actual_hex ?? ff.readback?.frame_hex ?? ff.actual_hex ?? ff.last_display_hex ?? ff.frame_hex;
+        const p55Hex = d.p55_frame_hex ?? d.pattern_55_hex ?? d.frame_55_hex ?? p55.readback?.frame_hex ?? p55.actual_hex ?? p55.last_display_hex ?? p55.frame_hex;
+        const lastHex = d.last_frame_hex ?? d.last_display_hex ?? restore.readback?.frame_hex ?? d.final?.last_display_hex ?? d.final?.last_display_bytes_hex;
+        document.getElementById('lcd-diag-count').textContent = `${before ?? '--'} → ${after ?? '--'} / Δ${delta ?? '--'}`;
+        document.getElementById('lcd-diag-ff').textContent = `${ffMatch === true ? '匹配' : (ffMatch === false ? '不匹配' : '未核对')}${ffHex ? ' | ' + ffHex : ''}`;
+        document.getElementById('lcd-diag-55').textContent = `${p55Match === true ? '匹配' : (p55Match === false ? '不匹配' : '未核对')}${p55Hex ? ' | ' + p55Hex : ''}`;
+        document.getElementById('lcd-diag-last-frame').textContent = lastHex || '--';
+
+        // IST3226 v1 扩展只证明 MCU 的输出动作；老固件没有扩展时统一显示“固件未提供”。
+        const latch = d.mcu_gpio_output_latch || {};
+        const input = d.mcu_gpio_input_level || {};
+        const mode = d.mcu_gpio_output_mode || {};
+        const levelText = (value) => value === true ? '1' : (value === false ? '0' : '--');
+        const pinText = (name) => {
+            if (!mcuTelemetrySupported) return '固件未提供';
+            const direction = mode[name] === true ? '输出' : (mode[name] === false ? '非输出' : '方向未知');
+            return `锁存 ${levelText(latch[name])} | 实际 ${levelText(input[name])} | ${direction}`;
+        };
+        document.getElementById('lcd-diag-gpio-dispoff').textContent = pinText('dispoff_pa15');
+        document.getElementById('lcd-diag-gpio-fr').textContent = pinText('fr_pc5');
+        document.getElementById('lcd-diag-gpio-lp').textContent = pinText('lp_pc4');
+        document.getElementById('lcd-diag-gpio-eio').textContent = pinText('eio_pa7');
+
+        const outputDeltas = d.mcu_output_counter_deltas || {};
+        const formatDeltas = (item) => {
+            if (!mcuTelemetrySupported || !item) return '固件未提供';
+            const value = (name) => Number.isFinite(Number(item[name])) ? Number(item[name]) : '--';
+            return `FR Δ${value('fr_toggle_count')} | LP Δ${value('lp_falling_edge_count')} | bit Δ${value('data_bit_count')} | frame Δ${value('frame_count')}`;
+        };
+        document.getElementById('lcd-diag-ff-counters').textContent = formatDeltas(outputDeltas.ff);
+        document.getElementById('lcd-diag-55-counters').textContent = formatDeltas(outputDeltas.pattern_55);
+
+        const ffDriver = ff.readback?.ist3226_driver || {};
+        const p55Driver = p55.readback?.ist3226_driver || {};
+        const formatCrc8 = (value) => Number.isFinite(Number(value))
+            ? `0x${Number(value).toString(16).toUpperCase().padStart(2, '0')}` : '--';
+        const formatStats = (driver) => {
+            if (!mcuTelemetrySupported || !driver || Object.keys(driver).length === 0) return '固件未提供';
+            const ones = Number.isFinite(Number(driver.last_frame_ones)) ? Number(driver.last_frame_ones) : '--';
+            const zeros = Number.isFinite(Number(driver.last_frame_zeros)) ? Number(driver.last_frame_zeros) : '--';
+            return `${ones} / ${zeros} / ${formatCrc8(driver.last_frame_crc8)}`;
+        };
+        document.getElementById('lcd-diag-ff-stats').textContent = formatStats(ffDriver);
+        document.getElementById('lcd-diag-55-stats').textContent = formatStats(p55Driver);
+
+        const conclusion = d.conclusion_cn || d.conclusion || r.conclusion_cn;
+        document.getElementById('lcd-diag-conclusion').textContent = conclusion
+            || '结论边界：W515 侧自检只能证明 240-bit 帧已生成并执行发送。IST3226 没有可读芯片 ID/ACK；现有硬件也没有末级 EIO 回读、屏幕在位脚或 LCD 偏压 ADC，因此拔掉屏幕后“实体屏在位”仍会显示硬件无反馈。';
+        const details = [];
+        if (r.error || d.error) details.push(`错误: ${r.error || d.error}`);
+        if (d.failed_stage) details.push(`失败阶段: ${d.failed_stage}`);
+        const restoreError = d.restore_error || restore.error || restore.command?.error || restore.readback?.error;
+        if (restoreError) details.push(`恢复错误: ${restoreError}`);
+        if (r.tx) details.push(`TX: ${r.tx}`);
+        if (r.rx) details.push(`RX: ${r.rx}`);
+        document.getElementById('lcd-diag-frame-info').textContent = details.join(' | ') || '自检结果已更新；实体显示效果仍需观察屏幕或测量 FPC 端波形。';
+    },
+
+    async runLcdDriverDiagnostic() {
+        if (this._lcdDiagnosticBusy) return;
+        this._setLcdDiagnosticBusy(true);
+        this.log('SYS', '执行 IST3226 驱动自检：0xFF → 0x55 → 恢复 normal…');
+        try {
+            const r = await this._call('scope_read_lcd_driver_diagnostic');
+            this._renderLcdDriverDiagnostic(r);
+            if (r && r.success) {
+                this.log('SYS', 'IST3226 驱动自检完成；结果仅代表 W515 侧软件输出链');
+            } else {
+                this.log('ERR', (r && r.error) || 'IST3226 驱动自检未通过');
+            }
+        } catch (e) {
+            this._renderLcdDriverDiagnostic({
+                success: false,
+                controller_link_ok: false,
+                error: e.message || String(e),
+                chip_id_supported: false,
+                presence_feedback_supported: false,
+                physical_presence: 'unknown'
+            });
+            this.log('ERR', e.message || e);
+        } finally {
+            this._setLcdDiagnosticBusy(false);
+        }
+    },
+
+    async lcdTest(mode) {
+        const labels = {
+            0: '组合恢复',
+            1: '组合全显',
+            2: '组合清屏',
+            3: '段屏全显',
+            4: '段屏全灭',
+            5: '段屏恢复',
+            6: 'SSD1357 LCD全显',
+            7: 'SSD1357 LCD清屏',
+            8: 'SSD1357 LCD恢复',
+            9: '段屏原始0xFF',
+            10: '段屏原始0xAA',
+            11: '段屏原始0x55',
+            12: 'OLED纯8888', 14: 'OLED距离888.8', 15: 'LCD距离888.8'
+        };
+        const label = labels[mode] || `显示测试${mode}`;
+        this.log('SYS', `${label}...`);
+        try {
+            const r = await this._call('scope_lcd_test', mode, 1.5);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderResourceStatus(r.resource_status, 'RX: ' + (r.rx || ''));
+                if (r.rx) this.log('RX', r.rx);
+                this.log('SYS', `${label}已执行并读回资源状态`);
+            } else {
+                document.getElementById('sc-resource-frame').textContent = (r && r.error) || 'LCD测试失败';
+                this.log('ERR', (r && r.error) || 'LCD测试失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    _n32Params() {
+        return {
+            baud: Math.max(1200, parseInt(document.getElementById('n32-baud').value, 10) || 115200),
+            idle: Math.max(1000, parseInt(document.getElementById('n32-idle').value, 10) || 60000),
+            total: Math.max(1000, parseInt(document.getElementById('n32-total').value, 10) || 300000),
+            timeout: Math.max(500, parseInt(document.getElementById('n32-timeout').value, 10) || 3000)
+        };
+    },
+
+    _renderN32(data, source) {
+        const d = data || {};
+        document.getElementById('n32-proxy-state').textContent = d.raw_upgrade ? 'RAW' : (d.success ? 'OK' : (d.error ? 'ERR' : '--'));
+        document.getElementById('n32-mode').textContent = d.mode || d.proxy_mode || '--';
+        document.getElementById('n32-version').textContent = d.version_text || d.version || d.boot_version || '--';
+        const appBase = d.app_base || d.reported_app_base || '--';
+        const appEnd = d.app_end || d.reported_app_end || '--';
+        document.getElementById('n32-app-range').textContent = `${appBase}-${appEnd}`;
+        document.getElementById('n32-crc').textContent = d.crc32 || d.reported_crc32 || d.verify_actual || '--';
+        document.getElementById('n32-written').textContent = Number.isFinite(Number(d.boot_written)) ? d.boot_written : '--';
+        document.getElementById('n32-errors').textContent = `ov${d.overflow ?? '-'} rx${d.rx_err ?? '-'} gap${d.gap ?? '-'}`;
+        document.getElementById('n32-last-cmd').textContent = d.last_cmd || d.cmd || '--';
+        document.getElementById('sc-n32-frame').textContent = source || '';
+    },
+
+    async n32ProxyStart(raw) {
+        const p = this._n32Params();
+        this.log('SYS', `启动测距板代理 baud=${p.baud} raw=${raw ? 1 : 0}`);
+        try {
+            const r = await this._call('upgrade_proxy_start', 'range', p.baud, p.idle, p.total, null, true, p.timeout, !!raw);
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderN32(r, `proxy_start RX: ${r.rx || ''}`);
+                if (r.rx) this.log('RX', r.rx);
+            } else {
+                this._renderN32(r, (r && r.error) || '代理启动失败');
+                this.log('ERR', (r && r.error) || '代理启动失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32ProxyStop() {
+        const p = this._n32Params();
+        this.log('SYS', '停止测距板代理...');
+        try {
+            const r = await this._call('upgrade_proxy_stop', 'range', p.baud, p.idle, p.total, null, p.timeout);
+            if (r && r.tx) this.log('TX', r.tx);
+            this._renderN32(r || {}, r && r.success ? `proxy_stop RX: ${r.rx || ''}` : ((r && r.error) || '代理停止失败'));
+            if (r && r.rx) this.log('RX', r.rx);
+            if (!(r && r.success)) this.log('ERR', (r && r.error) || '代理停止失败');
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32ProxyStatus() {
+        const p = this._n32Params();
+        this.log('SYS', '查询测距板代理状态...');
+        try {
+            const r = await this._call('upgrade_proxy_status', 'range', p.baud, p.idle, p.total, null, p.timeout);
+            if (r && r.tx) this.log('TX', r.tx);
+            this._renderN32(r || {}, r && r.success ? `proxy_status RX: ${r.rx || ''}` : ((r && r.error) || '代理状态失败'));
+            if (r && r.rx) this.log('RX', r.rx);
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32Probe() {
+        const p = this._n32Params();
+        this.log('SYS', '探测N32 App/Boot状态...');
+        try {
+            const r = await this._call('range_n32_probe', Math.min(p.timeout, 1500));
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderN32(r, `range_n32_probe RX: ${r.n32_raw || r.rx || ''}`);
+                if (r.n32_raw || r.rx) this.log('RX', r.n32_raw || r.rx);
+            } else {
+                this._renderN32(r, (r && r.error) || 'N32探测失败');
+                this.log('ERR', (r && r.error) || 'N32探测失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32BootProbe() {
+        const p = this._n32Params();
+        this.log('SYS', '探测N32 Boot...');
+        try {
+            const r = await this._call('range_n32_boot_probe', Math.min(p.timeout, 2000));
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderN32(r, `range_n32_boot_probe RX: ${r.n32_raw || r.rx || ''}`);
+                if (r.n32_raw || r.rx) this.log('RX', r.n32_raw || r.rx);
+            } else {
+                this._renderN32(r, (r && r.error) || 'N32 Boot探测失败');
+                this.log('ERR', (r && r.error) || 'N32 Boot探测失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32EnterBoot() {
+        this.log('SYS', '发送N32 App进Boot命令...');
+        try {
+            const r = await this._call('range_n32_enter_boot', 300);
+            if (r && r.frame) this.log('TX', r.frame);
+            this._renderN32(r || {}, r && r.success ? '已发送0x38进Boot，稍后点Boot探测' : ((r && r.error) || '进Boot失败'));
+            if (!(r && r.success)) this.log('ERR', (r && r.error) || '进Boot失败');
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async n32BootStatus() {
+        const p = this._n32Params();
+        this.log('SYS', '读取N32 Boot状态...');
+        try {
+            const r = await this._call('range_n32_boot_status', Math.min(p.timeout, 2000));
+            if (r && r.tx) this.log('TX', r.tx);
+            if (r && r.success) {
+                this._renderN32(r, `range_n32_boot_status RX: ${r.n32_raw || r.rx || ''}`);
+                if (r.n32_raw || r.rx) this.log('RX', r.n32_raw || r.rx);
+            } else {
+                this._renderN32(r, (r && r.error) || 'N32 Boot状态失败');
+                this.log('ERR', (r && r.error) || 'N32 Boot状态失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    _ballisticParams() {
+        return {
+            bc: this._num('bp-bc', 0.48), angle_deg: this._num('bp-angle', 0),
+            velocity_ms: this._num('bp-velocity', 0), baseline_mm: this._num('bp-baseline', 0),
+            zero_range_m: this._num('bp-zero', 0), altitude_m: this._num('bp-altitude', 0),
+            temp_c: this._num('bp-temp', 0), humidity_pct: this._num('bp-humid', 0),
+            pressure_pa: this._num('bp-press', 101325), head_wind_ms: this._num('bp-headwind', 0),
+            cross_wind_ms: this._num('bp-crosswind', 0), model: document.getElementById('bp-model').value,
+            range_m: this._num('bp-range', 0), focal_mm: this._num('bp-focal', 0),
+            pixel_um: this._num('bp-pixel', 0), det_w: this._num('bp-detw', 0),
+            det_h: this._num('bp-deth', 0), disp_w: this._num('bp-dispw', 0), disp_h: this._num('bp-disph', 0)
+        };
+    },
+
+    _fmt(v, digits=2) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n.toFixed(digits) : '--';
+    },
+
+    _ballisticParamKey(params) {
+        return JSON.stringify(params || {});
+    },
+
+    _setBallisticText(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    },
+
+    _ballisticScalar(value, digits=null) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return '--';
+        return digits === null ? String(number) : number.toFixed(digits);
+    },
+
+    // 页面唯一比较量是物理落点：右正、上正。旧本地 C ABI 的 H/V 是瞄准修正，
+    // 仅在此展示边界取反；外板优先使用同帧光学参数解回绕后的落点。
+    _ballisticImpactOffset(side, result) {
+        const d = result || {};
+        const impact = d.impact_offset_mm || d.unwrapped_landing_offset_mm;
+        const impactH = Number(impact && impact.h);
+        const impactV = Number(impact && impact.v);
+        if (Number.isFinite(impactH) && Number.isFinite(impactV)) {
+            return {h:impactH, v:impactV};
+        }
+        const legacyH = Number(d.h_offset_mm);
+        const legacyV = Number(d.v_offset_mm);
+        if (!Number.isFinite(legacyH) || !Number.isFinite(legacyV)) return {h:null, v:null};
+        return side === 'local' ? {h:-legacyH, v:-legacyV} : {h:legacyH, v:legacyV};
+    },
+
+    _renderBallisticSide(side, result, meta={}) {
+        const d = result || {};
+        const impact = this._ballisticImpactOffset(side, d);
+        const prefix = `br-${side}-`;
+        const flag = Number(d.result_flag);
+        const flagTxt = Object.prototype.hasOwnProperty.call({0:'失败',1:'成功',2:'参数错误'}, flag)
+            ? {0:'失败',1:'成功',2:'参数错误'}[flag] : '--';
+        this._setBallisticText(prefix + 'flag', flagTxt);
+        this._setBallisticText(prefix + 'range', this._ballisticScalar(d.range_m, 2));
+        this._setBallisticText(prefix + 'hoff', this._ballisticScalar(impact.h));
+        this._setBallisticText(prefix + 'voff', this._ballisticScalar(impact.v));
+        this._setBallisticText(prefix + 'xpx', this._ballisticScalar(d.x_offset_px));
+        this._setBallisticText(prefix + 'ypx', this._ballisticScalar(d.y_offset_px));
+
+        if (side === 'local') {
+            this._setBallisticText(prefix + 'time', this._ballisticScalar(d.time_s, 3));
+            this._setBallisticText(prefix + 'vel', this._ballisticScalar(d.final_velocity_ms, 1));
+            this._setBallisticText(prefix + 'emil', this._ballisticScalar(d.elevation_mil, 3));
+            this._setBallisticText(prefix + 'wmil', this._ballisticScalar(d.windage_mil, 3));
+            this._setBallisticText('br-local-frame', meta.source || 'LOCAL-C');
+        } else {
+            ['time', 'vel', 'emil', 'wmil'].forEach(name => this._setBallisticText(prefix + name, '协议未返回'));
+            this._setBallisticText('br-device-tx', 'TX: ' + (meta.tx || '--'));
+            this._setBallisticText('br-device-rx', 'RX: ' + (meta.rx || '--'));
+        }
+
+        const params = Object.assign({}, meta.params || {});
+        this._ballisticResults[side] = {
+            result: Object.assign({}, d),
+            impactOffsetMm: impact,
+            params,
+            paramKey: this._ballisticParamKey(params)
+        };
+        this._renderBallisticComparison();
+    },
+
+    _renderBallisticError(side, error, meta={}) {
+        const prefix = `br-${side}-`;
+        ['flag', 'range', 'hoff', 'voff', 'xpx', 'ypx'].forEach(name => this._setBallisticText(prefix + name, '--'));
+        if (side === 'local') {
+            ['time', 'vel', 'emil', 'wmil'].forEach(name => this._setBallisticText(prefix + name, '--'));
+            this._setBallisticText('br-local-frame', 'LOCAL-C ERROR: ' + (error || '失败'));
+        } else {
+            ['time', 'vel', 'emil', 'wmil'].forEach(name => this._setBallisticText(prefix + name, '协议未返回'));
+            this._setBallisticText('br-device-tx', 'TX: ' + (meta.tx || '--'));
+            this._setBallisticText('br-device-rx', 'RX/终态: ' + (meta.rx || meta.raw || error || '--'));
+        }
+        this._ballisticResults[side] = null;
+        this._renderBallisticComparison();
+    },
+
+    _deltaText(deviceValue, localValue, digits) {
+        const delta = Number(deviceValue) - Number(localValue);
+        if (!Number.isFinite(delta)) return '--';
+        const text = digits === null ? String(delta) : delta.toFixed(digits);
+        return delta > 0 ? '+' + text : text;
+    },
+
+    _renderBallisticComparison() {
+        const local = this._ballisticResults.local;
+        const device = this._ballisticResults.device;
+        const state = document.getElementById('br-compare-state');
+        const clear = () => {
+            ['range', 'hoff', 'voff'].forEach(name => this._setBallisticText('br-delta-' + name, '--'));
+            this._setBallisticText('br-delta-xpx', '不比较');
+            this._setBallisticText('br-delta-ypx', '右+/上+');
+        };
+        if (state) state.className = 'sc-compare-state';
+
+        if (!local || !device) {
+            clear();
+            if (state) state.textContent = !local && !device ? '等待两侧结果' : (!local ? '等待本地 C' : '等待设备弹道板');
+            return;
+        }
+        if (local.paramKey !== device.paramKey) {
+            clear();
+            if (state) {
+                state.textContent = '参数快照不同，请点“同参数对比”';
+                state.classList.add('mismatch');
+            }
+            return;
+        }
+
+        const l = local.result;
+        const d = device.result;
+        const localImpact = local.impactOffsetMm || this._ballisticImpactOffset('local', l);
+        const deviceImpact = device.impactOffsetMm || this._ballisticImpactOffset('device', d);
+        this._setBallisticText('br-delta-range', this._deltaText(d.range_m, l.range_m, 2));
+        this._setBallisticText('br-delta-hoff', this._deltaText(deviceImpact.h, localImpact.h, null));
+        this._setBallisticText('br-delta-voff', this._deltaText(deviceImpact.v, localImpact.v, null));
+        this._setBallisticText('br-delta-xpx', '不比较');
+        this._setBallisticText('br-delta-ypx', '右+/上+');
+        if (state) {
+            state.textContent = '同一参数快照，差值已更新';
+            state.classList.add('ready');
+        }
+    },
+
+    _updateBallisticButtons() {
+        const local = document.getElementById('bp-btn-local');
+        const device = document.getElementById('bp-btn-device');
+        const compare = document.getElementById('bp-btn-compare');
+        const cache = document.getElementById('bp-btn-cache');
+        const regQuick = document.getElementById('bp-btn-reg-quick');
+        const regCover = document.getElementById('bp-btn-reg-cover');
+        const closureRefresh = document.getElementById('br-closure-refresh');
+        const deviceCacheRefresh = document.getElementById('br-device-cache-refresh');
+        const deviceCacheExport = document.getElementById('br-device-cache-export');
+        const adjudicationRefresh = document.getElementById('br-adjudication-refresh');
+        const adjudicationExport = document.getElementById('br-adjudication-export');
+        if (local) local.disabled = this._ballisticCompareBusy;
+        if (device) device.disabled = this._ballisticCompareBusy || this._ballisticDeviceBusy;
+        if (compare) compare.disabled = this._ballisticCompareBusy || this._ballisticDeviceBusy;
+        if (cache) cache.disabled = this._ballisticCacheBusy;
+        if (regQuick) regQuick.disabled = this._ballisticRegressionBusy;
+        if (regCover) regCover.disabled = this._ballisticRegressionBusy;
+        if (closureRefresh) closureRefresh.disabled = this._ballisticClosureBusy;
+        if (deviceCacheRefresh) deviceCacheRefresh.disabled = this._ballisticCacheBusy;
+        if (deviceCacheExport) deviceCacheExport.disabled = this._ballisticCacheBusy;
+        if (adjudicationRefresh) adjudicationRefresh.disabled = this._ballisticAdjudicationBusy;
+        if (adjudicationExport) adjudicationExport.disabled = this._ballisticAdjudicationBusy;
+    },
+
+    _escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    },
+
+    _closureScalar(value, digits=null) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return '--';
+        return digits === null ? String(number) : number.toFixed(digits);
+    },
+
+    _closureQuad(result) {
+        const item = result || {};
+        return '<div class="sc-table-value">H ' + this._escapeHtml(this._closureScalar(item.h_offset_mm))
+            + ' / V ' + this._escapeHtml(this._closureScalar(item.v_offset_mm))
+            + '<small>X ' + this._escapeHtml(this._closureScalar(item.x_offset_px))
+            + ' / Y ' + this._escapeHtml(this._closureScalar(item.y_offset_px)) + '</small></div>';
+    },
+
+    _closureScenario(row) {
+        const angle = Number(row && row.angle_deg) || 0;
+        const head = Number(row && row.head_wind_ms) || 0;
+        const cross = Number(row && row.cross_wind_ms) || 0;
+        if (angle !== 0) return 'ANGLE';
+        if (head !== 0 || cross !== 0) return 'WIND';
+        return 'BASE';
+    },
+
+    _closureFieldsEqual(row) {
+        const external = row && row.external_board;
+        const local = row && row.modular_c;
+        if (!external || !local) return false;
+        return ['range_m', 'h_offset_mm', 'v_offset_mm', 'x_offset_px', 'y_offset_px']
+            .every(name => Number(external[name]) === Number(local[name]));
+    },
+
+    _filteredBallisticClosureRows() {
+        const model = document.getElementById('br-closure-model')?.value || 'ALL';
+        const scenario = document.getElementById('br-closure-scenario')?.value || 'ALL';
+        return this._ballisticClosureRows.filter(row =>
+            (model === 'ALL' || row.model === model)
+            && (scenario === 'ALL' || this._closureScenario(row) === scenario));
+    },
+
+    _renderBallisticClosureSummary(summary, rows) {
+        const allRows = Array.isArray(rows) ? rows : [];
+        const total = allRows.length;
+        const fields = ['range_m', 'h_offset_mm', 'v_offset_mm', 'x_offset_px', 'y_offset_px'];
+        const names = {range_m:'射程', h_offset_mm:'H毫米', v_offset_mm:'V毫米', x_offset_px:'X像素', y_offset_px:'Y像素'};
+        const matches = Object.fromEntries(fields.map(name => [name, allRows.filter(row =>
+            row.external_board && row.modular_c
+            && Number(row.external_board[name]) === Number(row.modular_c[name])).length]));
+        const maxDelta = Object.fromEntries(fields.map(name => [name, Math.max(0, ...allRows.map(row => {
+            const delta = row.comparison && row.comparison.external_minus_modular_c;
+            const value = delta ? Math.abs(Number(delta[name])) : NaN;
+            return Number.isFinite(value) ? value : 0;
+        }))]));
+        const cEqual = allRows.filter(row => row.comparison && row.comparison.legacy_vs_modular_byte_equal === true).length;
+        const extEqual = allRows.filter(row => this._closureFieldsEqual(row)).length;
+        this._setBallisticText('br-closure-cases', String(summary.case_count ?? total));
+        this._setBallisticText('br-closure-samples', String(summary.w515_n32_chain_sample_count ?? '--'));
+        this._setBallisticText('br-closure-c-equal', cEqual + '/' + total);
+        this._setBallisticText('br-closure-ext-equal', extEqual + '/' + total);
+        this._setBallisticText('br-closure-stable', String(summary.stable_external_board_case_count ?? 0) + '/' + total);
+        this._setBallisticText('br-closure-io', summary.device_io_performed === false ? '0次/只读' : '安全检查失败');
+        this._setBallisticText('bp-tab-closure-count', String(total));
+        const matchText = fields.map(name => names[name] + ' ' + matches[name] + '/' + total).join('，');
+        const maxText = ['h_offset_mm', 'v_offset_mm', 'x_offset_px', 'y_offset_px']
+            .map(name => names[name] + ' ' + this._closureScalar(maxDelta[name])).join('，');
+        this._setBallisticText('br-closure-conclusion',
+            '结论：模块化前后 C 为 ' + cEqual + '/' + total + ' 原始结果字节一致，说明模块化没有改变我们的 C 算法。'
+            + '外部板对模块化 C 的逐字段原始命中：' + matchText + '；五字段整行一致 ' + extEqual + '/' + total + '。'
+            + '最大原始绝对差：' + maxText + '。主要差异集中在垂直毫米和 Y 像素；坐标/语义契约未确认前，不能据此判定哪套模型错误。');
+    },
+
+    renderBallisticClosureTable() {
+        const body = document.getElementById('br-closure-tbody');
+        if (!body) return;
+        const rows = this._filteredBallisticClosureRows();
+        this._ballisticClosureFilteredRows = rows;
+        if (rows.length === 0) {
+            body.innerHTML = '<tr><td colspan="13" class="sc-table-empty">当前筛选没有记录</td></tr>';
+            return;
+        }
+        body.innerHTML = rows.map(row => {
+            const comparison = row.comparison || {};
+            const deltaLegacy = comparison.external_minus_legacy_c || {};
+            const deltaModular = comparison.external_minus_modular_c || {};
+            const equal = comparison.legacy_vs_modular_byte_equal === true;
+            const stable = row.stable_external_board_reference === true;
+            return '<tr>'
+                + '<td>' + this._escapeHtml(row.case_id) + '</td>'
+                + '<td><b>' + this._escapeHtml(row.model || '--') + '</b></td>'
+                + '<td>' + this._escapeHtml(this._closureScalar(row.range_m, 2)) + '</td>'
+                + '<td>' + this._escapeHtml(this._closureScalar(row.angle_deg, 1)) + '</td>'
+                + '<td>' + this._escapeHtml(this._closureScalar(row.head_wind_ms, 1)) + ' / ' + this._escapeHtml(this._closureScalar(row.cross_wind_ms, 1)) + '</td>'
+                + '<td>' + this._closureQuad(row.external_board) + '</td>'
+                + '<td>' + this._closureQuad(row.legacy_c) + '</td>'
+                + '<td>' + this._closureQuad(row.modular_c) + '</td>'
+                + '<td>' + this._closureQuad(deltaLegacy) + '</td>'
+                + '<td>' + this._closureQuad(deltaModular) + '</td>'
+                + '<td class="' + (equal ? 'sc-table-ok' : 'sc-table-warn') + '">' + (equal ? '一致' : '不一致') + '</td>'
+                + '<td><span class="' + (stable ? 'sc-table-ok' : 'sc-table-warn') + '">'
+                + this._escapeHtml(row.w515_n32_chain_sample_count ?? 0) + ' / ' + (stable ? '稳定' : '待补至3次') + '</span></td>'
+                + '<td><button class="sc-btn sc-btn-mini" onclick="ScopeDebug.showBallisticClosureDetail('
+                + Number(row.case_id) + ')">详情</button></td></tr>';
+        }).join('');
+    },
+
+    async refreshBallisticClosure(announce=true) {
+        if (this._ballisticClosureBusy) return;
+        this._ballisticClosureBusy = true;
+        this._updateBallisticButtons();
+        const body = document.getElementById('br-closure-tbody');
+        if (body) body.innerHTML = '<tr><td colspan="13" class="sc-table-empty">正在只读加载闭环数据库...</td></tr>';
+        try {
+            const [summary, listed] = await Promise.all([
+                this._call('scope_ballistic_closure_summary'),
+                this._call('scope_ballistic_closure_list', 200, 0)
+            ]);
+            if (!summary || summary.success !== true) throw new Error((summary && summary.error) || '闭环概览读取失败');
+            if (!listed || listed.success !== true) throw new Error((listed && listed.error) || '闭环表读取失败');
+            if (summary.device_io_performed !== false || listed.device_io_performed !== false) {
+                throw new Error('只读安全断言失败：接口未明确声明 device_io_performed=false');
+            }
+            this._ballisticClosureSummary = summary;
+            this._ballisticClosureRows = Array.isArray(listed.rows) ? listed.rows : [];
+            this._renderBallisticClosureSummary(summary, this._ballisticClosureRows);
+            this.renderBallisticClosureTable();
+            if (announce) this.log('SYS', 'BALLISTIC-CLOSURE: 只读加载 ' + this._ballisticClosureRows.length + ' 条，设备I/O=0');
+            return {success:true, summary, rows:this._ballisticClosureRows, device_io_performed:false};
+        } catch (e) {
+            const error = e && e.message ? e.message : String(e);
+            this._ballisticClosureRows = [];
+            this._ballisticClosureFilteredRows = [];
+            if (body) body.innerHTML = '<tr><td colspan="13" class="sc-table-empty sc-table-warn">' + this._escapeHtml(error) + '</td></tr>';
+            this._setBallisticText('br-closure-conclusion', '读取失败：' + error);
+            if (announce) this.log('ERR', 'BALLISTIC-CLOSURE: ' + error);
+            return {success:false, error, device_io_performed:false};
+        } finally {
+            this._ballisticClosureBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async showBallisticClosureDetail(caseId) {
+        const row = this._ballisticClosureRows.find(item => Number(item.case_id) === Number(caseId));
+        const output = document.getElementById('br-closure-detail');
+        if (!row || !output) return;
+        output.textContent = '正在只读读取案例 #' + caseId + '...';
+        try {
+            const result = await this._call('scope_ballistic_closure_get_by_tx', row.tx_hex);
+            if (!result || result.success !== true) throw new Error((result && result.error) || '案例读取失败');
+            if (result.device_io_performed !== false) throw new Error('只读安全断言失败');
+            const closure = result.closure || {};
+            const samples = closure.external_board && Array.isArray(closure.external_board.samples)
+                ? closure.external_board.samples : [];
+            const detail = {
+                case_id: caseId,
+                tx_sha256: closure.case && closure.case.tx_sha256,
+                tx_hex: closure.case && closure.case.tx_hex,
+                wire_input: closure.case && closure.case.wire_input,
+                external_board_samples: samples.map(item => ({
+                    cache_record_id: item.cache_record_id, observed_at: item.observed_at,
+                    evidence_class: item.evidence_class, chain_eligible: item.chain_eligible,
+                    rx_hex: item.rx_hex, result: item.result
+                })),
+                legacy_c: closure.legacy_c && closure.legacy_c[0],
+                modular_c: closure.local_c && closure.local_c[0],
+                comparison: closure.comparison,
+                contract: closure.contract,
+                device_io_performed: false
+            };
+            output.textContent = JSON.stringify(detail, null, 2);
+        } catch (e) {
+            output.textContent = '详情读取失败：' + (e && e.message ? e.message : String(e));
+        }
+    },
+
+    exportBallisticClosureCsv() {
+        const rows = this._ballisticClosureFilteredRows.length
+            ? this._ballisticClosureFilteredRows : this._filteredBallisticClosureRows();
+        if (!rows.length) {
+            this.log('ERR', 'BALLISTIC-CLOSURE: 当前筛选没有可导出记录');
+            return;
+        }
+        const fields = [
+            'case_id','tx_sha256','model','range_m','angle_deg','head_wind_ms','cross_wind_ms',
+            'external_h_mm','external_v_mm','external_x_px','external_y_px',
+            'legacy_h_mm','legacy_v_mm','legacy_x_px','legacy_y_px',
+            'modular_h_mm','modular_v_mm','modular_x_px','modular_y_px',
+            'delta_h_mm','delta_v_mm','delta_x_px','delta_y_px','legacy_modular_byte_equal',
+            'w515_n32_chain_samples','stable_reference','direction_contract'
+        ];
+        const csvCell = value => {
+            const text = String(value ?? '');
+            return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        };
+        const lines = [fields.join(',')];
+        for (const row of rows) {
+            const external = row.external_board || {};
+            const legacy = row.legacy_c || {};
+            const modular = row.modular_c || {};
+            const comparison = row.comparison || {};
+            const delta = comparison.external_minus_modular_c || {};
+            const values = [
+                row.case_id,row.tx_sha256,row.model,row.range_m,row.angle_deg,row.head_wind_ms,row.cross_wind_ms,
+                external.h_offset_mm,external.v_offset_mm,external.x_offset_px,external.y_offset_px,
+                legacy.h_offset_mm,legacy.v_offset_mm,legacy.x_offset_px,legacy.y_offset_px,
+                modular.h_offset_mm,modular.v_offset_mm,modular.x_offset_px,modular.y_offset_px,
+                delta.h_offset_mm,delta.v_offset_mm,delta.x_offset_px,delta.y_offset_px,
+                comparison.legacy_vs_modular_byte_equal,row.w515_n32_chain_sample_count,
+                row.stable_external_board_reference,comparison.direction_contract || 'unverified'
+            ];
+            lines.push(values.map(csvCell).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        anchor.href = url; anchor.download = 'ballistics_three_way_' + stamp + '.csv';
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+        this.log('SYS', 'BALLISTIC-CLOSURE: 已导出当前筛选 ' + rows.length + ' 行CSV');
+    },
+
+    _adjudicationPair(item) {
+        const value = item || {};
+        return '<div class="sc-table-value">H ' + this._escapeHtml(this._closureScalar(value.h, 1))
+            + ' / V ' + this._escapeHtml(this._closureScalar(value.v, 1)) + '</div>';
+    },
+
+    _adjudicationError(item) {
+        const value = item || {};
+        return '<div class="sc-table-value">二维 ' + this._escapeHtml(this._closureScalar(value.vector_mm, 1))
+            + '<small>ΔH ' + this._escapeHtml(this._closureScalar(value.h_mm, 1))
+            + ' / ΔV ' + this._escapeHtml(this._closureScalar(value.v_mm, 1)) + '</small></div>';
+    },
+
+    _adjudicationWinnerLabel(name) {
+        if (name === 'local_c') return '当前 C 更近';
+        if (name === 'external_board') return '外部板更近';
+        if (name === 'tie') return '持平';
+        return '不可裁决';
+    },
+
+    _adjudicationWinnerClass(name) {
+        if (name === 'local_c') return 'sc-table-ok';
+        if (name === 'external_board') return 'sc-table-warn';
+        if (name === 'tie') return 'sc-winner-tie';
+        return '';
+    },
+
+    _filteredBallisticAdjudicationRows() {
+        const model = document.getElementById('br-adjudication-model')?.value || 'ALL';
+        const winner = document.getElementById('br-adjudication-winner')?.value || 'ALL';
+        return this._ballisticAdjudicationRows.filter(row =>
+            (model === 'ALL' || row.model === model)
+            && (winner === 'ALL' || row.winner === winner));
+    },
+
+    _renderBallisticAdjudicationSummary(summary) {
+        const data = summary || {};
+        const wins = data.winner_counts || {};
+        this._setBallisticText('br-adjudication-cases', String(data.case_count ?? 0) + ' / ' + String(data.adjudicated_count ?? 0));
+        this._setBallisticText('br-adjudication-c-wins', String(wins.local_c ?? 0));
+        this._setBallisticText('br-adjudication-device-wins', String(wins.external_board ?? 0));
+        this._setBallisticText('br-adjudication-ties', String(wins.tie ?? 0));
+        this._setBallisticText('br-adjudication-wraps', String(data.vertical_wrap_case_count ?? 0));
+        this._setBallisticText('br-adjudication-c-mae', this._closureScalar(data.local_c_vertical_mae_mm, 1));
+        this._setBallisticText('br-adjudication-device-mae', this._closureScalar(data.external_board_vertical_mae_mm, 1));
+        this._setBallisticText('br-adjudication-io', '0次/只读');
+        this._setBallisticText('bp-tab-adjudication-count', String(data.case_count ?? this._ballisticAdjudicationRows.length));
+        const groups = data.range_groups || {};
+        const longWins = (groups['1000_2000_m'] && groups['1000_2000_m'].winner_counts) || {};
+        this._setBallisticText('br-adjudication-conclusion',
+            (data.verdict || '裁决数据已加载。')
+            + ' 1000–2000m：C ' + String(longWins.local_c ?? 0) + '，外板 ' + String(longWins.external_board ?? 0)
+            + '，持平 ' + String(longWins.tie ?? 0) + '。纵向16位回绕共 ' + String(data.vertical_wrap_case_count ?? 0)
+            + ' 条；模块化前后 C ' + (data.all_legacy_vs_modular_byte_equal ? '52/52字节一致' : '存在差异')
+            + '。因此当前不修改C物理模型，只把外板协议兼容与显示映射分层处理。');
+    },
+
+    renderBallisticAdjudicationTable() {
+        const body = document.getElementById('br-adjudication-tbody');
+        if (!body) return;
+        const rows = this._filteredBallisticAdjudicationRows();
+        this._ballisticAdjudicationFilteredRows = rows;
+        if (!rows.length) {
+            body.innerHTML = '<tr><td colspan="12" class="sc-table-empty">当前筛选没有裁决记录</td></tr>';
+            return;
+        }
+        body.innerHTML = rows.map(row => {
+            const protocol = row.protocol || {};
+            const impact = row.impact_offset_mm || {};
+            const errors = row.errors_vs_rk4 || {};
+            const wind = this._closureScalar(row.head_wind_ms, 1) + ' / ' + this._closureScalar(row.cross_wind_ms, 1);
+            const wrap = Number(protocol.v_wrap_count) || 0;
+            const winnerClass = this._adjudicationWinnerClass(row.winner);
+            return '<tr>'
+                + '<td>' + this._escapeHtml(row.case_id) + '</td>'
+                + '<td><b>' + this._escapeHtml(row.model || '--') + '</b><small>纵/横风 ' + this._escapeHtml(wind) + '</small></td>'
+                + '<td>' + this._escapeHtml(this._closureScalar(row.range_m, 1)) + ' m<small>角 ' + this._escapeHtml(this._closureScalar(row.angle_deg, 1)) + '°</small></td>'
+                + '<td><div class="sc-table-value">V ' + this._escapeHtml(this._closureScalar(protocol.device_v_raw_mm, 1))
+                + '<small>Y ' + this._escapeHtml(this._closureScalar(protocol.device_y_raw_px, 1)) + ' px</small></div></td>'
+                + '<td><div class="sc-table-value">V ' + this._escapeHtml(this._closureScalar(protocol.device_v_unwrapped_mm, 1))
+                + '<small>k=' + this._escapeHtml(wrap) + '，周期65536</small></div></td>'
+                + '<td>' + this._adjudicationPair(impact.external_board) + '</td>'
+                + '<td>' + this._adjudicationPair(impact.local_c) + '</td>'
+                + '<td>' + this._adjudicationPair(impact.rk4_reference) + '</td>'
+                + '<td>' + this._adjudicationError(errors.local_c) + '</td>'
+                + '<td>' + this._adjudicationError(errors.external_board) + '</td>'
+                + '<td class="' + winnerClass + '"><b>' + this._escapeHtml(this._adjudicationWinnerLabel(row.winner))
+                + '</b><small>' + this._escapeHtml(row.winner_reason || '') + '</small></td>'
+                + '<td><button class="sc-btn sc-btn-mini" onclick="ScopeDebug.showBallisticAdjudicationDetail('
+                + Number(row.case_id) + ')">详情</button></td></tr>';
+        }).join('');
+    },
+
+    async refreshBallisticAdjudication(announce=true) {
+        if (this._ballisticAdjudicationBusy) return;
+        this._ballisticAdjudicationBusy = true;
+        this._updateBallisticButtons();
+        const body = document.getElementById('br-adjudication-tbody');
+        if (body) body.innerHTML = '<tr><td colspan="12" class="sc-table-empty">正在只读裁决52条缓存...</td></tr>';
+        try {
+            const [summaryResult, listed] = await Promise.all([
+                this._call('scope_ballistic_adjudication_summary'),
+                this._call('scope_ballistic_adjudication_list', 200, 0)
+            ]);
+            if (!summaryResult || summaryResult.success !== true) throw new Error((summaryResult && summaryResult.error) || '裁决摘要读取失败');
+            if (!listed || listed.success !== true) throw new Error((listed && listed.error) || '裁决表读取失败');
+            if (summaryResult.cache_only !== true || listed.cache_only !== true
+                || summaryResult.device_io_performed !== false || listed.device_io_performed !== false) {
+                throw new Error('只读安全断言失败：裁决接口未明确声明 cache_only=true、device_io_performed=false');
+            }
+            this._ballisticAdjudicationSummary = summaryResult.summary || {};
+            this._ballisticAdjudicationRows = Array.isArray(listed.rows) ? listed.rows : [];
+            this._renderBallisticAdjudicationSummary(this._ballisticAdjudicationSummary);
+            this.renderBallisticAdjudicationTable();
+            if (announce) this.log('SYS', 'BALLISTIC-ADJUDICATION: 只读裁决 ' + this._ballisticAdjudicationRows.length + ' 条，设备I/O=0');
+            return {success:true, summary:this._ballisticAdjudicationSummary, rows:this._ballisticAdjudicationRows, cache_only:true, device_io_performed:false};
+        } catch (e) {
+            const error = e && e.message ? e.message : String(e);
+            this._ballisticAdjudicationRows = [];
+            this._ballisticAdjudicationFilteredRows = [];
+            if (body) body.innerHTML = '<tr><td colspan="12" class="sc-table-empty sc-table-warn">' + this._escapeHtml(error) + '</td></tr>';
+            this._setBallisticText('br-adjudication-conclusion', '裁决读取失败：' + error);
+            if (announce) this.log('ERR', 'BALLISTIC-ADJUDICATION: ' + error);
+            return {success:false, error, cache_only:true, device_io_performed:false};
+        } finally {
+            this._ballisticAdjudicationBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async showBallisticAdjudicationDetail(caseId) {
+        const output = document.getElementById('br-adjudication-detail');
+        if (!output) return;
+        output.textContent = '正在只读读取裁决案例 #' + caseId + '...';
+        try {
+            const result = await this._call('scope_ballistic_adjudication_get', caseId);
+            if (!result || result.success !== true) throw new Error((result && result.error) || '裁决详情读取失败');
+            if (result.cache_only !== true || result.device_io_performed !== false) throw new Error('详情只读安全断言失败');
+            output.textContent = JSON.stringify({
+                case: result.case,
+                contracts: result.contracts,
+                reference_method: result.reference_method,
+                device_io_performed: false
+            }, null, 2);
+        } catch (e) {
+            output.textContent = '裁决详情读取失败：' + (e && e.message ? e.message : String(e));
+        }
+    },
+
+    exportBallisticAdjudicationCsv() {
+        const rows = this._ballisticAdjudicationFilteredRows.length
+            ? this._ballisticAdjudicationFilteredRows : this._filteredBallisticAdjudicationRows();
+        if (!rows.length) {
+            this.log('ERR', 'BALLISTIC-ADJUDICATION: 当前筛选没有可导出记录');
+            return;
+        }
+        const fields = [
+            'case_id','tx_sha256','model','range_m','angle_deg','head_wind_ms','cross_wind_ms',
+            'device_v_raw_mm','device_y_raw_px','device_v_wrap_count','device_v_unwrapped_mm',
+            'device_impact_h_mm','device_impact_v_mm','local_c_impact_h_mm','local_c_impact_v_mm','rk4_impact_h_mm','rk4_impact_v_mm',
+            'local_c_error_mm','external_board_error_mm','winner','winner_reason',
+            'local_c_source_hash','local_c_version','reference_method','truth_level'
+        ];
+        const csvCell = value => {
+            const text = String(value ?? '');
+            return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        };
+        const lines = [fields.join(',')];
+        for (const row of rows) {
+            const protocol = row.protocol || {};
+            const impact = row.impact_offset_mm || {};
+            const errors = row.errors_vs_rk4 || {};
+            const values = [
+                row.case_id,row.tx_sha256,row.model,row.range_m,row.angle_deg,row.head_wind_ms,row.cross_wind_ms,
+                protocol.device_v_raw_mm,protocol.device_y_raw_px,protocol.v_wrap_count,protocol.device_v_unwrapped_mm,
+                impact.external_board && impact.external_board.h,impact.external_board && impact.external_board.v,
+                impact.local_c && impact.local_c.h,impact.local_c && impact.local_c.v,
+                impact.rk4_reference && impact.rk4_reference.h,impact.rk4_reference && impact.rk4_reference.v,
+                errors.local_c && errors.local_c.vector_mm,errors.external_board && errors.external_board.vector_mm,
+                row.winner,row.winner_reason,row.local_c_source_hash,row.local_c_version,row.reference_method,row.truth_level
+            ];
+            lines.push(values.map(csvCell).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url; anchor.download = 'ballistics_adjudication_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+        this.log('SYS', 'BALLISTIC-ADJUDICATION: 已导出当前筛选 ' + rows.length + ' 条，设备I/O=0');
+    },
+
+    _externalModelPair(value) {
+        const item = value || {};
+        return 'H ' + this._escapeHtml(this._closureScalar(item.h, 1))
+            + ' / V ' + this._escapeHtml(this._closureScalar(item.v, 1));
+    },
+
+    _externalModelScenario(sample) {
+        const angle = Number(sample && sample.angle_deg) || 0;
+        const head = Number(sample && sample.head_wind_ms) || 0;
+        const cross = Number(sample && sample.cross_wind_ms) || 0;
+        if (angle !== 0) return '倾角 ' + angle + '°';
+        if (head !== 0 || cross !== 0) return '纵/横风 ' + head + '/' + cross;
+        return '基准工况';
+    },
+
+    _renderExternalBoardModelSummary(summary) {
+        const data = summary || {};
+        this._setBallisticText('br-external-model-samples', String(data.sample_count ?? 0));
+        this._setBallisticText('br-external-model-exact', String(data.exact_key_count ?? 0));
+        this._setBallisticText('br-external-model-curves', String(data.curve_count ?? 0));
+        this._setBallisticText('br-external-model-version', String(data.model_id || '--') + ' v' + String(data.model_version ?? '--'));
+        this._setBallisticText('br-external-model-io', data.device_io_performed === false ? '0次/只读' : '安全检查失败');
+        this._setBallisticText('bp-tab-external-model-count', String(data.sample_count ?? this._externalBoardModelRows.length));
+    },
+
+    renderExternalBoardModelTable() {
+        const body = document.getElementById('br-external-model-tbody');
+        if (!body) return;
+        const filter = document.getElementById('br-external-model-filter')?.value || 'ALL';
+        const rows = this._externalBoardModelRows.filter(row => filter === 'ALL' || row.model === filter);
+        if (!rows.length) {
+            body.innerHTML = '<tr><td colspan="8" class="sc-table-empty">当前筛选没有正式外板模型样本</td></tr>';
+            return;
+        }
+        body.innerHTML = rows.map(row => {
+            const board = row.external_board || {};
+            const raw = board.protocol_raw || {};
+            const unwrap = board.unwrap || {};
+            return '<tr>'
+                + '<td>' + this._escapeHtml(row.case_id) + '</td>'
+                + '<td><b>' + this._escapeHtml(row.model || '--') + '</b></td>'
+                + '<td>' + this._escapeHtml(this._closureScalar(row.range_m, 1)) + '<small>' + this._escapeHtml(this._externalModelScenario(row)) + '</small></td>'
+                + '<td>H ' + this._escapeHtml(this._closureScalar(raw.h_offset_mm)) + ' / V ' + this._escapeHtml(this._closureScalar(raw.v_offset_mm)) + '</td>'
+                + '<td>' + this._externalModelPair(board.impact_offset_mm || board.unwrapped_landing_offset_mm) + '</td>'
+                + '<td>X ' + this._escapeHtml(this._closureScalar(board.display_px && board.display_px.x)) + ' / Y ' + this._escapeHtml(this._closureScalar(board.display_px && board.display_px.y)) + '</td>'
+                + '<td>H ' + this._escapeHtml(unwrap.h_wrap_count) + ' / V ' + this._escapeHtml(unwrap.v_wrap_count) + '</td>'
+                + '<td><small>TX ' + this._escapeHtml(String(row.tx_sha256 || '').slice(0, 12)) + '…<br>RX ' + this._escapeHtml(String(row.rx_hex || '').slice(0, 26)) + '…</small></td>'
+                + '</tr>';
+        }).join('');
+    },
+
+    async refreshExternalBoardModel(announce=true) {
+        if (this._externalBoardModelBusy) return;
+        this._externalBoardModelBusy = true;
+        const body = document.getElementById('br-external-model-tbody');
+        if (body) body.innerHTML = '<tr><td colspan="8" class="sc-table-empty">正在从正式外板缓存只读建立模型...</td></tr>';
+        try {
+            const [summary, listed] = await Promise.all([
+                this._call('scope_ballistic_external_board_model_summary'),
+                this._call('scope_ballistic_external_board_model_list', 'ALL')
+            ]);
+            if (!summary || summary.success !== true) throw new Error((summary && summary.error) || '外板模型摘要读取失败');
+            if (!listed || listed.success !== true) throw new Error((listed && listed.error) || '外板模型样本读取失败');
+            if (summary.cache_only !== true || listed.cache_only !== true
+                || summary.device_io_performed !== false || listed.device_io_performed !== false) {
+                throw new Error('只读安全断言失败：外板模型接口未明确声明零设备I/O');
+            }
+            this._externalBoardModelSummary = summary;
+            this._externalBoardModelRows = Array.isArray(listed.samples) ? listed.samples : [];
+            this._renderExternalBoardModelSummary(summary);
+            this.renderExternalBoardModelTable();
+            this._setBallisticText('br-external-model-prediction', '模型已从 ' + this._externalBoardModelRows.length + ' 条正式外板缓存建立：精确命中优先；同签名区间内才允许射程插值；其余输入需增量采集。');
+            if (announce) this.log('SYS', 'EXTERNAL-BOARD-MODEL: 只读建立 ' + this._externalBoardModelRows.length + ' 条样本，设备I/O=0');
+            return {success:true, summary, samples:this._externalBoardModelRows, cache_only:true, device_io_performed:false};
+        } catch (e) {
+            const error = e && e.message ? e.message : String(e);
+            this._externalBoardModelRows = [];
+            if (body) body.innerHTML = '<tr><td colspan="8" class="sc-table-empty sc-table-warn">' + this._escapeHtml(error) + '</td></tr>';
+            this._setBallisticText('br-external-model-prediction', '外板模型读取失败：' + error);
+            if (announce) this.log('ERR', 'EXTERNAL-BOARD-MODEL: ' + error);
+            return {success:false, error, cache_only:true, device_io_performed:false};
+        } finally {
+            this._externalBoardModelBusy = false;
+        }
+    },
+
+    async predictExternalBoardModel() {
+        const output = document.getElementById('br-external-model-prediction');
+        if (output) output.textContent = '正在只读匹配当前52B量化输入...';
+        try {
+            const result = await this._call('scope_ballistic_external_board_model_predict', this._ballisticParams());
+            if (!result || result.success !== true || result.prediction_available !== true) {
+                throw new Error((result && result.error) || '当前输入不在外板模型覆盖范围');
+            }
+            if (result.cache_only !== true || result.device_io_performed !== false) throw new Error('预测只读安全断言失败');
+            const prediction = result.prediction || {};
+            const landing = prediction.impact_offset_mm || prediction.unwrapped_landing_offset_mm || {};
+            const sourceCases = Array.isArray(prediction.source_case_ids) ? prediction.source_case_ids.join(',') : '--';
+            if (output) output.textContent = '外板模型预测 [' + (prediction.prediction_mode || '--') + ']：落点 H/V（右+/上+）='
+                + this._closureScalar(landing.h, 1) + '/' + this._closureScalar(landing.v, 1) + ' mm；证据案例=' + sourceCases
+                + '。设备I/O=0。';
+            this.log('SYS', 'EXTERNAL-BOARD-MODEL: 当前参数 ' + (prediction.prediction_mode || 'matched') + '，设备I/O=0');
+            return result;
+        } catch (e) {
+            const error = e && e.message ? e.message : String(e);
+            if (output) output.textContent = '外板模型拒绝预测：' + error + '。请通过N32透传增量采集，不能用本地C补值。';
+            this.log('ERR', 'EXTERNAL-BOARD-MODEL: ' + error);
+            return {success:false, error, cache_only:true, device_io_performed:false};
+        }
+    },
+
+    _renderBallisticDeviceCacheSummary(summary) {
+        const data = summary || {};
+        const total = Number.isFinite(Number(data.count)) ? Number(data.count) : 0;
+        const success = Number.isFinite(Number(data.success_count)) ? Number(data.success_count) : 0;
+        const failure = Number.isFinite(Number(data.failure_count)) ? Number(data.failure_count) : 0;
+        this._setBallisticText('br-device-cache-total', String(total));
+        this._setBallisticText('br-device-cache-chain', String(data.w515_n32_chain_sample_count ?? 0));
+        this._setBallisticText('br-device-cache-direct', String(data.direct_serial_candidate_count ?? 0));
+        this._setBallisticText('br-device-cache-success', success + ' / ' + failure);
+        this._setBallisticText('br-device-cache-unique', String(data.w515_n32_unique_query_count ?? 0));
+        this._setBallisticText('br-device-cache-stable', String(data.stable_external_board_case_count ?? 0) + '/' + String(data.w515_n32_unique_query_count ?? 0));
+        this._setBallisticText('br-device-cache-io', data.device_io_performed === false ? '0次/只读' : '安全检查失败');
+        this._setBallisticText('bp-tab-device-cache-count', String(total));
+        this._setBallisticText('bp-btn-cache-count', String(total));
+        const chainSamples = Number(data.w515_n32_chain_sample_count || 0);
+        const uniqueQueries = Number(data.w515_n32_unique_query_count || 0);
+        const stableQueries = Number(data.stable_external_board_case_count || 0);
+        const samplingNote = chainSamples === uniqueQueries && uniqueQueries > 0 && stableQueries === 0
+            ? '当前每个正式查询只有1次采样，因此稳定参考为0/' + uniqueQueries + '；这不代表采集失败。'
+            : '当前正式样本' + chainSamples + '条、唯一查询' + uniqueQueries + '个、达到每点≥3次的稳定参考' + stableQueries + '个。';
+        this._setBallisticText('br-device-cache-contract',
+            '正式证据链：8766上位机 → BLE 115200 → W515 → N32 → 外部弹道板。'
+            + '人工直连样本只作为协议候选，绝不计入正式链路基线。' + samplingNote);
+    },
+
+    _filteredBallisticDeviceCacheRows() {
+        const evidence = document.getElementById('br-device-cache-evidence')?.value || 'ALL';
+        const model = document.getElementById('br-device-cache-model')?.value || 'ALL';
+        const result = document.getElementById('br-device-cache-result')?.value || 'ALL';
+        return this._ballisticDeviceCacheRows.filter(row => {
+            const evidenceMatch = evidence === 'ALL'
+                || (evidence === 'CHAIN' && row.chain_eligible === true)
+                || (evidence === 'DIRECT' && row.evidence_class === 'direct_serial_candidate');
+            const modelMatch = model === 'ALL' || row.model === model;
+            const resultMatch = result === 'ALL'
+                || (result === 'SUCCESS' && row.success === true)
+                || (result === 'FAILURE' && row.success !== true);
+            return evidenceMatch && modelMatch && resultMatch;
+        });
+    },
+
+    _deviceCacheTime(value) {
+        const date = new Date(value || '');
+        return Number.isFinite(date.getTime()) ? date.toLocaleString('zh-CN', {hour12:false}) : (value || '--');
+    },
+
+    _deviceCacheEvidenceText(row) {
+        if (row && row.evidence_class === 'w515_n32_external_board_chain') return 'W515/N32外板链路';
+        if (row && row.evidence_class === 'direct_serial_candidate') return '人工直连候选';
+        return (row && row.evidence_class) || '未定级';
+    },
+
+    renderBallisticDeviceCacheTable() {
+        const body = document.getElementById('br-device-cache-tbody');
+        if (!body) return;
+        const rows = this._filteredBallisticDeviceCacheRows();
+        this._ballisticDeviceCacheFilteredRows = rows;
+        this._setBallisticText('br-device-cache-filtered', String(rows.length));
+        if (rows.length === 0) {
+            body.innerHTML = '<tr><td colspan="9" class="sc-table-empty">当前筛选没有设备缓存记录</td></tr>';
+            return;
+        }
+        body.innerHTML = rows.map(row => {
+            const external = row.external_board_result || {};
+            const isChain = row.chain_eligible === true;
+            const evidenceClass = isChain ? 'sc-cache-chain' : 'sc-cache-direct';
+            const terminalClass = row.success === true ? 'sc-table-ok' : 'sc-table-warn';
+            const txHash = String(row.tx_sha256 || '--');
+            const rxHash = String(row.rx_sha256 || '--');
+            const safeId = this._escapeHtml(row.record_id || '');
+            return '<tr>'
+                + '<td>' + this._escapeHtml(this._deviceCacheTime(row.created_at)) + '</td>'
+                + '<td><b>' + this._escapeHtml(row.source || '--') + '</b><small>' + this._escapeHtml(this._deviceCacheEvidenceText(row)) + '</small></td>'
+                + '<td class="' + evidenceClass + '">' + (isChain ? '正式链路' : '候选/非正式') + '</td>'
+                + '<td><b>' + this._escapeHtml(row.model || '--') + '</b><small>' + this._escapeHtml(this._closureScalar(row.wire_range_m ?? row.range_m, 2)) + ' m</small></td>'
+                + '<td class="' + terminalClass + '">' + (row.success === true ? '成功' : '失败') + '<small>' + this._escapeHtml(row.stage || '--') + (row.error ? ' / ' + this._escapeHtml(row.error) : '') + '</small></td>'
+                + '<td class="sc-table-value">TX ' + this._escapeHtml(txHash.slice(0, 12)) + '… (' + this._escapeHtml(row.tx_byte_count ?? 0) + 'B)'
+                + '<small>RX ' + this._escapeHtml(rxHash.slice(0, 12)) + '… (' + this._escapeHtml(row.rx_byte_count ?? 0) + 'B)</small></td>'
+                + '<td>' + this._closureQuad(external) + '</td>'
+                + '<td class="sc-table-value">' + safeId + '</td>'
+                + '<td><button class="sc-btn sc-btn-mini" onclick="ScopeDebug.showBallisticDeviceCacheDetail(\'' + safeId + '\')">详情</button></td>'
+                + '</tr>';
+        }).join('');
+    },
+
+    async refreshBallisticDeviceCache(announce=true) {
+        if (this._ballisticCacheBusy) return;
+        this._ballisticCacheBusy = true;
+        this._updateBallisticButtons();
+        const body = document.getElementById('br-device-cache-tbody');
+        if (body) body.innerHTML = '<tr><td colspan="9" class="sc-table-empty">正在只读加载设备弹道板缓存...</td></tr>';
+        try {
+            const [summary, listed] = await Promise.all([
+                this._call('scope_ballistic_device_cache_summary'),
+                this._call('scope_ballistic_device_cache_list', 200)
+            ]);
+            if (!summary || summary.success !== true) throw new Error((summary && summary.error) || '设备缓存概览读取失败');
+            if (!listed || listed.success !== true) throw new Error((listed && listed.error) || '设备缓存列表读取失败');
+            if (summary.cache_only !== true || listed.cache_only !== true
+                || summary.device_io_performed !== false || listed.device_io_performed !== false) {
+                throw new Error('只读安全断言失败：缓存接口未明确声明 cache_only=true、device_io_performed=false');
+            }
+            this._ballisticDeviceCacheSummary = summary;
+            this._ballisticDeviceCacheRows = Array.isArray(listed.items) ? listed.items : [];
+            this._renderBallisticDeviceCacheSummary(summary);
+            this.renderBallisticDeviceCacheTable();
+            if (announce) this.log('SYS', 'DEVICE-CACHE: 只读加载 ' + this._ballisticDeviceCacheRows.length + ' 条；正式链路='
+                + (summary.w515_n32_chain_sample_count || 0) + '，人工候选=' + (summary.direct_serial_candidate_count || 0) + '，设备I/O=0');
+            return {success:true, summary, items:this._ballisticDeviceCacheRows, cache_only:true, device_io_performed:false};
+        } catch (e) {
+            const error = e && e.message ? e.message : String(e);
+            this._ballisticDeviceCacheRows = [];
+            this._ballisticDeviceCacheFilteredRows = [];
+            if (body) body.innerHTML = '<tr><td colspan="9" class="sc-table-empty sc-table-warn">' + this._escapeHtml(error) + '</td></tr>';
+            this._setBallisticText('br-device-cache-filtered', '0');
+            if (announce) this.log('ERR', 'DEVICE-CACHE: ' + error);
+            return {success:false, error, cache_only:true, device_io_performed:false};
+        } finally {
+            this._ballisticCacheBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async showBallisticDeviceCacheDetail(recordId) {
+        const output = document.getElementById('br-device-cache-detail');
+        if (!output || !recordId) return;
+        output.textContent = '正在只读读取设备缓存记录 ' + recordId + '...';
+        try {
+            const result = await this._call('scope_ballistic_device_cache_get', recordId);
+            if (!result || result.success !== true) throw new Error((result && result.error) || '设备缓存详情读取失败');
+            if (result.cache_only !== true || result.device_io_performed !== false) throw new Error('详情只读安全断言失败');
+            const record = result.record || {};
+            const wire = record.wire || {};
+            const transaction = record.transaction || {};
+            const external = record.external_board || {};
+            const txBytes = String(wire.tx_hex || '').trim() ? String(wire.tx_hex).trim().split(/\s+/).length : 0;
+            const rxBytes = String(wire.rx_hex || '').trim() ? String(wire.rx_hex).trim().split(/\s+/).length : 0;
+            const detail = {
+                record_id: record.record_id, created_at: record.created_at, source: record.source,
+                evidence_contract: {
+                    evidence_class: external.evidence_class, chain_eligible: external.chain_eligible,
+                    valid_sample: external.valid_sample, query_valid: external.query_valid,
+                    reply_valid: external.reply_valid, result_matches_reply: external.result_matches_reply,
+                    direction_contract: external.direction_contract, cache_only: true, device_io_performed: false
+                },
+                transaction_terminal: transaction,
+                actual_wire: {
+                    tx_byte_count: txBytes, tx_sha256: external.tx_sha256 || wire.tx_sha256, tx_hex: wire.tx_hex,
+                    rx_byte_count: rxBytes, rx_sha256: external.rx_sha256, rx_hex: wire.rx_hex, raw_hex: wire.raw_hex
+                },
+                quantised_wire_input: wire.input,
+                external_board_result: external.result || (record.device && record.device.result)
+            };
+            output.textContent = JSON.stringify(detail, null, 2);
+        } catch (e) {
+            output.textContent = '设备缓存详情读取失败：' + (e && e.message ? e.message : String(e));
+        }
+    },
+
+    async exportBallisticDeviceCacheCsv() {
+        const rows = this._ballisticDeviceCacheFilteredRows.length
+            ? this._ballisticDeviceCacheFilteredRows : this._filteredBallisticDeviceCacheRows();
+        if (!rows.length || this._ballisticCacheBusy) {
+            if (!rows.length) this.log('ERR', 'DEVICE-CACHE: 当前筛选没有可导出记录');
+            return;
+        }
+        this._ballisticCacheBusy = true;
+        this._updateBallisticButtons();
+        try {
+            const details = await Promise.all(rows.map(row => this._call('scope_ballistic_device_cache_get', row.record_id)));
+            if (details.some(item => !item || item.success !== true || item.cache_only !== true || item.device_io_performed !== false)) {
+                throw new Error('导出只读安全断言失败或存在无法读取的记录');
+            }
+            const fields = [
+                'record_id','created_at','source','evidence_class','chain_eligible','success','stage','error',
+                'model','range_m','tx_sha256','tx_hex','rx_sha256','rx_hex',
+                'external_h_mm','external_v_mm','external_x_px','external_y_px','wire_input_json'
+            ];
+            const csvCell = value => {
+                const text = String(value ?? '');
+                return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+            };
+            const lines = [fields.join(',')];
+            details.forEach(item => {
+                const record = item.record || {};
+                const external = record.external_board || {};
+                const transaction = record.transaction || {};
+                const wire = record.wire || {};
+                const board = external.result || (record.device && record.device.result) || {};
+                lines.push([
+                    record.record_id,record.created_at,record.source,external.evidence_class,external.chain_eligible,
+                    transaction.success,transaction.stage,transaction.error,wire.input && wire.input.model,
+                    wire.input && wire.input.range_m,external.tx_sha256 || wire.tx_sha256,wire.tx_hex,
+                    external.rx_sha256,wire.rx_hex,board.h_offset_mm,board.v_offset_mm,board.x_offset_px,board.y_offset_px,
+                    JSON.stringify(wire.input || {})
+                ].map(csvCell).join(','));
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = 'ballistics_device_cache_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+            document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+            this.log('SYS', 'DEVICE-CACHE: 已只读导出当前筛选 ' + details.length + ' 条，含完整TX/RX，设备I/O=0');
+        } catch (e) {
+            this.log('ERR', 'DEVICE-CACHE导出失败: ' + (e && e.message ? e.message : String(e)));
+        } finally {
+            this._ballisticCacheBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async buildBallisticsCore() {
+        this.log('SYS', '编译/加载本地C弹道核心...');
+        try {
+            const r = await this._call('scope_ballistic_core_build');
+            if (r && r.success) {
+                this.log('SYS', `✓ ${r.version || 'ballistics_core'} 已加载`);
+                this._setBallisticText('br-local-frame', `LOCAL-C READY: ${r.version || 'ballistics_core'} | ${r.runtime_dll || (r.build && r.build.dll_path) || ''}`);
+            } else {
+                this.log('ERR', (r && (r.error || r.stderr)) || '编译失败');
+            }
+        } catch (e) { this.log('ERR', e.message || e); }
+    },
+
+    async _solveLocalWithParams(params) {
+        this.log('SYS', 'LOCAL-C: 开始本地 C 弹道解算...');
+        try {
+            const r = await this._call('scope_ballistic_solve_local', params);
+            if (r && r.success) {
+                this._renderBallisticSide('local', r.result, {
+                    params,
+                    source: `LOCAL-C: ${r.version || ''}${r.runtime_dll ? ' | ' + r.runtime_dll : ''}`
+                });
+                this.log('RX', `LOCAL-C: h=${r.result.h_offset_mm}mm v=${r.result.v_offset_mm}mm x=${r.result.x_offset_px}px y=${r.result.y_offset_px}px`);
+            } else {
+                const error = (r && r.error) || '本地 C 解算失败';
+                this._renderBallisticError('local', error);
+                this.log('ERR', `LOCAL-C: ${error}`);
+            }
+            return r || {success:false};
+        } catch (e) {
+            const error = e.message || String(e);
+            this._renderBallisticError('local', error);
+            this.log('ERR', `LOCAL-C: ${error}`);
+            return {success:false, error};
+        }
+    },
+
+    async solveLocal() {
+        return this._solveLocalWithParams(this._ballisticParams());
+    },
+
+    async _solveDeviceWithParams(params) {
+        if (this._ballisticDeviceBusy) {
+            this.log('ERR', 'DEVICE-BOARD: 已有弹道板事务在执行，本次未发送');
+            return {success:false, busy:true, error:'设备事务忙'};
+        }
+        this._ballisticDeviceBusy = true;
+        this._updateBallisticButtons();
+        this.log('SYS', 'DEVICE-BOARD: 启动单次52B查询事务（无自动重发）...');
+        try {
+            const r = await this._call('scope_ballistic_solve', params);
+            if (r && r.tx) this.log('TX', `DEVICE-BOARD: ${r.tx}`);
+            if (r && r.cache && r.cache.success) {
+                this.log('SYS', 'DEVICE-CACHE: 已记录 ' + (r.cache.record_id || ''));
+                await this.refreshBallisticDeviceCache(false);
+            } else if (r && r.cache_error) {
+                this.log('ERR', 'DEVICE-CACHE: 写入失败（不影响本次设备结论） ' + r.cache_error);
+            }
+            if (r && r.success) {
+                this._renderBallisticSide('device', r.result, {params, tx:r.tx, rx:r.rx});
+                this.log('RX', `DEVICE-BOARD: ${r.rx || ''}`);
+            } else {
+                const error = (r && r.error) || '设备弹道板解算失败';
+                this._renderBallisticError('device', error, {tx:r && r.tx, rx:r && r.rx, raw:r && r.raw});
+                this.log('ERR', `DEVICE-BOARD: ${error}${r && r.raw ? ' raw=' + r.raw : ''}`);
+            }
+            return r || {success:false};
+        } catch (e) {
+            const error = e.message || String(e);
+            this._renderBallisticError('device', error);
+            this.log('ERR', `DEVICE-BOARD: ${error}`);
+            return {success:false, error};
+        } finally {
+            this._ballisticDeviceBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async solveDevice() {
+        return this._solveDeviceWithParams(this._ballisticParams());
+    },
+
+    async compareBallistics() {
+        if (this._ballisticCompareBusy || this._ballisticDeviceBusy) {
+            this.log('ERR', 'COMPARE: 已有弹道对比或设备事务在执行，本次未启动');
+            return;
+        }
+        const params = Object.freeze(Object.assign({}, this._ballisticParams()));
+        this._ballisticCompareBusy = true;
+        this._updateBallisticButtons();
+        this.log('SYS', `COMPARE: 冻结一次参数快照 range=${params.range_m}m bc=${params.bc} model=${params.model} velocity=${params.velocity_ms}m/s angle=${params.angle_deg}°`);
+        try {
+            const local = await this._solveLocalWithParams(params);
+            const device = await this._solveDeviceWithParams(params);
+            if (local && local.success && device && device.success) {
+                this.log('SYS', 'COMPARE: 两侧已完成，差值按统一落点“设备 − 本地 C”（右+/上+）更新；像素不参与比较');
+            } else {
+                this.log('ERR', 'COMPARE: 至少一侧失败，保留成功侧结果，不生成无依据差值');
+            }
+        } finally {
+            this._ballisticCompareBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    _renderBallisticRegression(run) {
+        const summary = (run && run.summary) || {};
+        const cache = (run && run.reference_cache) || {};
+        const set = (id, value) => this._setBallisticText(id, value);
+        set('br-reg-matrix', run && run.matrix ? run.matrix : '--');
+        set('br-reg-total', this._ballisticScalar(summary.total, null));
+        set('br-reg-ok', this._ballisticScalar(summary.ok, null));
+        set('br-reg-cache', String(cache.hits ?? 0) + '/' + String(cache.misses ?? 0));
+        set('br-reg-vel', this._ballisticScalar(summary.max_abs_velocity_pct, 2));
+        set('br-reg-elev', this._ballisticScalar(summary.max_abs_elevation_mil, 3));
+        set('br-reg-wind', this._ballisticScalar(summary.max_abs_windage_mil, 3));
+        set('br-reg-elapsed', this._ballisticScalar(run && run.elapsed_s, 2));
+
+        const state = document.getElementById('br-reg-state');
+        if (state) {
+            state.className = 'sc-compare-state ready';
+            state.textContent = ('完成 ' + (run.run_id || '')).trim();
+        }
+
+        const worst = [];
+        const pushWorst = (title, rows, key, unit) => {
+            if (!Array.isArray(rows) || !rows.length) return;
+            worst.push(title);
+            rows.slice(0, 3).forEach(r => {
+                const value = Number(r && r[key]);
+                const shown = Number.isFinite(value) ? value.toFixed(unit === '%' ? 2 : 3) : '--';
+                worst.push('  ' + (r.coverage_group || r.model || '') + ' ' + r.range_m + 'm angle=' + r.angle_deg + ': ' + shown + unit);
+            });
+        };
+        pushWorst('速度误差 Top3', summary.worst_velocity_pct, 'delta_final_velocity_ms_pct', '%');
+        pushWorst('俯仰误差 Top3', summary.worst_elevation_mil, 'delta_elevation_mil', 'mil');
+        pushWorst('风偏误差 Top3', summary.worst_windage_mil, 'delta_windage_mil', 'mil');
+        set('br-reg-worst', worst.length ? worst.join('\n') : '没有可显示的误差点');
+
+        const logPath = run.legacy_logs ? ('CSV: ' + (run.legacy_logs.csv || '') + ' | JSON: ' + (run.legacy_logs.json || '')) : '';
+        set('br-reg-frame', logPath + '\nRUN: ' + (run.run_path || '') + '\nCACHE: ' + (cache.dir || ''));
+    },
+
+    async runBallisticRegression(matrix='quick') {
+        if (this._ballisticRegressionBusy) {
+            this.log('ERR', 'REGRESSION: 已有回归在执行');
+            return;
+        }
+        this._ballisticRegressionBusy = true;
+        this._updateBallisticButtons();
+        const state = document.getElementById('br-reg-state');
+        if (state) {
+            state.className = 'sc-compare-state';
+            state.textContent = matrix === 'coverage' ? '覆盖回归中' : '快速回归中';
+        }
+        this._setBallisticText('br-reg-worst', '正在运行本地 C 与缓存参考回归...');
+        this.log('SYS', 'REGRESSION: 开始 ' + matrix + '，参考侧优先读取缓存');
+        try {
+            const r = await this._call('scope_ballistic_regression_run', {
+                matrix,
+                use_cache: true,
+                refresh_cache: false,
+                write_run: true,
+                export_logs: true
+            });
+            if (r && r.success) {
+                this._renderBallisticRegression(r);
+                const s = r.summary || {};
+                this.log('SYS', 'REGRESSION: 完成 total=' + s.total + ' ok=' + s.ok + ' maxElev=' + this._ballisticScalar(s.max_abs_elevation_mil, 3) + 'mil');
+            } else {
+                const error = (r && r.error) || '回归失败';
+                if (state) {
+                    state.className = 'sc-compare-state mismatch';
+                    state.textContent = '回归失败';
+                }
+                this._setBallisticText('br-reg-worst', error);
+                this.log('ERR', 'REGRESSION: ' + error);
+            }
+        } catch (e) {
+            const error = e.message || String(e);
+            if (state) {
+                state.className = 'sc-compare-state mismatch';
+                state.textContent = '回归失败';
+            }
+            this._setBallisticText('br-reg-worst', error);
+            this.log('ERR', 'REGRESSION: ' + error);
+        } finally {
+            this._ballisticRegressionBusy = false;
+            this._updateBallisticButtons();
+        }
+    },
+
+    async solve() { return this.solveLocal(); }
+};
+</script>

@@ -1,0 +1,195 @@
+﻿#include "general.h"
+
+#ifdef USING_GENERAL_ALG
+
+/**
+ *  函 数 名 : 绝对值转换
+ *  参    数 : (in) num 待转换数据
+ *  返 回 值 : 绝对值数据
+ */
+int _absolute(int num)
+{
+    if(num < 0)
+    {
+        /* 负数补码先减一, 再取反, 得到原码, 即正数 */
+        return ~(--num);
+    }
+    return num;
+}
+
+/**
+ *  函 数 名 : 求数的指数幂
+ *  参    数 : (in) x 数
+ *           : (in) y 幂
+ *  返 回 值 : x^y
+ */
+double _ispower(double x, double y)
+{
+    double z = 1;
+    
+    if((x == 0) || (y == 0))
+        return x;
+    
+    while(y)
+    {
+        z *= x;
+        y--;
+    }
+    
+    return z;
+}
+
+/**
+ *  函 数 名 : 求商
+ *  参    数 : (in) numerator   分子
+ *           : (in) denominator 分母
+ *  返 回 值 : 商值
+ */
+int _quotient(float numerator, int denominator)
+{
+	float res;
+    
+	res = (numerator / denominator);
+    
+    if(res > 0)
+    {
+        if(res > 1)
+        {
+            res = res;
+        }
+        else if(res < 1)
+        {
+            res = res;
+        }
+        else
+        {
+            res = 1;
+        }
+    }
+    else if(res < 0)
+    {
+        if(res < -1)
+        {
+            res = res-1;
+        }
+        else if(res > -1)
+        {
+            res = res-1;
+        }
+        else
+        {
+            res = -1;
+        }
+    }
+    else
+    {
+        res = 0;
+    }
+    
+	return (int)res;
+}
+
+/**
+ *  函 数 名 : 勾股定理
+ *  参    数 : (in) a 边长a
+ *           : (in) b 边长b
+ *  返 回 值 : 边长c
+ */
+float pythagoras_theorem(float a, float b)
+{
+    return sqrt(a*a + b*b);
+}
+
+/**
+ *  函 数 名 : 余弦定理
+ *  参    数 : (in) a     边长a
+ *           : (in) b     边长b
+ *           : (in) angle 角度值
+ *  返 回 值 : 边长c
+ */
+float cosine_theorem(float a, float b, float angle)
+{
+    return sqrt( (a*a) + (b*b) - ( 2*a*b * cos(angle * 3.14159265f / 180.0f) ) );
+}
+
+/**
+ *  函 数 名 : 反三角函数(获取角度值)
+ *  参    数 : (in) a   边长a
+ *           : (in) b   边长b
+ *           : (in) opt 方案选择 //1- 反正弦(arcsin); 2- 反余弦(arccos); 3- 反正切(arctan)
+ *  返 回 值 : 边长c
+ */
+float Inverse_OF_trigonometric(float a, float b, os_uint8_t opt)
+{
+    float c = 0.0;
+    
+    switch(opt)
+    {
+        case 1: //反正弦(arcsin)
+            c = asin(a / b) * 180.0f / 3.14159265f;
+            break;
+        case 2: //反余弦(arccos)
+            c = acos(a / b) * 180.0f / 3.14159265f;
+            break;
+        case 3: //反正切(arctan)
+            c = atan(a / b) * 180.0f / 3.14159265f;
+            break;
+        default:
+            c = 0.0;
+            break;
+    }
+    
+    return c;
+}
+
+/**
+ *  函 数 名 : 浮点数小数点位保留处理
+ *  参    数 : (in) data 待处理浮点数
+ *           : (in) bit  小数点位保留系数(0.0- 保留0位; 1.0- 保留1位; 2.0- 保留2位...)
+ *  返 回 值 : 处理后浮点数
+ */
+double Retain_float(float data, float bit)
+{
+    double fbit = 0.0;
+    
+    if(bit == 0.0)
+        return (double)((os_int32_t)(data * 1));
+    
+    fbit = _ispower(10.0, bit);
+    
+    return (double)((os_int32_t)(data * (os_uint32_t)fbit) / fbit);
+}
+
+/**
+ *  函 数 名 : M/Yd转换
+ *  参    数 : (in) data 待转换数据
+ *  返 回 值 : Yd值
+ */
+os_int32_t M_Yd(os_uint32_t data)
+{
+    return (os_int32_t)((float)data * 1.0936133f);
+}
+
+/**
+ *  函 数 名 : 计算水平距离
+ *  参    数 : (in) dist  距离值
+ *           : (in) angle 角度值
+ *  返 回 值 : 水平距离值
+ */
+float calculation_horizontal(float dist, float angle)
+{
+    return (float)(dist * cos(angle * 3.14159265f / 180.0f));
+}
+
+/**
+ *  函 数 名 : 计算高度
+ *  参    数 : (in) dist  距离值
+ *           : (in) angle 角度值
+ *  返 回 值 : 高度值
+ */
+float calculation_vertical(float dist, float angle)
+{
+    return (float)(dist * sin(angle * 3.14159265f / 180.0f));
+}
+
+#endif /* end of USING_GENERAL_ALG */

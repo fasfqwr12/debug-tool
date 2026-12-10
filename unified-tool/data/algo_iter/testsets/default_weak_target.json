@@ -1,0 +1,22 @@
+{
+  "id": "default_weak_target",
+  "name": "🎯 弱目标",
+  "description": "150 152 153 161 162 173 (弱信号, cap 内可能不可分)",
+  "sessions": [
+    150,
+    152,
+    153,
+    161,
+    162,
+    173
+  ],
+  "trials": 100,
+  "max_accum": 14,
+  "seed": 20260527,
+  "random_mode": "sample",
+  "filter_mode": 0,
+  "top_n": 5,
+  "freq_split": true,
+  "preset": true,
+  "created_at": "2026-05-27 20:06:09"
+}

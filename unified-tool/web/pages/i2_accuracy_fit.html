@@ -1,0 +1,1302 @@
+<div class="i2-af-page">
+  <style>
+    .i2-af-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .i2-af-page * { box-sizing: border-box; }
+    .i2-af-toolbar,
+    .i2-af-panel {
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      background: var(--card-bg, rgba(15, 25, 40, 0.88));
+      border-radius: 6px;
+    }
+    .i2-af-toolbar {
+      min-height: 44px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .i2-af-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent, #38d996);
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+    .i2-af-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-af-field input,
+    .i2-af-field select {
+      height: 26px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-af-field input { width: 78px; }
+    .i2-af-field input.wide { width: 112px; }
+    .i2-af-field input.mid { width: 92px; }
+    .i2-af-field select.wide { width: 118px; }
+    .i2-af-checks {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px;
+      white-space: nowrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-af-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .i2-af-btn {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--card-bg, rgba(20, 35, 50, .92));
+      color: var(--text-color, #e5edf5);
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .i2-af-btn.primary {
+      border-color: var(--accent, #38d996);
+      background: var(--accent, #38d996);
+      color: #06110c;
+      font-weight: 700;
+    }
+    .i2-af-btn:disabled { opacity: .55; cursor: default; }
+    .i2-af-mini-btn {
+      height: 22px;
+      margin-left: 6px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-color, #e5edf5);
+      padding: 0 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .i2-af-mini-btn:hover { background: rgba(255,255,255,.12); }
+    .i2-af-status {
+      min-width: 220px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-status.bad { color: #ff7d7d; font-weight: 700; }
+    .i2-af-progress {
+      width: 190px;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      font-size: 11px;
+      line-height: 1.1;
+    }
+    .i2-af-progress[hidden] { display: none; }
+    .i2-af-progress-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-progress-track {
+      height: 5px;
+      border: 1px solid rgba(56, 217, 150, .24);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .i2-af-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38d996, #4cc9f0);
+      transition: width .25s ease;
+    }
+    .i2-af-pager {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .i2-af-pager button,
+    .i2-af-pager input,
+    .i2-af-pager select {
+      height: 23px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.28));
+      color: var(--text-color, #e5edf5);
+    }
+    .i2-af-pager button {
+      min-width: 26px;
+      padding: 0 7px;
+      cursor: pointer;
+    }
+    .i2-af-pager button:disabled { opacity: .45; cursor: default; }
+    .i2-af-pager input { width: 54px; padding: 0 5px; text-align: center; }
+    .i2-af-pager select { width: 66px; padding: 0 4px; }
+    .i2-af-main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 340px minmax(760px, 1fr);
+      grid-template-rows: 196px minmax(0, 1fr);
+      gap: 8px;
+    }
+    .i2-af-panel {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .i2-af-sessions { grid-row: 1 / span 2; }
+    .i2-af-summary { grid-column: 2; grid-row: 1; }
+    .i2-af-work { grid-column: 2; grid-row: 2; }
+    .i2-af-head {
+      min-height: 36px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .i2-af-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+    }
+    .i2-af-flow-summary-card {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      background: rgba(255,255,255,.03);
+    }
+    .i2-af-flow-step {
+      min-width: 0;
+      padding: 7px 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      background: rgba(0,0,0,.12);
+      cursor: pointer;
+    }
+    .i2-af-flow-step.active {
+      border-color: var(--accent, #38d996);
+      box-shadow: 0 0 0 1px rgba(56,217,150,.18);
+      background: rgba(56,217,150,.08);
+    }
+    .i2-af-flow-step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent, #38d996);
+      font-size: 12px;
+    }
+    .i2-af-flow-step code {
+      display: block;
+      color: rgba(255,255,255,.78);
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-word;
+      max-height: 36px;
+      overflow: hidden;
+    }
+    .i2-af-flow-step em {
+      display: block;
+      margin-top: 4px;
+      color: #ffd166;
+      font-style: normal;
+      font-size: 11px;
+    }
+    .i2-af-flow-detail {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px dashed rgba(255,255,255,.1);
+      border-radius: 6px;
+      background: rgba(0,0,0,.14);
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+    }
+    .i2-af-flow-detail div { min-width: 0; }
+    .i2-af-flow-detail label {
+      display: block;
+      color: rgba(255,255,255,.5);
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    .i2-af-flow-detail code {
+      color: rgba(255,255,255,.84);
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 128px;
+      overflow: auto;
+      display: block;
+    }
+    .i2-af-formula-compact-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      background: rgba(56,217,150,.07);
+      border: 1px solid rgba(56,217,150,.22);
+      border-radius: 4px;
+      font-size: 12px;
+      color: rgba(255,255,255,.88);
+    }
+    .i2-af-formula-compact-bar span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+    }
+    .i2-af-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,.62);
+    }
+    .i2-af-modal.active { display: flex; }
+    .i2-af-modal-card {
+      width: min(1100px, 92vw);
+      height: min(760px, 86vh);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(56,217,150,.4);
+      border-radius: 8px;
+      background: rgba(12,18,32,.98);
+      box-shadow: 0 16px 50px rgba(0,0,0,.45);
+    }
+    .i2-af-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .i2-af-modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px;
+      color: rgba(255,255,255,.9);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .i2-af-formula-card {
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      background: rgba(255,255,255,.02);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .i2-af-formula-card h4 {
+      margin: 0 0 8px 0;
+      color: #38d996;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding-bottom: 4px;
+    }
+    .i2-af-formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+      background: rgba(0,0,0,.15);
+    }
+    .i2-af-formula-table th,
+    .i2-af-formula-table td {
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .i2-af-formula-table th {
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.6);
+    }
+    .i2-af-formula-code {
+      font-family: Consolas, monospace;
+      background: rgba(0,0,0,.3);
+      padding: 2px 5px;
+      border-radius: 3px;
+      color: #ffd166;
+    }
+    .i2-af-session {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 6px 7px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      border-left: 4px solid transparent;
+      cursor: pointer;
+      transition: background-color .15s, border-color .15s;
+    }
+    .i2-af-session:hover { background: rgba(255,255,255,.04); }
+    /* 训练选中: 绿色边条 + 淡绿底 */
+    .i2-af-session.is-train {
+      background: rgba(56, 217, 150, .10);
+      border-left-color: #38d996;
+    }
+    .i2-af-session.is-train:hover { background: rgba(56, 217, 150, .16); }
+    .i2-af-session.is-train strong { color: #c9fce5; }
+    /* 验证选中: 黄色边条 + 淡黄底 */
+    .i2-af-session.is-val {
+      background: rgba(255, 209, 102, .10);
+      border-left-color: #ffd166;
+    }
+    .i2-af-session.is-val:hover { background: rgba(255, 209, 102, .16); }
+    .i2-af-session.is-val strong { color: #ffe9b3; }
+    /* 训+验都选: 渐变左条 + 双色底 */
+    .i2-af-session.is-train.is-val {
+      background: linear-gradient(90deg, rgba(56,217,150,.14) 0%, rgba(255,209,102,.10) 100%);
+      border-left-color: #38d996;
+      box-shadow: inset 4px 0 0 #ffd166;
+    }
+    .i2-af-session.is-train.is-val strong { color: #d8f5e8; }
+    /* 单点标注开 */
+    .i2-af-session.is-marked {
+      box-shadow: inset 0 0 0 1px rgba(76, 201, 240, .35);
+    }
+    .i2-af-session.is-marked strong::after {
+      content: '📌';
+      margin-left: 6px;
+      font-size: 11px;
+      opacity: .85;
+    }
+    /* 当前 hover-active(键盘焦点等) */
+    .i2-af-session.is-active {
+      outline: 1px dashed rgba(56, 217, 150, .55);
+      outline-offset: -4px;
+    }
+    .i2-af-session-checks {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      color: var(--text-muted, rgba(255,255,255,.72));
+      font-size: 12px;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+    .i2-af-session-checks span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    /* 训 label 选中态: 绿色徽章 */
+    .i2-af-session-checks span:has(input[data-role="train"]:checked) {
+      background: rgba(56, 217, 150, .22);
+      border-color: rgba(56, 217, 150, .65);
+      color: #c9fce5;
+      font-weight: 700;
+    }
+    /* 验 label 选中态: 黄色徽章 */
+    .i2-af-session-checks span:has(input[data-role="validation"]:checked) {
+      background: rgba(255, 209, 102, .22);
+      border-color: rgba(255, 209, 102, .65);
+      color: #ffe9b3;
+      font-weight: 700;
+    }
+    .i2-af-session-checks input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      accent-color: #38d996;
+    }
+    .i2-af-session-checks input[data-role="validation"] {
+      accent-color: #ffd166;
+    }
+    .i2-af-session strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-session small {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-muted, rgba(255,255,255,.64));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-session-body { min-width: 0; }
+    .i2-af-session-extra {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 70px minmax(78px, 1fr) 50px 82px 58px;
+      gap: 4px;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .i2-af-session-extra input,
+    .i2-af-session-extra select {
+      min-width: 0;
+      height: 22px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.22);
+      color: inherit;
+      font-size: 11px;
+    }
+    .i2-af-session-extra .mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .i2-af-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.15);
+      color: var(--text-muted, rgba(255,255,255,.72));
+      font-size: 12px;
+    }
+    .i2-af-metrics {
+      height: 100%;
+      min-height: 0;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .i2-af-metric {
+      min-height: 0;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      padding: 7px 8px;
+      overflow: hidden;
+      background: rgba(255,255,255,.025);
+    }
+    .i2-af-metric label {
+      display: block;
+      color: var(--text-muted, rgba(255,255,255,.62));
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .i2-af-metric strong {
+      display: block;
+      font-size: 18px;
+      line-height: 22px;
+      color: #dffdf2;
+    }
+    .i2-af-metric span {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-work-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(540px, 1fr) 390px;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px;
+    }
+    .i2-af-tabbox { grid-column: 1; grid-row: 1; }
+    .i2-af-detail { grid-column: 2; grid-row: 1; }
+    .i2-af-tabs {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+    }
+    .i2-af-tab {
+      height: 24px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 4px;
+      background: rgba(255,255,255,.035);
+      color: var(--text-muted, rgba(255,255,255,.72));
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .i2-af-tab.active {
+      border-color: var(--accent, #38d996);
+      color: #dffdf2;
+      background: rgba(56, 217, 150, .12);
+    }
+    .i2-af-tab-pane {
+      display: none;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+    }
+    .i2-af-tab-pane.active { display: flex; }
+    .i2-af-tab-pane > .i2-af-scroll { flex: 1; }
+    .i2-af-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .i2-af-table th,
+    .i2-af-table td {
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .i2-af-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--card-bg, rgba(15, 25, 40, .98));
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-af-table tr.clickable { cursor: pointer; }
+    .i2-af-table tr.clickable:hover td { background: rgba(255,255,255,.045); }
+    .i2-af-table tr.active td { background: rgba(56, 217, 150, .10); }
+    .i2-af-table tr.i2-af-selected-row td { background: rgba(56, 217, 150, .10); }
+    .i2-af-table .i2-af-group-row {
+      background: rgba(76, 201, 240, .08);
+      color: #cdefff;
+      font-weight: 700;
+    }
+    .i2-af-chart-tools {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-af-chart-tools select {
+      height: 24px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-af-comp-controls {
+      display: grid;
+      grid-template-columns: minmax(170px, 1.2fr) minmax(170px, 1.2fr) repeat(5, minmax(92px, .8fr)) auto;
+      gap: 8px;
+      align-items: end;
+      padding: 0 0 8px;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-af-comp-controls label {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .i2-af-comp-controls input,
+    .i2-af-comp-controls select {
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 8px;
+      font-size: 14px;
+    }
+    .i2-af-comp-controls .i2-af-btn {
+      height: 32px;
+      align-self: end;
+    }
+    @media (max-width: 1280px) {
+      .i2-af-comp-controls {
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+      }
+    }
+    #i2-af-error-chart {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      background: rgba(0,0,0,.18);
+      cursor: crosshair;
+    }
+    .i2-af-formula-box {
+      margin-bottom: 8px;
+      padding: 7px 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      background: rgba(0,0,0,.16);
+      color: var(--text-muted, rgba(255,255,255,.72));
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      line-height: 1.45;
+      white-space: normal;
+      word-break: break-all;
+    }
+    .i2-af-formula-box strong {
+      color: #dffdf2;
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+    }
+    .i2-af-ok { color: #68e6a4; font-weight: 700; }
+    .i2-af-warn { color: #ffd166; font-weight: 700; }
+    .i2-af-bad { color: #ff7d7d; font-weight: 700; }
+    .i2-af-detail-body {
+      min-height: 0;
+      padding: 8px;
+      display: grid;
+      grid-template-rows: auto minmax(220px, 1fr) auto;
+      gap: 8px;
+    }
+    .i2-af-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .i2-af-kv div {
+      min-height: 30px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      padding: 5px 7px;
+      overflow: hidden;
+    }
+    .i2-af-kv label {
+      display: block;
+      color: var(--text-muted, rgba(255,255,255,.62));
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .i2-af-kv span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #i2-af-wave {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      background: rgba(0,0,0,.18);
+      cursor: crosshair;
+    }
+    .i2-af-wave-meta {
+      min-height: 28px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-empty {
+      color: var(--text-muted, rgba(255,255,255,.58));
+      padding: 10px;
+    }
+
+
+    /* 精度拟合页布局优化：减少横向挤压，突出主流程与状态 */
+    .i2-af-toolbar {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      padding: 7px 9px;
+      overflow-x: hidden;
+    }
+    .i2-af-toolbar .i2-af-title {
+      line-height: 28px;
+      min-width: 78px;
+      margin-right: 2px;
+    }
+    .i2-af-toolbar .i2-af-field {
+      height: 28px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: rgba(255,255,255,.025);
+    }
+    .i2-af-toolbar .i2-af-field input { width: 72px; }
+    .i2-af-toolbar .i2-af-field input.wide { width: 96px; }
+    .i2-af-toolbar .i2-af-field input.mid { width: 78px; }
+    .i2-af-toolbar .i2-af-field select.wide { width: 112px; }
+    .i2-af-toolbar .i2-af-btn {
+      height: 28px;
+      padding: 0 9px;
+    }
+    .i2-af-toolbar #i2-af-auto-best,
+    .i2-af-toolbar #i2-af-run {
+      min-width: 92px;
+    }
+    .i2-af-checks {
+      min-height: 28px;
+      flex-wrap: wrap;
+      gap: 5px 7px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,.025);
+    }
+    #i2-af-strategy-hint {
+      flex-basis: 100%;
+      margin-left: 0 !important;
+      line-height: 15px;
+    }
+    .i2-af-status {
+      min-width: 280px;
+      max-width: min(760px, 100%);
+      line-height: 28px;
+      padding: 0 8px;
+      border-radius: 5px;
+      background: rgba(255,255,255,.025);
+    }
+    #i2-af-status {
+      flex: 1 1 420px;
+    }
+    .i2-af-progress {
+      flex: 0 0 180px;
+      margin-top: 2px;
+    }
+    .i2-af-main {
+      grid-template-columns: 320px minmax(720px, 1fr);
+      grid-template-rows: 178px minmax(0, 1fr);
+      gap: 7px;
+    }
+    .i2-af-metrics {
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 6px;
+      padding: 7px;
+      overflow-x: auto;
+    }
+    .i2-af-metric {
+      padding: 6px 7px;
+    }
+    .i2-af-metric strong {
+      font-size: 17px;
+      line-height: 20px;
+    }
+    .i2-af-work-grid {
+      grid-template-columns: minmax(620px, 1fr) minmax(300px, 360px);
+      gap: 7px;
+      padding: 7px;
+    }
+    .i2-af-tabs {
+      min-height: 34px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .i2-af-tab {
+      flex: 0 0 auto;
+      padding: 0 10px;
+    }
+    .i2-af-session {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 6px;
+      padding: 6px 6px 6px 10px;
+    }
+    .i2-af-session strong {
+      display: block;
+      max-width: 168px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-af-session-extra {
+      gap: 4px;
+    }
+    .i2-af-session-extra input[type="number"],
+    .i2-af-session-extra select {
+      max-width: 86px;
+    }
+    .i2-af-table th,
+    .i2-af-table td {
+      padding: 5px 6px;
+    }
+    .i2-af-chart-tools {
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+    @media (max-width: 1500px) {
+      .i2-af-main {
+        grid-template-columns: 300px minmax(660px, 1fr);
+      }
+      .i2-af-work-grid {
+        grid-template-columns: minmax(560px, 1fr) minmax(280px, 330px);
+      }
+      .i2-af-session strong { max-width: 145px; }
+    }
+
+  </style>
+
+  <div class="i2-af-toolbar">
+    <span class="i2-af-title">i2 精度拟合</span>
+    <label class="i2-af-field">真值 <input id="i2-af-manual-true" class="wide" type="number" step="0.001" placeholder="DB/手填"></label>
+    <label class="i2-af-field">
+      单位
+      <select id="i2-af-true-unit">
+        <option value="mm">mm</option>
+        <option value="m">m</option>
+      </select>
+    </label>
+    <label class="i2-af-field">每会话(0=全部) <input id="i2-af-limit" type="number" value="0" min="0" max="100000" title="0 表示加载该会话全部波形"></label>
+    <label class="i2-af-field">
+      基准
+      <select id="i2-af-baseline" class="wide">
+        <option value="stage_point_linear" selected>重拟物理: 同K分阶段b</option>
+        <option value="dll_raw">DLL物理base(兼容)</option>
+        <option value="dll_uncal">DLL uncal(不重拟K/b)</option>
+        <option value="dll_est">DLL最终cal</option>
+        <option value="firmware">历史固件距离</option>
+        <option value="point_linear">物理对齐: 同K全局b</option>
+      </select>
+    </label>
+    <label class="i2-af-field">
+      物理点
+      <select id="i2-af-physical-point" class="wide">
+        <option value="front" selected>前沿</option>
+        <option value="peak">峰值</option>
+        <option value="pickoff">算法pickoff</option>
+      </select>
+    </label>
+    <label class="i2-af-field">
+      模型
+      <select id="i2-af-group" class="wide">
+        <option value="stage" selected>阶段</option>
+        <option value="global">全局</option>
+        <option value="target">靶子</option>
+        <option value="stage_target">阶段+靶子</option>
+        <option value="target_point">靶子+真值点</option>
+        <option value="stage_target_point">阶段+靶子+真值点</option>
+        <option value="stage_distance">阶段+距离</option>
+        <option value="stage_base_distance">阶段+基准距离</option>
+        <option value="stage_freq_base_distance">阶段+频率+基准距离</option>
+        <option value="stage_freq">阶段+频率</option>
+        <option value="stage_freq_2k">阶段+频率桶2k</option>
+        <option value="stage_freq2k_base5m">阶段+2k频率+5m基准</option>
+        <option value="stage_freq_1k">阶段+频率桶1k</option>
+        <option value="stage_freq_500">阶段+频率桶500</option>
+        <option value="stage_acc">阶段+累加</option>
+        <option value="stage_signal">阶段+信号</option>
+        <option value="stage_freq_signal">阶段+频率+信号</option>
+      </select>
+    </label>
+    <label class="i2-af-field">
+      拟合器
+      <select id="i2-af-model-preset" class="wide">
+        <option value="poly3_stage" selected>三次按阶段</option>
+        <option value="poly2_stage">二次按阶段</option>
+        <option value="inverse_stage">反函数按阶段</option>
+        <option value="exp_stage">指数按阶段</option>
+        <option value="freq_dom_5000_stage">频率主导5000-按阶段</option>
+        <option value="context_pulse_stage">上下文+脉宽残差</option>
+        <option value="s0_freq_offset">S0频率固定偏移</option>
+        <option value="freq_dom_5000">频率主导5000-全局</option>
+        <option value="xy_surface_center_stage">XY曲面5000中心-按阶段</option>
+        <option value="xy_surface_center">XY曲面5000中心-全局</option>
+        <option value="xy_surface_direct_stage">XY曲面直接-按阶段</option>
+        <option value="xy_surface_direct">XY曲面直接-全局</option>
+        <option value="delta_5000_stage">5000中心差值-按阶段</option>
+        <option value="delta_5000">5000中心差值-全局</option>
+        <option value="delta_anchor_stage">10m锚点差值-按阶段</option>
+        <option value="delta_anchor">10m锚点差值-全局</option>
+        <option value="linear_stage">线性按阶段</option>
+        <option value="poly3">三次全局</option>
+        <option value="poly2">二次全局</option>
+        <option value="linear">线性全局</option>
+        <option value="nn_mlp_stage">神经网络按阶段</option>
+        <option value="nn_mlp">神经网络全局</option>
+      </select>
+    </label>
+    <div class="i2-af-checks" id="i2-af-feature-picks">
+      <span>参数</span>
+      <label><input type="checkbox" data-feature="freq" checked>freq</label>
+      <label><input type="checkbox" data-feature="pulse" checked>pulse</label>
+      <label><input type="checkbox" data-feature="front">front</label>
+      <label><input type="checkbox" data-feature="peak">peak</label>
+      <label><input type="checkbox" data-feature="peak_val">peak_val</label>
+      <label><input type="checkbox" data-feature="signal">signal</label>
+      <label><input type="checkbox" data-feature="noise">noise</label>
+      <span id="i2-af-strategy-hint" style="color: #ffd166; font-size: 11px; margin-left: 12px; vertical-align: middle;"></span>
+    </div>
+    <label class="i2-af-field">训练 <input id="i2-af-train" type="number" value="0.8" min="0.2" max="1" step="0.05"></label>
+    <label class="i2-af-field">模型样本 <input id="i2-af-min-group" type="number" value="6" min="2" max="50"></label>
+    <label class="i2-af-field">目标±mm <input id="i2-af-target" type="number" value="500" min="1" max="5000"></label>
+    <label class="i2-af-field" title="滑台零点与测试参考面之间的固定位置偏移(mm)，会累加到所有普通滑台真值上（true_mm = actual_pos_mm + 偏移）">滑台偏移(mm) <input id="i2-af-slipway-offset" type="number" value="0" step="1"></label>
+    <label class="i2-af-field" title="残差补偿绝对值上限(mm)，单次补偿超过该值会被截断，0=自动按目标±mm的1.5倍">最大补偿(mm) <input id="i2-af-max-correction" type="number" value="0" min="0" step="1"></label>
+    <label class="i2-af-field" title="阶段补偿策略：全阶段补偿 / S2旁路 / 只补S0。旁路阶段 correction_mm=0，只使用物理对齐base">阶段策略
+      <select id="i2-af-s2-policy" class="wide">
+        <option value="compensate" selected>S2补偿</option>
+        <option value="bypass">S2旁路</option>
+        <option value="s0_only">只补S0</option>
+      </select>
+    </label>
+    <label class="i2-af-field">filter <input id="i2-af-filter" type="number" value="0" min="0" max="3"></label>
+    <label class="i2-af-field">ridge <input id="i2-af-ridge" type="number" value="0.000001" min="0" step="0.000001"></label>
+    <label class="i2-af-field" title="拟合时对 pulse、pulse²、freq*pulse 等脉宽相关项增加ridge惩罚；数值越大，脉宽权重越小，越偏向频率主导；1=不额外压制">脉宽压制 <input id="i2-af-pulse-penalty" class="mid" type="number" value="500" min="1" max="5000" step="1"></label>
+    <button id="i2-af-auto-best" class="i2-af-btn primary">一键最优</button>
+    <label class="i2-af-field" title="勾选后，一键最优会额外扫描神经网络/MLP，结果更全但会更慢">含MLP <input id="i2-af-best-include-mlp" type="checkbox"></label>
+    <button id="i2-af-auto" class="i2-af-btn">一键当前</button>
+    <button id="i2-af-run" class="i2-af-btn primary">回放拟合</button>
+    <button id="i2-af-validate-model" class="i2-af-btn">验证当前模型</button>
+    <button id="i2-af-apply-phys" class="i2-af-btn">同步物理对齐</button>
+    <button id="i2-af-apply-core" class="i2-af-btn">同步C</button>
+    <button id="i2-af-restore" class="i2-af-btn">恢复上次</button>
+    <button id="i2-af-clear-cache" class="i2-af-btn">清缓存</button>
+    <button id="i2-af-refresh" class="i2-af-btn">刷新会话</button>
+    <span id="i2-af-status" class="i2-af-status"></span>
+    <div id="i2-af-auto-progress" class="i2-af-progress" hidden>
+      <div id="i2-af-auto-progress-text" class="i2-af-progress-text"></div>
+      <div class="i2-af-progress-track"><div id="i2-af-auto-progress-bar" class="i2-af-progress-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="i2-af-main">
+    <section class="i2-af-panel i2-af-sessions">
+      <div class="i2-af-head">
+        <span>数据会话</span>
+        <span id="i2-af-selected-count" class="i2-af-pill">0</span>
+        <button id="i2-af-clear-selected" type="button" class="i2-af-btn" style="margin-left:8px;font-size:11px;padding:2px 8px;" title="清空所有选中(训练/验证/单点标注)">🗑 清空选中</button>
+      </div>
+      <div id="i2-af-sessions" class="i2-af-scroll"></div>
+    </section>
+
+    <section class="i2-af-panel i2-af-summary">
+      <div id="i2-af-metrics" class="i2-af-metrics"></div>
+    </section>
+
+    <section class="i2-af-panel i2-af-work">
+      <div class="i2-af-work-grid">
+        <section class="i2-af-panel i2-af-tabbox">
+          <div class="i2-af-tabs" role="tablist">
+            <button class="i2-af-tab" type="button" data-i2-af-tab="workflow">流程</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="physalign">物理对齐</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="sync">同步</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="report">报告</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="errorchart">误差图</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="comp">补偿表</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="auto">最优</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="features">相关性</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="models">模型</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="records">样本</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="terms">公式</button>
+            <button class="i2-af-tab" type="button" data-i2-af-tab="export">导出</button>
+          </div>
+
+          <section class="i2-af-tab-pane active" data-i2-af-pane="workflow">
+            <div class="i2-af-head"><span>算法流水线：原始 → 物理对齐 → 残差拟合 → 同步C</span><span id="i2-af-workflow-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div id="i2-af-pipeline-box" class="i2-af-formula-box">暂无流水线结果；先回放拟合。</div>
+              <table class="i2-af-table" style="margin-bottom:10px;">
+                <thead><tr><th>步骤</th><th>输入</th><th>公式</th><th>输出误差</th><th>对应C替换点</th></tr></thead>
+                <tbody id="i2-af-pipeline-body"><tr><td colspan="5" class="i2-af-empty">暂无流水线结果</td></tr></tbody>
+              </table>
+              <table class="i2-af-table">
+                <thead><tr><th>步骤</th><th>状态</th><th>输入</th><th>输出</th><th>证据摘要</th></tr></thead>
+                <tbody id="i2-af-workflow-body"><tr><td colspan="5" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="physalign">
+            <div class="i2-af-head"><span>第一步：物理对齐 (同一个K，S0/S1/S2只分阶段求b)</span><span id="i2-af-physalign-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div id="i2-af-physalign-formula" class="i2-af-formula-box">K=2143.447740 mm/pt；base_mm = b_stage_mm + K * raw_point；等待拟合结果。</div>
+              <table class="i2-af-table">
+                <thead><tr><th>阶段</th><th>固定K (mm/pt)</th><th>b_stage (mm)</th><th>点位与真值相关性</th><th>样本点数 (n)</th><th>测试集距离跨度</th></tr></thead>
+                <tbody id="i2-af-physalign-reg-body"><tr><td colspan="6" class="i2-af-empty">暂无物理对齐结果；请切换 baseline = stage_point_linear 或 point_linear 拟合后查看</td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="i2-af-head" style="margin-top:16px;"><span>第二、三步：物理对齐后的残差误差 (后续再用频率/脉宽等补残差)</span></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead><tr><th>阶段</th><th>样本点数 (n)</th><th>原 MAE</th><th>扣除偏移后物理残差 MAE</th><th>物理改善</th><th>残差最大绝对误差</th></tr></thead>
+                <tbody id="i2-af-physalign-err-body"><tr><td colspan="6" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="i2-af-head" style="margin-top:16px;"><span>第四步：物理残差与频率/脉宽的相关性分析</span></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead><tr><th>阶段</th><th>频率相关性 Corr(Residual, freq_raw)</th><th>脉宽相关性 Corr(Residual, pulse_width)</th><th>推荐拟合策略</th></tr></thead>
+                <tbody id="i2-af-physalign-corr-body"><tr><td colspan="4" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="sync">
+            <div class="i2-af-head"><span>算法同步证据</span><span id="i2-af-sync-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div class="i2-af-formula-box" style="margin-bottom:10px;">
+                <div><strong>算法 Core 同步到固件</strong></div>
+                <div style="margin-top:6px;word-break:break-all;">上位机源: <span id="i2-af-core-src">--</span></div>
+                <div style="margin-top:6px;word-break:break-all;">固件目标: <span id="i2-af-core-dst">--</span></div>
+                <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input id="i2-af-fw-root" class="wide" style="min-width:420px;flex:1;" placeholder="固件工程根目录" />
+                  <button id="i2-af-core-pick-root" class="i2-af-btn" type="button">选择固件目录</button>
+                  <button id="i2-af-core-pick-file" class="i2-af-btn" type="button">选择目标C</button>
+                  <button id="i2-af-core-set-root" class="i2-af-btn" type="button">保存路径</button>
+                  <button id="i2-af-core-sync" class="i2-af-btn primary" type="button">同步到固件</button>
+                  <button id="i2-af-core-refresh" class="i2-af-btn" type="button">刷新状态</button>
+                </div>
+                <div id="i2-af-core-status" class="i2-af-status" style="margin-top:6px;">--</div>
+              </div>
+              <div id="i2-af-sync-box" class="i2-af-formula-box">暂无同步结果</div>
+              <table class="i2-af-table">
+                <thead><tr><th>字段</th><th>n</th><th>平均差</th><th>最大绝对差</th></tr></thead>
+                <tbody id="i2-af-sync-body"><tr><td colspan="4" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane i2-af-report" data-i2-af-pane="report">
+            <div class="i2-af-head"><span>回归验证报告</span><div id="i2-af-report-meta" class="i2-af-pager"></div></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead>
+                  <tr>
+                    <th>维度</th><th>分类</th><th>n</th><th>train/test</th>
+                    <th>原MAE</th><th>拟合MAE</th><th>改善</th><th>p95</th><th>&lt;50mm</th><th>max</th>
+                  </tr>
+                </thead>
+                <tbody id="i2-af-report-body"><tr><td colspan="10" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="errorchart">
+            <div class="i2-af-head"><span>补偿前/后误差图</span><span id="i2-af-error-meta" class="i2-af-status"></span></div>
+            
+            <div class="i2-af-formula-compact-bar">
+              <span id="i2-af-flow-formula-compact-text">当前公式: --</span>
+              <button id="i2-af-formula-expand" class="i2-af-btn" type="button">🔍 放大详细公式参数</button>
+            </div>
+            <div id="i2-af-flow-summary" class="i2-af-flow-summary-card"></div>
+
+            <div class="i2-af-chart-tools">
+              <label>横轴
+                <select id="i2-af-error-x">
+                  <option value="true_mm" selected>真值距离</option>
+                  <option value="base_mm">物理base距离</option>
+                  <option value="freq_raw">频率 freq</option>
+                  <option value="freq_delta_5000">频率-5000</option>
+                  <option value="pulse_width">脉宽</option>
+                  <option value="raw_point">raw点位</option>
+                  <option value="front_point">前沿点</option>
+                  <option value="peak_index">峰位</option>
+                  <option value="peak_val">峰值</option>
+                  <option value="signal_norm100">信号</option>
+                  <option value="noise">噪声</option>
+                  <option value="add_num_wave">累加</option>
+                </select>
+              </label>
+              <label>设备阶段
+                <select id="i2-af-error-stage-filter">
+                  <option value="all" selected>全部阶段</option>
+                  <option value="S0">仅看 S0 阶段</option>
+                  <option value="S1">仅看 S1 阶段</option>
+                  <option value="S2">仅看 S2 阶段</option>
+                </select>
+              </label>
+              <label>数据分组
+                <select id="i2-af-error-group">
+                  <option value="stage">阶段</option>
+                  <option value="reflectance">反射率</option>
+                  <option value="stage_reflectance">阶段+反射率</option>
+                  <option value="distance">距离段</option>
+                  <option value="freq">频率</option>
+                  <option value="freq_fine">频率(500桶)</option>
+                  <option value="pulse">脉宽</option>
+                  <option value="signal">信号</option>
+                  <option value="noise">噪声</option>
+                  <option value="peak">峰位</option>
+                  <option value="front">前沿</option>
+                  <option value="acc">累加</option>
+                  <option value="split">训练/验证</option>
+                </select>
+              </label>
+              <label>流程步骤
+                <select id="i2-af-error-view">
+                  <option value="flow_compare" selected>全流程对比</option>
+                  <option value="raw">1 原始误差</option>
+                  <option value="base">2 物理对齐误差</option>
+                  <option value="fit">3 参数拟合误差</option>
+                  <option value="nn">3b 神经网络拟合误差</option>
+                  <option value="validation">4 带入验证误差</option>
+                </select>
+              </label>
+              <span>横轴可切换特征，纵轴统一误差 error_mm = output_mm - true_mm。</span>
+            </div>
+            <div class="i2-af-scroll">
+              <canvas id="i2-af-error-chart"></canvas>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="comp">
+            <div class="i2-af-head"><span>补偿值查看</span><span id="i2-af-comp-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div class="i2-af-formula-box">
+                <div class="i2-af-comp-controls">
+                  <label>模型
+                    <select id="i2-af-comp-group"></select>
+                  </label>
+                  <label>模式
+                    <select id="i2-af-comp-mode">
+                      <option value="pulse" selected>固定频率扫脉宽</option>
+                      <option value="freq">固定脉宽扫频率</option>
+                    </select>
+                  </label>
+                  <label>固定频率 <input id="i2-af-comp-fixed-freq" type="number" value="2000" step="100"></label>
+                  <label>固定脉宽 <input id="i2-af-comp-fixed-pulse" type="number" value="50" step="1"></label>
+                  <label>起点 <input id="i2-af-comp-start" type="number" value="400" step="1"></label>
+                  <label>终点 <input id="i2-af-comp-end" type="number" value="600" step="1"></label>
+                  <label>步进 <input id="i2-af-comp-step" type="number" value="20" step="1" min="1"></label>
+                  <button id="i2-af-comp-copy" class="i2-af-btn" type="button">复制表</button>
+                </div>
+                <table class="i2-af-table" style="margin-top:8px;">
+                  <thead><tr><th>变量</th><th>freq</th><th>pulse</th><th>原始补偿(mm)</th><th>实际补偿(mm)</th><th>限制</th></tr></thead>
+                  <tbody id="i2-af-comp-body"><tr><td colspan="6" class="i2-af-empty">暂无结果</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="auto">
+            <div class="i2-af-head"><span>一键最优候选</span><span id="i2-af-auto-runs-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead>
+                  <tr><th>#</th><th>状态</th><th>模型</th><th>分组</th><th>全部样本</th><th>测试集</th><th>C</th><th>操作</th></tr>
+                </thead>
+                <tbody id="i2-af-auto-runs-body"><tr><td colspan="8" class="i2-af-empty">先点一键最优，跑完后这里可以切换候选。</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div id="i2-af-formula-modal" class="i2-af-modal" role="dialog" aria-modal="true">
+            <div class="i2-af-modal-card">
+              <div class="i2-af-modal-head">
+                <strong id="i2-af-formula-modal-title">公式详情</strong>
+                <span style="flex:1;"></span>
+                <button id="i2-af-modal-push-phys" class="i2-af-btn primary" type="button" style="margin-right:8px;" title="把弹窗当前显示的物理对齐 b/K 写入 i2_tof_algo_core.c, 自动重编译 DLL 并热重载">🚀 推送物理对齐到 .c</button>
+                <button id="i2-af-modal-push-fit" class="i2-af-btn" type="button" style="margin-right:8px;" title="把当前残差补偿系数写入 i2_tof_algo_core.c (需先在拟合页面达成全量PASS)">🚀 推送残差拟合到 .c</button>
+                <button id="i2-af-formula-close" class="i2-af-btn" type="button">关闭</button>
+              </div>
+              <div id="i2-af-formula-modal-body" class="i2-af-modal-body">--</div>
+            </div>
+          </div>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="features">
+            <div class="i2-af-head"><span>按阶段特征相关性</span><span id="i2-af-feature-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead><tr><th>阶段/模型</th><th>特征</th><th>相关系数</th><th>均值</th><th>标准差</th><th>表达式</th></tr></thead>
+                <tbody id="i2-af-feature-body"><tr><td colspan="6" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="models">
+            <div class="i2-af-head"><span>候选模型对比</span><span id="i2-af-model-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead>
+                  <tr><th>模型</th><th>特征数</th><th>全部MAE</th><th>测试MAE</th><th>p95</th><th>max</th><th>说明</th></tr>
+                </thead>
+                <tbody id="i2-af-model-body"><tr><td colspan="7" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane i2-af-records" data-i2-af-pane="records">
+            <div class="i2-af-head"><span>样本记录</span><div id="i2-af-record-count" class="i2-af-pager"></div></div>
+            <div class="i2-af-scroll">
+              <table class="i2-af-table">
+                <thead>
+                  <tr>
+                    <th>ID</th><th>模型</th><th>真值</th><th>基准</th><th>原误差</th><th>预测距</th><th>拟合误差↓</th>
+                    <th>freq</th><th>front</th><th>pw</th><th>peak</th><th>sig</th><th>noise</th><th>APD</th><th>LD</th><th>acc</th><th>集</th>
+                  </tr>
+                </thead>
+                <tbody id="i2-af-record-body"><tr><td colspan="17" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane i2-af-terms" data-i2-af-pane="terms">
+            <div class="i2-af-head"><span>模型公式 / 系数</span><span id="i2-af-fit-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div id="i2-af-formula-box" class="i2-af-formula-box">暂无公式</div>
+              <table class="i2-af-table">
+                <thead><tr><th>模型</th><th>特征</th><th>系数(mm)</th><th>字段</th><th>表达式</th></tr></thead>
+                <tbody id="i2-af-term-body"><tr><td colspan="5" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="i2-af-tab-pane" data-i2-af-pane="export">
+            <div class="i2-af-head"><span>固件补偿导出预览</span><span id="i2-af-export-meta" class="i2-af-status"></span></div>
+            <div class="i2-af-scroll">
+              <div id="i2-af-export-box" class="i2-af-formula-box">暂无导出预览</div>
+              <table class="i2-af-table">
+                <thead><tr><th>阶段/模型</th><th>来源</th><th>特征</th><th>系数</th></tr></thead>
+                <tbody id="i2-af-export-body"><tr><td colspan="4" class="i2-af-empty">暂无结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="i2-af-panel i2-af-detail">
+          <div class="i2-af-head"><span>单条波形</span><button id="i2-af-zoom-reset" class="i2-af-btn">全图</button></div>
+          <div class="i2-af-detail-body">
+            <div id="i2-af-detail-kv" class="i2-af-kv"><div><label>状态</label><span>点击样本记录查看</span></div></div>
+            <canvas id="i2-af-wave"></canvas>
+            <div id="i2-af-wave-meta" class="i2-af-wave-meta"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>

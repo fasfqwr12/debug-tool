@@ -1,0 +1,23 @@
+{
+  "device_id": "0x0D1FE51F",
+  "model": "GD303-150H",
+  "version": "65535",
+  "actions": [
+    {
+      "time": "2026-01-30 14:28:37",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FE51F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-30T06:28:37.717Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    }
+  ],
+  "summary": {},
+  "last_update": "2026-01-30 14:28:37"
+}

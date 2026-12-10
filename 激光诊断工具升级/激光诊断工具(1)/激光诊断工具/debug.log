@@ -1,0 +1,29 @@
+=== 启动于 2026-04-20 15:06:01 ===
+[15:06:02] [配置] 共加载 0 个设备配置
+[15:06:02] 激光测距仪诊断维修上位机
+[15:06:02] 程序目录: E:\360MoveData\Users\Administrator\Desktop\激光诊断工具(2)\激光诊断工具
+[15:06:02] 服务器已启动: http://127.0.0.1:5000
+[15:06:02] [配置] autoScan=True, autoDiag=True
+[15:06:02] [扫描] 自动扫描已启用
+[15:06:02] [扫描] 设备监控线程启动, enabled=True
+[15:06:02] [扫描] 设备监控线程已启动
+[15:06:02] [扫描] 系统COM口: [('COM1', '通信端口 (COM1)'), ('COM6', 'USB-SERIAL CH340 (COM6)')]
+[15:06:02] [扫描] 有效端口: ['COM6']
+[15:06:04] [配置] 共加载 0 个设备配置
+[15:06:04] [API] status: connected=False, port=None, version=, model=
+[15:06:04] [API] status: connected=False, port=None, version=, model=
+[15:06:04] [API] status: connected=False, port=None, version=, model=
+[15:06:04] [API] status: connected=False, port=None, version=, model=
+[15:06:05] [API] status: connected=False, port=None, version=, model=
+[15:06:05] [API] status: connected=False, port=None, version=, model=
+[15:06:05] [API] status: connected=False, port=None, version=, model=
+[15:06:06] [API] status: connected=False, port=None, version=, model=
+[15:06:06] [API] status: connected=False, port=None, version=, model=
+[15:06:06] [API] status: connected=False, port=None, version=, model=
+[15:06:06] [API] status: connected=False, port=None, version=, model=
+[15:06:07] [API] status: connected=False, port=None, version=, model=
+[15:06:07] [API] status: connected=False, port=None, version=, model=
+[15:06:07] [API] status: connected=False, port=None, version=, model=
+[15:06:08] [API] status: connected=False, port=None, version=, model=
+[15:06:08] [API] status: connected=False, port=None, version=, model=
+[15:06:08] [API] status: connected=False, port=None, version=, model=

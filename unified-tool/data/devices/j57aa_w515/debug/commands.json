@@ -1,0 +1,67 @@
+{
+  "_version": "1.0",
+  "saveTime": "2026-06-02T16:20:00.000Z",
+  "_manualSort": true,
+  "commands": [
+    {
+      "hex": "AA EE F7 00 00 00 00 F7 BB FF",
+      "name": "APP/业务 F7 获取设备信息",
+      "delay": 500,
+      "_originalOrder": 0,
+      "_cmdId": "business_f7_device_info",
+      "_code": "F7",
+      "_category": "J57AA",
+      "_function": "device_info"
+    },
+    {
+      "hex": "AA 01 00 04 12 34 56 78 34 81 55",
+      "name": "Boot 握手 0x01",
+      "delay": 500,
+      "_originalOrder": 1,
+      "_cmdId": "boot_handshake",
+      "_code": "01",
+      "_category": "Boot",
+      "_function": "boot_handshake"
+    },
+    {
+      "hex": "AA 02 00 00 00 D0 55",
+      "name": "Boot 读取信息 0x02",
+      "delay": 500,
+      "_originalOrder": 2,
+      "_cmdId": "boot_get_info",
+      "_code": "02",
+      "_category": "Boot",
+      "_function": "boot_get_info"
+    },
+    {
+      "hex": "AA 09 00 00 C2 A1 55",
+      "name": "Boot 状态查询 0x09",
+      "delay": 500,
+      "_originalOrder": 3,
+      "_cmdId": "boot_status",
+      "_code": "09",
+      "_category": "Boot",
+      "_function": "boot_status"
+    },
+    {
+      "hex": "AA 03 00 00 C0 81 55",
+      "name": "Boot 进入升级 0x03",
+      "delay": 500,
+      "_originalOrder": 4,
+      "_cmdId": "boot_enter_upgrade",
+      "_code": "03",
+      "_category": "Boot",
+      "_function": "boot_enter_upgrade"
+    },
+    {
+      "hex": "AA 07 00 00 01 C0 55",
+      "name": "Boot 复位 0x07",
+      "delay": 500,
+      "_originalOrder": 5,
+      "_cmdId": "boot_reset",
+      "_code": "07",
+      "_category": "Boot",
+      "_function": "boot_reset"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "oled1312",
+  "name": "OLED1312",
+  "model_pattern": "^(OLED1312|oled1312|OLED-1312)$",
+  "version": "1.0",
+  "frame_format": {
+    "header": "AA",
+    "direction": {
+      "send": "EE",
+      "recv": "FE"
+    },
+    "footer": "BB FF",
+    "checksum": "XOR"
+  },
+  "commands": {
+    "lcd_dump": {
+      "code": "BC",
+      "name": "读取显存(48字节)",
+      "icon": "📺",
+      "category": "ui_test",
+      "timeout": 500,
+      "retry": 1,
+      "send_params": [],
+      "recv_params": [],
+      "response_format": "text",
+      "note": "返回 48 字节 = SA0-127/SB0-127/SC0-127，地址 0..383 对应真值表 NO."
+    },
+    "lcd_dump_fast": {
+      "code": "BD",
+      "name": "读取显存(增量)",
+      "icon": "⚡",
+      "category": "ui_test",
+      "timeout": 500,
+      "retry": 1,
+      "send_params": [],
+      "recv_params": [],
+      "response_format": "text",
+      "note": "可选：仅回变化的字节(掩码6B+数据)，省带宽"
+    }
+  }
+}

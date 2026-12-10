@@ -1,0 +1,3 @@
+﻿session,label,expected,trials,success,success_rate,accepts,rejects,avg_stop,reason_counts
+67,air,reject,500,496,0.992,4,496,12,"{'max_accum_exhausted': 496, 'pk_track_winner': 4}"
+68,1250,accept,500,498,0.996,498,2,12,"{'pk_fast_winner': 275, 'pk_track_winner': 216, 'strong_snapshot_after_confirm': 7, 'max_accum_exhausted': 2}"

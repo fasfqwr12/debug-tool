@@ -1,0 +1,117 @@
+/* 内光路调试弹窗样式 */
+.adjust-panel {
+    display: flex;
+    gap: 16px;
+}
+
+.adjust-visual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.adjust-visual svg {
+    width: 100%;
+    max-width: 400px;
+}
+
+.adjust-params {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.adjust-param-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--bg-dark);
+    border-radius: 6px;
+}
+
+.adjust-param-label {
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.adjust-param-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Consolas', monospace;
+    color: var(--accent);
+}
+
+.adjust-bar {
+    height: 8px;
+    background: var(--bg-dark);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.adjust-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.3s;
+}
+
+.adjust-bar-fill.good { background: var(--success); }
+.adjust-bar-fill.warning { background: var(--warning); }
+.adjust-bar-fill.danger { background: var(--error); }
+
+.adjust-hint {
+    text-align: center;
+    padding: 12px;
+    background: var(--bg-dark);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text-dim);
+}
+
+.adjust-hint.success { background: var(--success-light); color: var(--success); }
+.adjust-hint.error { background: var(--error-light); color: var(--error); }
+
+.adjust-log {
+    height: 120px;
+    overflow-y: auto;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    font-family: 'Consolas', monospace;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.adjust-log-entry {
+    padding: 2px 0;
+    color: var(--text-dim);
+}
+
+.adjust-log-entry.success { color: var(--success); }
+.adjust-log-entry.error { color: var(--error); }
+
+/* SVG 动画 */
+.plug-normal rect { fill: #374151; }
+.plug-good rect { fill: var(--success); }
+.plug-warning rect { fill: var(--warning); }
+.plug-error rect { fill: var(--error); }
+
+.laser-beam {
+    stroke: #22c55e;
+    stroke-width: 2;
+    stroke-dasharray: 8 4;
+    animation: beam-flow 0.5s linear infinite;
+}
+
+@keyframes beam-flow {
+    to { stroke-dashoffset: -12; }
+}
+
+.laser-beam.off {
+    stroke: #475569;
+    animation: none;
+}

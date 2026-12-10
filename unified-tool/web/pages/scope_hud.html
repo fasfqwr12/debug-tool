@@ -1,0 +1,1776 @@
+<meta charset="utf-8">
+<!-- J57AA scope HUD simulator - Burris Eliminator 6 operating model -->
+<div class="hud-page" style="height:100%;display:flex;flex-direction:column;overflow:hidden;">
+
+<style>
+.hud-page {
+    --hud-red:#e8453c;
+    --hud-red-hot:#ff5040;
+    --hud-red-dim:rgba(232,69,60,0.42);
+    --hud-bg:#02050a;
+    --hud-panel:#070b12;
+    background:#02050a;
+    color:#d4d8e0;
+    font-family:'Segoe UI','PingFang SC',sans-serif;
+    user-select:none;
+}
+.hud-page * { box-sizing:border-box; }
+.hud-main-layout {
+    flex:1; min-height:0; display:grid;
+    grid-template-columns:minmax(520px,1fr) minmax(360px,420px);
+    overflow:hidden;
+}
+
+/* ===== Top tool bar: simulator controls only ===== */
+.hud-topbar {
+    display:flex; align-items:center; gap:8px; padding:7px 12px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    background:linear-gradient(180deg,#0c1018,#05070c);
+    flex-shrink:0; min-height:42px;
+}
+.hud-logo {
+    font-size:11px; font-weight:800; color:var(--hud-red); letter-spacing:2.4px;
+    text-shadow:0 0 8px rgba(232,69,60,0.45);
+    white-space:nowrap;
+}
+.hud-mode-switch, .hud-unit-switch {
+    display:flex; gap:1px; padding:2px;
+    border:1px solid rgba(255,255,255,0.09);
+    border-radius:6px; background:rgba(0,0,0,0.42);
+}
+.hud-mode-btn, .hud-unit-btn {
+    padding:4px 10px; border-radius:4px; cursor:pointer; font-size:10px; color:#7a8290;
+    background:transparent; border:none; transition:all .15s; letter-spacing:1px;
+    font-family:Consolas,Menlo,monospace;
+}
+.hud-mode-btn.active { background:var(--hud-red); color:#fff; box-shadow:0 0 8px rgba(232,69,60,0.45); }
+.hud-unit-btn.active { background:rgba(232,69,60,0.22); color:#ff837b; }
+.hud-conn { display:flex; align-items:center; gap:5px; font-size:10px; color:#7a8290; font-family:Consolas,Menlo,monospace; white-space:nowrap; }
+.hud-conn-dot { width:7px; height:7px; border-radius:50%; background:#3a4048; }
+.hud-conn-dot.on { background:#22c55e; box-shadow:0 0 6px #22c55e; }
+.hud-btn {
+    padding:5px 10px; border-radius:5px; cursor:pointer; font-size:11px;
+    background:rgba(30,35,45,0.68); color:#d4d8e0; border:1px solid rgba(255,255,255,0.09);
+    transition:all .15s; white-space:nowrap;
+}
+.hud-btn:hover { border-color:var(--hud-red); color:#fff; }
+.hud-btn.primary { background:linear-gradient(180deg,#ff5040,#bd1d16); color:#fff; border:none; font-weight:700; box-shadow:0 0 10px rgba(232,69,60,0.4); }
+.hud-profile-chip {
+    max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding:4px 8px; border:1px solid rgba(232,69,60,0.25); border-radius:5px;
+    color:#ff8b84; background:rgba(232,69,60,0.08);
+    font-size:10px; font-family:Consolas,Menlo,monospace; letter-spacing:.8px;
+}
+.spacer { flex:1; }
+
+/* ===== Main stage ===== */
+.hud-stage-wrap {
+    flex:1; min-height:0; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    padding:12px; background:
+        radial-gradient(circle at 50% 46%,rgba(20,28,38,0.6),transparent 42%),
+        #02040a;
+}
+.hud-eyepiece-frame {
+    position:relative;
+    width:min(100%, calc(100vh - 74px), 780px);
+    height:auto;
+    aspect-ratio:1/1; margin:auto; border-radius:50%; padding:8px;
+    background:conic-gradient(from 90deg,
+        #1c1d22 0deg,#4a4d55 42deg,#15161a 92deg,#3a3d44 142deg,
+        #202126 182deg,#4a4d55 225deg,#15161a 274deg,#373a42 318deg,#1c1d22 360deg);
+    box-shadow:0 14px 52px rgba(0,0,0,0.92), inset 0 0 4px rgba(255,255,255,0.18);
+}
+.hud-fov {
+    position:relative; width:100%; height:100%; border-radius:50%; overflow:hidden;
+    background:
+        radial-gradient(circle at 50% 46%,#f8f8f5 0%,#f1f1ed 48%,#e3e2dc 76%,#cfcfc9 100%);
+    box-shadow:inset 0 0 72px rgba(0,0,0,0.28), 0 0 0 2px rgba(0,0,0,0.88);
+}
+.hud-fov::after {
+    content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:30;
+    box-shadow:inset 0 0 64px rgba(0,0,0,0.32), inset 0 0 6px rgba(0,0,0,0.8);
+}
+
+/* HUD cap and ten fixed zones */
+.hud-top-mask {
+    position:absolute; top:0; left:0; right:0; height:25.5%;
+    background:#000; z-index:10; pointer-events:none;
+}
+.hud-top-mask::after {
+    content:''; position:absolute; left:0; right:0; bottom:-8px; height:16px;
+    background:linear-gradient(180deg,#000,rgba(0,0,0,0));
+}
+.hud-zone-layer {
+    position:absolute; inset:0; z-index:20; pointer-events:none;
+    color:var(--hud-red-hot); font-family:Consolas,Menlo,monospace;
+    text-shadow:0 0 5px rgba(232,69,60,0.95),0 0 12px rgba(232,69,60,0.55);
+}
+.hud-zone {
+    position:absolute; display:flex; align-items:baseline; gap:3px;
+    line-height:1; white-space:nowrap;
+}
+.hud-zone .z-label {
+    font-size:9px; letter-spacing:1.1px; color:#ff8078; font-weight:700;
+    text-shadow:0 0 4px rgba(232,69,60,0.7);
+}
+.hud-zone .z-val { font-weight:900; color:var(--hud-red-hot); }
+.hud-zone .z-unit { font-size:10px; font-weight:800; color:#ff8078; }
+.hud-z1 { top:7.2%; left:50%; transform:translateX(-50%); }
+.hud-z2 { top:18.4%; left:63.5%; }
+.hud-z1 .z-val { font-size:48px; letter-spacing:0; }
+.hud-z1 .z-label { align-self:flex-start; margin-top:6px; }
+.hud-z1 .z-unit { font-size:17px; margin-left:1px; }
+.hud-z2 .z-val { font-size:28px; }
+.hud-z2 .z-label { font-size:8px; align-self:flex-start; margin-top:5px; }
+.hud-z3 {
+    top:19.6%; left:50%; transform:translateX(-50%);
+    width:126px; height:16px; align-items:center; justify-content:center;
+}
+.hud-level-rail {
+    position:relative; width:100px; height:1px; background:var(--hud-red);
+    box-shadow:0 0 5px rgba(232,69,60,0.8);
+}
+.hud-level-rail::before, .hud-level-rail::after {
+    content:''; position:absolute; top:-4px; width:1px; height:9px; background:var(--hud-red);
+}
+.hud-level-rail::before { left:26px; }
+.hud-level-rail::after { right:26px; }
+.hud-level-pointer {
+    position:absolute; left:50%; top:-7px; width:13px; height:13px;
+    border:1px solid var(--hud-red); transform:translateX(-50%) rotate(45deg);
+    background:#060000; box-shadow:0 0 6px rgba(232,69,60,0.8);
+}
+.hud-z4 { top:18.7%; right:17.8%; align-items:center; }
+.hud-z5 { top:8.8%; left:20.8%; flex-direction:column; align-items:flex-start; gap:1px; }
+.hud-z5 .z-label { font-size:15px; color:var(--hud-red-hot); }
+.hud-z5 .z-val { font-size:10px; letter-spacing:.8px; }
+.hud-z6 { top:10.4%; right:21.5%; }
+.hud-z6 .z-val { font-size:20px; }
+.hud-z7 { top:18.4%; left:17.8%; align-items:center; }
+.hud-z8 { top:17.8%; left:25.8%; }
+.hud-z8 .z-val { font-size:13px; }
+.hud-z9 { top:20.4%; left:25.8%; }
+.hud-z9 .z-val { font-size:12px; }
+.hud-z10 {
+    position:absolute;
+    left:36.2%; top:20.15%; transform:translate(-50%,-50%);
+    width:24px; height:24px; display:none; align-items:center; justify-content:center;
+    font-size:24px; font-weight:900; line-height:24px; letter-spacing:0;
+    color:#ff241c; text-shadow:0 0 8px #ff241c,0 0 24px rgba(255,36,28,0.72);
+    z-index:26; pointer-events:none;
+}
+.hud-z10.show { display:flex; animation:shotCallPulse .82s ease-in-out infinite alternate; }
+@keyframes shotCallPulse { from { opacity:.58; transform:translate(-50%,-50%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%) scale(1.05); } }
+
+.hud-batt-icon { display:flex; align-items:center; gap:2px; height:14px; }
+.hud-batt-body {
+    width:27px; height:12px; border:2px solid var(--hud-red); border-radius:2px;
+    display:flex; gap:2px; padding:1px; box-shadow:0 0 5px rgba(232,69,60,0.78);
+}
+.hud-batt-body::after {
+    content:''; position:absolute;
+}
+.hud-batt-bar { flex:1; background:var(--hud-red); min-width:3px; }
+.hud-batt-bar.empty { opacity:.22; }
+.hud-batt-tip { width:3px; height:7px; background:var(--hud-red); border-radius:0 2px 2px 0; }
+.hud-bt-icon {
+    position:relative; width:14px; height:18px; display:inline-block;
+    opacity:.35; filter:drop-shadow(0 0 4px rgba(232,69,60,0.6));
+}
+.hud-bt-icon.on { opacity:1; }
+.hud-bt-icon::before, .hud-bt-icon::after {
+    content:''; position:absolute; left:6px; top:1px; width:1px; height:16px; background:var(--hud-red);
+}
+.hud-bt-icon::after { transform:rotate(90deg); top:8px; }
+.hud-bt-rune { color:var(--hud-red); font-size:18px; line-height:1; }
+
+/* ===== Reticle ===== */
+.hud-reticle-layer { position:absolute; inset:0; z-index:8; pointer-events:none; }
+.hud-cross-h, .hud-cross-v { position:absolute; background:rgba(0,0,0,0.72); }
+.hud-cross-h { top:50%; left:6%; right:6%; height:1px; transform:translateY(-50%); }
+.hud-cross-v { left:50%; top:40.2%; height:55%; width:1px; transform:translateX(-50%); }
+.hud-center-gap {
+    position:absolute; left:50%; top:50%; width:22px; height:22px;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:#f7f7f3; z-index:9;
+}
+.hud-center-fine-h, .hud-center-fine-v { position:absolute; background:rgba(0,0,0,0.72); z-index:10; }
+.hud-center-fine-h { left:50%; top:50%; width:12px; height:1px; transform:translate(-50%,-50%); }
+.hud-center-fine-v { left:50%; top:50%; width:1px; height:12px; transform:translate(-50%,-50%); }
+.hud-target {
+    position:absolute; left:50%; top:58%; width:132px; height:76px;
+    transform:translate(-50%,-50%) scale(.8);
+    transform-origin:50% 58%; z-index:5; opacity:.27;
+    filter:blur(.12px); pointer-events:none;
+}
+.hud-target-part {
+    position:absolute; display:block;
+    background:rgba(0,0,0,.48);
+    box-shadow:0 0 1px rgba(0,0,0,.4);
+}
+.hud-target-body { left:22%; top:35%; width:56%; height:32%; border-radius:54% 46% 48% 52%; }
+.hud-target-neck { left:68%; top:28%; width:12%; height:26%; transform:rotate(-30deg); border-radius:9px; }
+.hud-target-head { left:76%; top:20%; width:17%; height:18%; border-radius:60% 42% 54% 42%; }
+.hud-target-leg { top:63%; width:4%; height:30%; border-radius:3px; }
+.hud-target-leg.l1 { left:30%; } .hud-target-leg.l2 { left:43%; }
+.hud-target-leg.l3 { left:61%; } .hud-target-leg.l4 { left:72%; }
+.hud-target-antler {
+    position:absolute; left:83%; top:6%; width:18%; height:18%;
+    border-left:2px solid rgba(0,0,0,.48); border-top:2px solid rgba(0,0,0,.48);
+    transform:rotate(22deg); display:none;
+}
+.hud-target-antler::before, .hud-target-antler::after {
+    content:''; position:absolute; width:12px; height:2px; background:rgba(0,0,0,.48); left:-2px;
+}
+.hud-target-antler::before { top:3px; transform:rotate(-40deg); }
+.hud-target-antler::after { top:10px; transform:rotate(-28deg); }
+.target-deer .hud-target-antler { display:block; }
+.target-sheep .hud-target-body { left:24%; top:34%; width:54%; height:34%; border-radius:60% 56% 52% 58%; }
+.target-sheep .hud-target-head { left:75%; top:24%; width:15%; height:19%; border-radius:50%; }
+.target-sheep .hud-target-neck { left:68%; top:31%; width:10%; height:20%; transform:rotate(-18deg); }
+.target-sheep .hud-target-antler {
+    display:block; left:78%; top:15%; width:16%; height:16%;
+    border:2px solid rgba(0,0,0,.48); border-left-color:transparent; border-bottom-color:transparent;
+    border-radius:50%; transform:rotate(34deg);
+}
+.target-sheep .hud-target-antler::before, .target-sheep .hud-target-antler::after { display:none; }
+.target-boar .hud-target-body { left:18%; top:40%; width:62%; height:29%; border-radius:52% 46% 42% 48%; }
+.target-boar .hud-target-neck { left:72%; top:36%; width:12%; height:19%; transform:rotate(-10deg); }
+.target-boar .hud-target-head { left:80%; top:31%; width:16%; height:17%; border-radius:46% 62% 48% 42%; }
+.target-boar .hud-target-antler { display:none; }
+.target-steel .hud-target-body {
+    left:35%; top:20%; width:30%; height:54%; border-radius:50% 50% 10px 10px;
+    background:rgba(0,0,0,.42);
+}
+.target-steel .hud-target-neck, .target-steel .hud-target-head,
+.target-steel .hud-target-leg, .target-steel .hud-target-antler { display:none; }
+.hud-windage-scale {
+    position:absolute; top:48.2%; left:28%; right:28%;
+    display:flex; justify-content:space-between; align-items:flex-end; z-index:11;
+}
+.wind-mark {
+    font-family:Consolas,Menlo,monospace; font-size:10px; color:rgba(0,0,0,0.62);
+    font-weight:800; line-height:1;
+}
+.hud-tick-row {
+    position:absolute; top:49.65%; left:33.2%; right:33.2%; z-index:11;
+    display:flex; justify-content:space-between;
+}
+.hud-tick-row span { width:1px; height:5px; background:rgba(0,0,0,0.65); }
+.hud-diamond-grid {
+    position:absolute; top:52%; left:50%; width:38%; height:38.5%;
+    transform:translateX(-50%);
+    transform-origin:50% 0%; pointer-events:none; z-index:10;
+}
+.diamond-dot {
+    position:absolute; width:6px; height:6px;
+    background:transparent; transform:translate(-50%,-50%);
+}
+.diamond-dot::before, .diamond-dot::after {
+    content:''; position:absolute; left:50%; top:50%;
+    background:rgba(0,0,0,0.62); transform:translate(-50%,-50%);
+}
+.diamond-dot::before { width:5px; height:1px; }
+.diamond-dot::after { width:1px; height:5px; }
+.diamond-dot .dot-core { display:none; }
+.diamond-dot.spare::before, .diamond-dot.spare::after { opacity:0; }
+.diamond-dot.lit { z-index:13; }
+.diamond-dot.lit:not(.spare)::before,
+.diamond-dot.lit:not(.spare)::after {
+    background:var(--hud-red-hot);
+    box-shadow:0 0 7px #ff5040,0 0 15px rgba(232,69,60,0.82),0 0 26px rgba(232,69,60,0.52);
+}
+.diamond-dot.lit:not(.spare)::before { width:12px; height:3px; border-radius:2px; }
+.diamond-dot.lit:not(.spare)::after { width:3px; height:12px; border-radius:2px; }
+.diamond-dot.spare.lit .dot-core {
+    display:block; position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%;
+    background:var(--hud-red-hot); transform:translate(-50%,-50%);
+    box-shadow:0 0 8px #ff5040,0 0 18px rgba(255,80,64,0.88),0 0 34px rgba(232,69,60,0.55);
+}
+.diamond-dot.lit-multi {
+    width:8px; height:8px; background:#ff9a4f;
+    box-shadow:0 0 7px rgba(255,154,79,0.9),0 0 16px rgba(255,154,79,0.42);
+}
+/* Kept for compatibility; the visible red aiming point is the lit X177 dot. */
+.hud-aim-dot {
+    position:absolute; width:10px; height:10px; display:none;
+    background:var(--hud-red-hot); border-radius:50%;
+    transform:translate(-50%,-50%); z-index:14;
+    box-shadow:0 0 8px #ff5040,0 0 18px rgba(232,69,60,0.78),0 0 32px rgba(232,69,60,0.44);
+}
+.hud-aim-dot.show { display:block; }
+.hud-hold-tag {
+    position:absolute; display:none; z-index:15; transform:translate(9px,-17px);
+    color:var(--hud-red-hot); font:800 10px/1 Consolas,Menlo,monospace;
+    text-shadow:0 0 5px rgba(232,69,60,0.9); white-space:nowrap;
+}
+.hud-hold-tag.show { display:none; }
+.hud-fault-text {
+    position:absolute; left:50%; top:40%; transform:translate(-50%,-50%);
+    display:none; z-index:25; color:var(--hud-red-hot);
+    font:900 24px/1 Consolas,Menlo,monospace; letter-spacing:2px;
+    text-shadow:0 0 7px rgba(232,69,60,0.95),0 0 18px rgba(232,69,60,0.7);
+}
+.hud-fault-text.show { display:block; }
+.hud-profile-tag {
+    position:absolute; top:27%; left:7%; z-index:12; display:none;
+    font:700 9px/1 Consolas,Menlo,monospace; color:#df5d58; letter-spacing:1px;
+    text-shadow:0 0 4px rgba(232,69,60,0.45);
+}
+.hud-scanline {
+    position:absolute; left:13%; right:13%; height:2px; top:46%;
+    background:linear-gradient(90deg,transparent,rgba(232,69,60,0.78),transparent);
+    opacity:0; pointer-events:none; z-index:24;
+}
+.hud-scanning .hud-scanline { animation:scanSweep 1.2s ease-in-out infinite; opacity:1; }
+@keyframes scanSweep { 0%{top:31%;opacity:0;} 20%{opacity:1;} 72%{opacity:1;} 100%{top:90%;opacity:0;} }
+
+/* ===== Right control rail ===== */
+.hud-drawer {
+    height:100%; min-height:0; overflow-y:auto;
+    background:linear-gradient(180deg,#070a10,#03060b);
+    border-left:1px solid rgba(255,255,255,0.06); padding:10px 12px 14px;
+}
+.hud-drawer::-webkit-scrollbar { width:5px; }
+.hud-drawer::-webkit-scrollbar-thumb { background:rgba(232,69,60,0.3); border-radius:2px; }
+.hud-drawer.collapsed { overflow-y:auto; }
+.hud-drawer-toggle {
+    position:sticky; top:0; z-index:6;
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    font-size:11px; color:#7a8290; font-weight:700; letter-spacing:1.4px; text-transform:uppercase;
+    min-height:22px; margin-bottom:6px; padding:2px 0;
+    background:linear-gradient(180deg,#070a10,#05070c);
+}
+.hud-drawer-toggle:hover { color:#ff8078; }
+.hud-drawer-toggle .arrow { display:none; }
+.hud-tabs {
+    position:sticky; top:26px; z-index:5;
+    display:flex; gap:2px; margin-bottom:8px; flex-wrap:wrap;
+    padding:4px 0 6px; background:linear-gradient(180deg,#070a10,#05070c);
+}
+.hud-tab {
+    padding:5px 12px; cursor:pointer; font-size:10px; color:#7a8290;
+    background:rgba(0,0,0,0.34); border:1px solid rgba(255,255,255,0.05); border-radius:4px;
+    letter-spacing:1px; text-transform:uppercase; font-weight:700;
+}
+.hud-tab.active { background:rgba(232,69,60,0.2); color:#ff8078; border-color:rgba(232,69,60,0.5); }
+.hud-tab-panel { display:none; }
+.hud-tab-panel.active { display:block; }
+.hud-flow-panel {
+    margin:0 0 8px; padding:9px 10px;
+    background:rgba(0,0,0,.34); border:1px solid rgba(255,255,255,.055);
+    border-radius:6px;
+}
+.hud-flow-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+.hud-flow-title { font-size:10px; color:#7a8290; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; }
+.hud-flow-summary { color:#a4acb8; font-size:10px; line-height:1.25; text-align:right; }
+.hud-flow-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+.hud-flow-step {
+    min-width:0; padding:6px 5px; border-radius:4px;
+    background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.045);
+}
+.hud-flow-step .num {
+    display:block; color:#5a6270; font:800 9px/1 Consolas,Menlo,monospace;
+    margin-bottom:3px;
+}
+.hud-flow-step strong {
+    display:block; color:#d4d8e0; font-size:10px; line-height:1.15; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+}
+.hud-flow-step span:last-child {
+    display:block; color:#697280; font-size:8px; line-height:1.15; margin-top:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.hud-flow-step.done { border-color:rgba(34,197,94,.2); background:rgba(34,197,94,.045); }
+.hud-flow-step.active { border-color:rgba(245,158,11,.38); background:rgba(245,158,11,.07); }
+.hud-flow-step.bad { border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.08); }
+.hud-flow-step.done .num { color:#6ee7b7; }
+.hud-flow-step.active .num { color:#fbbf24; }
+.hud-flow-step.bad .num, .hud-flow-step.bad strong { color:#ff8078; }
+.hud-shot-panel {
+    margin:0 0 8px; padding:10px 11px;
+    background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.06);
+    border-left:3px solid #22c55e; border-radius:6px;
+}
+.hud-shot-panel.warn { border-left-color:#f59e0b; }
+.hud-shot-panel.bad { border-left-color:#ef4444; }
+.hud-shot-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.hud-shot-title { font-size:10px; color:#7a8290; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+.hud-shot-state { font:900 13px/1 Consolas,Menlo,monospace; color:#22c55e; }
+.hud-shot-panel.warn .hud-shot-state { color:#f59e0b; }
+.hud-shot-panel.bad .hud-shot-state { color:#ef4444; }
+.hud-shot-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.hud-shot-metric { background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.045); border-radius:4px; padding:5px 6px; }
+.hud-shot-metric span { display:block; color:#5a6270; font-size:8px; letter-spacing:.5px; text-transform:uppercase; }
+.hud-shot-metric strong { display:block; margin-top:2px; color:#d4d8e0; font:800 12px/1.2 Consolas,Menlo,monospace; }
+.hud-shot-panel.bad .hud-shot-metric strong:first-of-type { color:#ff8078; }
+.hud-section {
+    margin-bottom:8px; padding:8px 10px;
+    background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.045); border-radius:6px;
+    border-left:3px solid rgba(232,69,60,0.5);
+}
+.hud-section-title { font-size:10px; font-weight:800; color:var(--hud-red); margin-bottom:6px; letter-spacing:1.5px; text-transform:uppercase; }
+.hud-field { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.hud-field:last-child { margin-bottom:0; }
+.hud-field-label { font-size:10px; color:#7a8290; min-width:88px; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.hud-source {
+    font-size:8px; line-height:1; padding:2px 4px; border-radius:3px;
+    background:rgba(255,255,255,0.045); color:#697280; border:1px solid rgba(255,255,255,0.045);
+    letter-spacing:.4px; font-family:Consolas,Menlo,monospace;
+}
+.hud-source.auto { color:#6ee7b7; border-color:rgba(34,197,94,.26); background:rgba(34,197,94,.08); }
+.hud-source.manual { color:#fbbf24; border-color:rgba(245,158,11,.25); background:rgba(245,158,11,.08); }
+.hud-source.calib { color:#93c5fd; border-color:rgba(59,130,246,.24); background:rgba(59,130,246,.08); }
+.hud-source.sim { color:#ff8b84; border-color:rgba(232,69,60,.25); background:rgba(232,69,60,.08); }
+.hud-source.device { color:#c4b5fd; border-color:rgba(139,92,246,.24); background:rgba(139,92,246,.08); }
+.hud-field input[type="number"], .hud-field input[type="text"], .hud-field select {
+    flex:1; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.06); color:#d4d8e0;
+    padding:4px 7px; border-radius:4px; font-size:11px; font-family:Consolas,Menlo,monospace; width:100%;
+}
+.hud-field input:focus, .hud-field select:focus { outline:none; border-color:var(--hud-red); }
+.hud-field .hud-unit { font-size:9px; color:#5a6270; min-width:24px; text-align:right; }
+.hud-slider-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.hud-slider-row:last-child { margin-bottom:0; }
+.hud-slider-row label { font-size:10px; color:#7a8290; min-width:46px; }
+.hud-slider-row input[type="range"] { flex:1; accent-color:var(--hud-red); height:3px; }
+.hud-slider-row .hud-slider-val { font-size:10px; font-family:Consolas,Menlo,monospace; color:#ff8078; min-width:64px; text-align:right; font-weight:700; }
+.hud-chk-row { display:flex; flex-wrap:wrap; gap:7px; }
+.hud-chk { display:flex; align-items:center; gap:4px; font-size:10px; color:#a4acb8; cursor:pointer; padding:4px 7px; background:rgba(0,0,0,0.34); border-radius:4px; border:1px solid rgba(255,255,255,0.05); }
+.hud-chk input { accent-color:var(--hud-red); }
+.hud-chk.off { opacity:.48; }
+.hud-profile-bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.hud-profile-bar select { flex:1; min-width:140px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.06); color:#d4d8e0; padding:4px 7px; border-radius:4px; font-size:11px; }
+.hud-mini-btn { padding:4px 10px; font-size:10px; background:rgba(30,35,45,0.68); color:#d4d8e0; border:1px solid rgba(255,255,255,0.08); border-radius:4px; cursor:pointer; }
+.hud-mini-btn:hover { border-color:var(--hud-red); color:#fff; }
+.hud-mini-btn.danger { color:#ef4444; }
+.hud-action-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.hud-device-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+.hud-device-item { background:rgba(0,0,0,0.38); border:1px solid rgba(255,255,255,0.04); border-radius:4px; padding:4px 6px; }
+.hud-device-item .di-lbl { color:#5a6270; font-size:8px; letter-spacing:.5px; text-transform:uppercase; }
+.hud-device-item .di-val { color:#d4d8e0; font:700 11px/1.3 Consolas,Menlo,monospace; margin-top:1px; }
+.hud-result-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+.hud-result-item { background:rgba(0,0,0,0.4); padding:4px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.04); }
+.hud-result-item .ri-lbl { font-size:8px; color:#5a6270; text-transform:uppercase; letter-spacing:.5px; }
+.hud-result-item .ri-val { font-size:11px; font-weight:700; font-family:Consolas,Menlo,monospace; color:#ff8078; margin-top:1px; }
+.hud-hex-box { background:rgba(0,0,0,0.5); padding:6px 8px; border-radius:4px; font-family:Consolas,Menlo,monospace; font-size:10px; color:#9ca3af; word-break:break-all; border:1px solid rgba(255,255,255,0.05); max-height:80px; overflow-y:auto; }
+.hud-status { padding:5px 9px; border-radius:4px; background:rgba(0,0,0,0.4); font-size:10px; color:#7a8290; border:1px solid rgba(255,255,255,0.04); font-family:Consolas,Menlo,monospace; }
+.hud-status .ok { color:#22c55e; } .hud-status .warn { color:#f59e0b; } .hud-status .err { color:#ef4444; }
+
+@media (max-width:720px) {
+    .hud-main-layout { display:flex; flex-direction:column; overflow:hidden; }
+    .hud-stage-wrap { padding:8px; align-items:flex-start; padding-top:28px; }
+    .hud-eyepiece-frame { width:min(100%, calc(100vh - 260px), 760px); }
+    .hud-drawer { flex-shrink:0; height:auto; max-height:44vh; border-left:none; border-top:1px solid rgba(255,255,255,0.06); }
+    .hud-drawer.collapsed { max-height:38px; overflow:hidden; }
+    .hud-drawer-toggle .arrow { display:inline-block; transition:transform .2s; }
+    .hud-drawer.collapsed .hud-drawer-toggle .arrow { transform:rotate(-90deg); }
+    .hud-topbar { gap:5px; padding:6px 8px; flex-wrap:wrap; }
+    .hud-logo { flex-basis:100%; }
+    .hud-profile-chip { display:none; }
+    .hud-z1 .z-val { font-size:38px; }
+    .hud-z2 .z-val { font-size:20px; }
+    .hud-z6 .z-val { font-size:16px; }
+    .hud-z8 .z-val, .hud-z9 .z-val { font-size:10px; }
+    .hud-result-grid { grid-template-columns:repeat(2,1fr); }
+    .hud-device-grid { grid-template-columns:repeat(2,1fr); }
+    .hud-shot-metrics { grid-template-columns:repeat(3,1fr); }
+    .hud-flow-steps { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+
+<div class="hud-topbar">
+  <span class="hud-logo">ELIMINATOR 6 MODEL · J57AA</span>
+  <div class="hud-mode-switch">
+    <button id="hud-mode-sim" class="hud-mode-btn active" onclick="ScopeHUD.setMode('sim')">SIM</button>
+    <button id="hud-mode-real" class="hud-mode-btn" onclick="ScopeHUD.setMode('real')">REAL</button>
+  </div>
+  <div class="hud-conn">
+    <span id="hud-conn-dot" class="hud-conn-dot"></span>
+    <span id="hud-conn-text">未连接</span>
+  </div>
+  <div class="hud-unit-switch">
+    <button id="hud-u-m" class="hud-unit-btn active" onclick="ScopeHUD.setUnits('metric')">METRIC</button>
+    <button id="hud-u-i" class="hud-unit-btn" onclick="ScopeHUD.setUnits('imperial')">IMP</button>
+  </div>
+  <span class="hud-profile-chip" id="hud-profile-chip">DA_556 / G7</span>
+  <button class="hud-btn" id="hud-btn-ble" onclick="ScopeHUD.connectBLE()" style="display:none;">连接</button>
+  <div class="spacer"></div>
+  <button class="hud-btn primary" id="hud-btn-ranging" onclick="ScopeHUD.toggleRanging()">RANGE</button>
+  <button class="hud-btn" onclick="ScopeHUD.resetDefaults()">重置</button>
+</div>
+
+<div class="hud-main-layout">
+<div class="hud-stage-wrap">
+  <div class="hud-eyepiece-frame">
+    <div class="hud-fov" id="hud-fov">
+      <div class="hud-top-mask"></div>
+
+      <div class="hud-reticle-layer">
+        <div class="hud-target target-deer" id="hud-target-shape">
+          <span class="hud-target-part hud-target-body"></span>
+          <span class="hud-target-part hud-target-neck"></span>
+          <span class="hud-target-part hud-target-head"></span>
+          <span class="hud-target-antler"></span>
+          <span class="hud-target-part hud-target-leg l1"></span>
+          <span class="hud-target-part hud-target-leg l2"></span>
+          <span class="hud-target-part hud-target-leg l3"></span>
+          <span class="hud-target-part hud-target-leg l4"></span>
+        </div>
+        <div class="hud-cross-h"></div>
+        <div class="hud-cross-v"></div>
+        <div class="hud-center-gap"></div>
+        <div class="hud-center-fine-h"></div>
+        <div class="hud-center-fine-v"></div>
+        <div class="hud-windage-scale">
+          <span class="wind-mark">6</span>
+          <span class="wind-mark">4</span>
+          <span class="wind-mark">2</span>
+          <span class="wind-mark">&nbsp;</span>
+          <span class="wind-mark">2</span>
+          <span class="wind-mark">4</span>
+          <span class="wind-mark">6</span>
+        </div>
+        <div class="hud-tick-row">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="hud-diamond-grid" id="hud-diamond-grid"></div>
+        <div class="hud-aim-dot" id="hud-aim-dot"></div>
+        <div class="hud-hold-tag" id="hud-hold-tag">HOLD 300m</div>
+        <div class="hud-fault-text" id="hud-fault-text"></div>
+        <div class="hud-profile-tag" id="hud-profile-tag">DA_556 · G7</div>
+        <div class="hud-scanline"></div>
+      </div>
+
+      <div class="hud-zone-layer">
+        <div class="hud-zone hud-z1" id="hud-zone-z1">
+          <span class="z-label" id="hud-z1-label">RANGE</span>
+          <span class="z-val" id="hud-v-dist">300</span>
+          <span class="z-unit" id="hud-u-dist">m</span>
+        </div>
+        <div class="hud-zone hud-z2" id="hud-zone-z2">
+          <span class="z-label" id="hud-z2-label">WIND</span>
+          <span class="z-val" id="hud-v-wind">0.0</span>
+          <span class="z-unit" id="hud-u-wind">DOT</span>
+        </div>
+        <div class="hud-zone hud-z3" id="hud-zone-z3">
+          <div class="hud-level-rail"><span class="hud-level-pointer" id="hud-level-pointer"></span></div>
+        </div>
+        <div class="hud-zone hud-z4" id="hud-zone-z4">
+          <div class="hud-batt-icon" id="hud-batt-icon">
+            <div class="hud-batt-body">
+              <span class="hud-batt-bar"></span>
+              <span class="hud-batt-bar"></span>
+              <span class="hud-batt-bar"></span>
+            </div>
+            <span class="hud-batt-tip"></span>
+          </div>
+        </div>
+        <div class="hud-zone hud-z5" id="hud-zone-z5">
+          <span class="z-label">DA</span>
+          <span class="z-val" id="hud-v-da">AUTO 200m</span>
+        </div>
+        <div class="hud-zone hud-z6" id="hud-zone-z6">
+          <span class="z-val" id="hud-v-temp">25</span>
+          <span class="z-unit" id="hud-u-temp">C</span>
+        </div>
+        <div class="hud-zone hud-z7" id="hud-zone-z7">
+          <span class="hud-bt-rune" id="hud-bt-rune">B</span>
+        </div>
+        <div class="hud-zone hud-z8" id="hud-zone-z8">
+          <span class="z-label">E</span>
+          <span class="z-val" id="hud-v-energy">--</span>
+          <span class="z-unit" id="hud-u-energy">J</span>
+        </div>
+        <div class="hud-zone hud-z9" id="hud-zone-z9">
+          <span class="z-label">V</span>
+          <span class="z-val" id="hud-v-vel">--</span>
+          <span class="z-unit" id="hud-u-vel">m/s</span>
+        </div>
+        <div class="hud-z10" id="hud-shotcall-x">X</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-drawer" id="hud-drawer">
+  <div class="hud-drawer-toggle" onclick="ScopeHUD.toggleDrawer()">
+    <span class="arrow">▼</span>
+    <span>现场 / 弹药 / 设备 / 调试</span>
+  </div>
+
+  <div class="hud-flow-panel" id="hud-flow-panel">
+    <div class="hud-flow-head">
+      <span class="hud-flow-title">使用流程</span>
+      <span class="hud-flow-summary" id="hud-flow-summary">选目标和最低能量，再按 RANGE</span>
+    </div>
+    <div class="hud-flow-steps">
+      <div class="hud-flow-step done" data-flow-step="setup"><span class="num">01</span><strong>弹药/目标</strong><span id="hud-flow-setup">最低 1000J</span></div>
+      <div class="hud-flow-step active" data-flow-step="range"><span class="num">02</span><strong>RANGE</strong><span id="hud-flow-range">300 m</span></div>
+      <div class="hud-flow-step" data-flow-step="aim"><span class="num">03</span><strong>红点/阵列</strong><span id="hud-flow-aim">等待解算</span></div>
+      <div class="hud-flow-step" data-flow-step="call"><span class="num">04</span><strong>Shot Call</strong><span id="hud-flow-call">VALID</span></div>
+    </div>
+  </div>
+
+  <div class="hud-shot-panel" id="hud-shot-panel">
+    <div class="hud-shot-head">
+      <span class="hud-shot-title">SHOT CALL / 有效性</span>
+      <span class="hud-shot-state" id="hud-shot-state">VALID</span>
+    </div>
+    <div class="hud-shot-metrics">
+      <div class="hud-shot-metric"><span>末端能量</span><strong id="hud-shot-energy">-- J</strong></div>
+      <div class="hud-shot-metric"><span>最低要求</span><strong id="hud-shot-threshold">-- J</strong></div>
+      <div class="hud-shot-metric"><span>余量</span><strong id="hud-shot-margin">--%</strong></div>
+    </div>
+  </div>
+
+  <div class="hud-tabs">
+    <div class="hud-tab active" onclick="ScopeHUD.switchTab('field')">现场</div>
+    <div class="hud-tab" onclick="ScopeHUD.switchTab('profile')">弹药库</div>
+    <div class="hud-tab" onclick="ScopeHUD.switchTab('hud')">HUD</div>
+    <div class="hud-tab" onclick="ScopeHUD.switchTab('device')">设备</div>
+    <div class="hud-tab" onclick="ScopeHUD.switchTab('debug')">工程调试</div>
+  </div>
+
+  <div class="hud-tab-panel active" id="hud-panel-field">
+    <div class="hud-section">
+      <div class="hud-section-title">射击现场 / 取数</div>
+      <div class="hud-field"><span class="hud-field-label">目标类型 <span class="hud-source sim">SIM</span></span><select id="hud-target-type" onchange="ScopeHUD.applyTargetPreset(this.value)">
+        <option value="deer" selected>鹿 / deer</option>
+        <option value="sheep">羊 / sheep</option>
+        <option value="boar">野猪 / boar</option>
+        <option value="steel">钢靶 / steel</option>
+      </select></div>
+      <div class="hud-field"><span class="hud-field-label">目标宽度 <span class="hud-source sim">SIM</span></span><input type="number" id="hud-target-width" step="0.05" value="1.25" oninput="ScopeHUD.onTargetChange()"><span class="hud-unit">m</span></div>
+      <div class="hud-field"><span class="hud-field-label">目标姿态 <span class="hud-source sim">SIM</span></span><select id="hud-target-pose" onchange="ScopeHUD.onTargetChange()">
+        <option value="broadside" selected>侧身</option>
+        <option value="quartering">斜侧</option>
+        <option value="frontal">正面</option>
+      </select></div>
+      <div class="hud-field"><span class="hud-field-label">最低有效能量 <span class="hud-source manual">目标</span></span><input type="number" id="hud-p-sc" min="0" step="50" value="1000" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">J</span></div>
+      <div class="hud-slider-row"><label>距离</label><input type="range" id="hud-s-range" min="5" max="2000" step="5" value="300" oninput="ScopeHUD.onRangeSlide()"><span class="hud-slider-val" id="hud-s-range-val">300 m</span></div>
+      <div class="hud-slider-row"><label>倾角</label><input type="range" id="hud-s-angle" min="-60" max="60" step="1" value="0" oninput="ScopeHUD.onRangeSlide()"><span class="hud-slider-val" id="hud-s-angle-val">0 deg</span></div>
+      <div class="hud-slider-row"><label>纵风</label><input type="range" id="hud-s-hwind" min="-20" max="20" step="0.5" value="0" oninput="ScopeHUD.onRangeSlide()"><span class="hud-slider-val" id="hud-s-hwind-val">0.0 m/s</span></div>
+      <div class="hud-slider-row"><label>横风</label><input type="range" id="hud-s-cwind" min="-20" max="20" step="0.5" value="0" oninput="ScopeHUD.onRangeSlide()"><span class="hud-slider-val" id="hud-s-cwind-val">0.0 m/s</span></div>
+      <div class="hud-slider-row"><label>变倍</label><input type="range" id="hud-s-zoom" min="4" max="20" step="1" value="10" oninput="ScopeHUD.onZoomSlide()"><span class="hud-slider-val" id="hud-s-zoom-val">10x</span></div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">环境 / 自动回填</div>
+      <div class="hud-field"><span class="hud-field-label">海拔 <span class="hud-source auto">BMP388</span></span><input type="number" id="hud-p-altitude" step="1" value="200" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">m</span></div>
+      <div class="hud-field"><span class="hud-field-label">气温 <span class="hud-source auto">SHT40</span></span><input type="number" id="hud-p-temp" step="1" value="25" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">C</span></div>
+      <div class="hud-field"><span class="hud-field-label">湿度 <span class="hud-source auto">SHT40</span></span><input type="number" id="hud-p-humid" step="1" value="50" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">%</span></div>
+      <div class="hud-field"><span class="hud-field-label">气压 <span class="hud-source auto">BMP388</span></span><input type="number" id="hud-p-press" step="100" value="101325" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">Pa</span></div>
+    </div>
+  </div>
+
+  <div class="hud-tab-panel" id="hud-panel-profile">
+    <div class="hud-section">
+      <div class="hud-section-title">弹药 Profile</div>
+      <div class="hud-profile-bar">
+        <select id="hud-profile-select" onchange="ScopeHUD.loadProfile()"></select>
+        <button class="hud-mini-btn" onclick="ScopeHUD.newProfile()">+ 新建</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.saveProfile()">保存</button>
+        <button class="hud-mini-btn danger" onclick="ScopeHUD.delProfile()">删除</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.exportProfile()">导出 JSON</button>
+      </div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">弹道参数</div>
+      <div class="hud-field"><span class="hud-field-label">常用预设</span><select id="hud-ammo-preset" onchange="ScopeHUD.applyAmmoPreset(this.value)">
+        <option value="">自定义</option>
+      </select></div>
+      <div class="hud-field"><span class="hud-field-label">弹药型号 <span class="hud-source manual">弹库</span></span><input type="text" id="hud-p-ammo" value="DA_556" oninput="ScopeHUD.onParamChange()"></div>
+      <div class="hud-field"><span class="hud-field-label">弹道系数 <span class="hud-source manual">弹库</span></span><input type="number" id="hud-p-bc" step="0.001" value="0.480" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">BC</span></div>
+      <div class="hud-field"><span class="hud-field-label">弹道模式 <span class="hud-source manual">弹库</span></span><select id="hud-p-model" onchange="ScopeHUD.onParamChange()"><option>G1</option><option>G2</option><option>GA</option><option>G5</option><option>G6</option><option selected>G7</option><option>G8</option><option>GL</option></select></div>
+      <div class="hud-field"><span class="hud-field-label">初速 <span class="hud-source manual">测速</span></span><input type="number" id="hud-p-velocity" step="1" value="850" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">m/s</span></div>
+      <div class="hud-field"><span class="hud-field-label">弹头重量 <span class="hud-source manual">弹库</span></span><input type="number" id="hud-p-bw" step="0.1" value="4.0" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">g</span></div>
+      <div class="hud-field"><span class="hud-field-label">镜高/基线 <span class="hud-source manual">装配</span></span><input type="number" id="hud-p-baseline" step="1" value="20" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">mm</span></div>
+      <div class="hud-field"><span class="hud-field-label">归零距离 <span class="hud-source manual">校枪</span></span><input type="number" id="hud-p-zero" step="10" value="100" oninput="ScopeHUD.onParamChange()"><span class="hud-unit">m</span></div>
+    </div>
+  </div>
+
+  <div class="hud-tab-panel" id="hud-panel-hud">
+    <div class="hud-section">
+      <div class="hud-section-title">HUD 分区</div>
+      <div class="hud-chk-row" id="hud-zone-toggle-row">
+        <label class="hud-chk"><input type="checkbox" data-zone="z1" onchange="ScopeHUD.setZoneVisible('z1',this.checked)" checked>Z1 DIST</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z2" onchange="ScopeHUD.setZoneVisible('z2',this.checked)" checked>Z2 WIND</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z3" onchange="ScopeHUD.setZoneVisible('z3',this.checked)" checked>Z3 LEVEL</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z4" onchange="ScopeHUD.setZoneVisible('z4',this.checked)" checked>Z4 BATT</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z5" onchange="ScopeHUD.setZoneVisible('z5',this.checked)" checked>Z5 DA</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z6" onchange="ScopeHUD.setZoneVisible('z6',this.checked)" checked>Z6 TEMP</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z7" onchange="ScopeHUD.setZoneVisible('z7',this.checked)" checked>Z7 BT</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z8" onchange="ScopeHUD.setZoneVisible('z8',this.checked)" checked>Z8 ENERGY</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="z9" onchange="ScopeHUD.setZoneVisible('z9',this.checked)" checked>Z9 VELOCITY</label>
+        <label class="hud-chk"><input type="checkbox" data-zone="swap" onchange="ScopeHUD.toggleRangeWindSwap(this.checked)">DIST/WIND 互换</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-tab-panel" id="hud-panel-device">
+    <div class="hud-section">
+      <div class="hud-section-title">设备链路 / 实测回填</div>
+      <div class="hud-action-row">
+        <button class="hud-mini-btn" onclick="ScopeHUD.connectBLE()">连接蓝牙</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.readDeviceSensor()">读取环境</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.listenMeasurementOnce()">监听测距</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.solveOnDevice()">设备解算</button>
+      </div>
+      <div class="hud-status" id="hud-device-status" style="margin-top:6px;"><span class="warn">IDLE</span> 等待设备</div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">上次设备测量</div>
+      <div class="hud-device-grid">
+        <div class="hud-device-item"><div class="di-lbl">距离</div><div class="di-val" id="hud-dev-distance">-- m</div></div>
+        <div class="hud-device-item"><div class="di-lbl">电量</div><div class="di-val" id="hud-dev-battery">--</div></div>
+        <div class="hud-device-item"><div class="di-lbl">风偏像素</div><div class="di-val" id="hud-dev-windpx">-- px</div></div>
+        <div class="hud-device-item"><div class="di-lbl">俯仰像素</div><div class="di-val" id="hud-dev-pitchpx">-- px</div></div>
+        <div class="hud-device-item"><div class="di-lbl">弹落距离</div><div class="di-val" id="hud-dev-dropdist">-- m</div></div>
+        <div class="hud-device-item"><div class="di-lbl">垂直下坠</div><div class="di-val" id="hud-dev-vdrop">-- m</div></div>
+        <div class="hud-device-item"><div class="di-lbl">解算来源</div><div class="di-val" id="hud-solver-source">SIM-JS</div></div>
+        <div class="hud-device-item"><div class="di-lbl">结果标志</div><div class="di-val" id="hud-result-flag">--</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-tab-panel" id="hud-panel-debug">
+    <div class="hud-section">
+      <div class="hud-section-title">光学 / 显示标定</div>
+      <div class="hud-field"><span class="hud-field-label">镜头焦距 <span class="hud-source calib">标定</span></span><input type="number" id="hud-p-focal" step="1" value="50" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">mm</span></div>
+      <div class="hud-field"><span class="hud-field-label">像元尺寸 <span class="hud-source calib">规格</span></span><input type="number" id="hud-p-pixel" step="0.1" value="12" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">um</span></div>
+      <div class="hud-field"><span class="hud-field-label">探测器 <span class="hud-source calib">规格</span></span><input type="number" id="hud-p-detw" step="1" value="640" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">x</span><input type="number" id="hud-p-deth" step="1" value="480" oninput="ScopeHUD.updateHUD()"></div>
+      <div class="hud-field"><span class="hud-field-label">显示器 <span class="hud-source calib">屏参</span></span><input type="number" id="hud-p-dispw" step="1" value="1024" oninput="ScopeHUD.updateHUD()"><span class="hud-unit">x</span><input type="number" id="hud-p-disp" step="1" value="600" oninput="ScopeHUD.updateHUD()"></div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">弹道落点（统一比较口径）</div>
+      <div id="hud-result-contract" style="font-size:10px;color:#5a6270;margin-bottom:6px;line-height:1.45;">落点坐标：水平 +右 / -左，垂直 +上 / -下</div>
+      <div class="hud-result-grid">
+        <div class="hud-result-item"><div class="ri-lbl">水平落点</div><div class="ri-val" id="hud-r-h">-- mm</div></div>
+        <div class="hud-result-item"><div class="ri-lbl">垂直落点</div><div class="ri-val" id="hud-r-v">-- mm</div></div>
+        <div class="hud-result-item"><div class="ri-lbl">X像素（原始）</div><div class="ri-val" id="hud-r-xpx">-- px</div></div>
+        <div class="hud-result-item"><div class="ri-lbl">Y像素（原始）</div><div class="ri-val" id="hud-r-ypx">-- px</div></div>
+        <div class="hud-result-item"><div class="ri-lbl">飞行时间</div><div class="ri-val" id="hud-r-time">-- s</div></div>
+        <div class="hud-result-item"><div class="ri-lbl">末速度</div><div class="ri-val" id="hud-r-vel">-- m/s</div></div>
+      </div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">原始协议帧</div>
+      <div style="font-size:10px;color:#5a6270;margin-bottom:4px;">传感器帧</div>
+      <div class="hud-hex-box" id="hud-hex-sensor">-</div>
+      <div style="font-size:10px;color:#5a6270;margin:6px 0 4px;">测距帧</div>
+      <div class="hud-hex-box" id="hud-hex-meas">-</div>
+      <div style="font-size:10px;color:#5a6270;margin:6px 0 4px;">弹道解算帧</div>
+      <div class="hud-hex-box" id="hud-hex-ballistic">-</div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-section-title">本地 C 弹道引擎</div>
+      <div class="hud-action-row">
+        <button class="hud-mini-btn" onclick="ScopeHUD.reloadDLL()">重载 DLL</button>
+        <button class="hud-mini-btn" onclick="ScopeHUD.solveLocalCoreNow()">本地C解算</button>
+      </div>
+      <div class="hud-status" id="hud-status" style="margin-top:6px;"><span class="ok">OK</span> · <span id="hud-mode-text">SIM 模式</span></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+window.ScopeHUD = {
+    mode:'sim', units:'metric', connected:false, autoRanging:false, rangingTimer:null, _initialized:false,
+    _solveDebounce:null, _dots:[], _profiles:{}, _curProfile:'default', _zoom:10,
+    _display:{ swapRangeWind:false, zones:{z1:true,z2:true,z3:true,z4:true,z5:true,z6:true,z7:true,z8:true,z9:true} },
+    _lastSolution:null, _lastRender:null, _batteryLevel:3,
+    _ammoPresets:{
+        '223_55_vmax':{ammo:'223 REM 55gr V-MAX', bc:0.255, model:'G1', velocity_ms:990, bullet_weight_g:3.56, zero_range_m:100, shotcall_j:850},
+        '556_62_fmj':{ammo:'5.56 NATO 62gr FMJ', bc:0.304, model:'G1', velocity_ms:920, bullet_weight_g:4.02, zero_range_m:100, shotcall_j:900},
+        '243_95_sst':{ammo:'.243 WIN 95gr SST', bc:0.355, model:'G1', velocity_ms:940, bullet_weight_g:6.16, zero_range_m:180, shotcall_j:1200},
+        '65cm_143_eldx':{ammo:'6.5 Creedmoor 143gr ELD-X', bc:0.315, model:'G7', velocity_ms:823, bullet_weight_g:9.27, zero_range_m:200, shotcall_j:1500},
+        '308_168_match':{ammo:'.308 WIN 168gr Match', bc:0.223, model:'G7', velocity_ms:808, bullet_weight_g:10.89, zero_range_m:100, shotcall_j:1600},
+        '300wm_178_eldx':{ammo:'.300 WM 178gr ELD-X', bc:0.278, model:'G7', velocity_ms:900, bullet_weight_g:11.53, zero_range_m:200, shotcall_j:1800},
+    },
+    _targetPresets:{
+        deer:{width_m:1.25, range_m:300, shotcall_j:1000},
+        sheep:{width_m:1.05, range_m:260, shotcall_j:850},
+        boar:{width_m:0.95, range_m:170, shotcall_j:900},
+        steel:{width_m:0.45, range_m:200, shotcall_j:0},
+    },
+
+    async _call(method, ...args) {
+        if (window.API && typeof window.API.call==='function') return await window.API.call(method, ...args);
+        if (window.parent && window.parent.API && typeof window.parent.API.call==='function') return await window.parent.API.call(method, ...args);
+        const bases = [];
+        if (window.location && /^https?:$/.test(window.location.protocol)) bases.push(window.location.origin);
+        bases.push('http://127.0.0.1:8766');
+        let lastError = '';
+        for (const base of [...new Set(bases)]) {
+            try {
+                const resp = await fetch(base+'/api/call', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({method, params:args||[]})
+                });
+                if (!resp.ok) {
+                    lastError = `${base} HTTP ${resp.status}`;
+                    continue;
+                }
+                return await resp.json();
+            } catch(e) { lastError = `${base} ${e.message}`; }
+        }
+        return {success:false, error:'API 不可用: '+lastError};
+    },
+    _text(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    },
+
+    init() {
+        if (this._initialized) return;
+        this._initialized = true;
+        this._loadDisplayPrefs();
+        this._loadProfiles();
+        this._initPresets();
+        this._buildDiamond();
+        this._applyDisplayPrefs();
+        this._call('debug_get_status').then(r=>{ if(r&&r.connected) this._setConnected(true, r.name||r.port||'已连接'); }).catch(()=>{});
+        const model = document.getElementById('hud-p-model');
+        if (model) model.value = 'G7';
+        this.onTargetChange();
+        this.onZoomSlide();
+        this.onRangeSlide();
+    },
+    deactivate() { this.stopRanging(); },
+
+    setUnits(sys) {
+        this.units = sys;
+        document.getElementById('hud-u-m').classList.toggle('active', sys==='metric');
+        document.getElementById('hud-u-i').classList.toggle('active', sys==='imperial');
+        this.updateHUD();
+    },
+
+    setMode(m) {
+        this.mode = m;
+        document.getElementById('hud-mode-sim').classList.toggle('active', m==='sim');
+        document.getElementById('hud-mode-real').classList.toggle('active', m==='real');
+        document.getElementById('hud-btn-ble').style.display = m==='real' ? 'inline-block' : 'none';
+        const mt = document.getElementById('hud-mode-text');
+        if (mt) mt.textContent = m==='sim' ? 'SIM 模式' : 'REAL 模式 (蓝牙)';
+        document.getElementById('hud-btn-ranging').textContent = m==='sim' ? 'RANGE' : 'LISTEN';
+        this.updateHUD();
+    },
+
+    async connectBLE() {
+        try {
+            this._setStatus('扫描中...', 'warn');
+            this._setDeviceStatus('扫描蓝牙...', 'warn');
+            const r = await this._call('debug_connect_ble');
+            if (r&&r.success) {
+                this._setConnected(true, r.port||'BLE');
+                this._setStatus('BLE 已连接', 'ok');
+                this._setDeviceStatus('BLE 已连接', 'ok');
+                await this.pollOnce();
+            } else {
+                const msg = '连接失败: '+((r&&r.error)||'未知');
+                this._setStatus(msg, 'err');
+                this._setDeviceStatus(msg, 'err');
+            }
+        } catch(e) {
+            this._setStatus('异常: '+e.message, 'err');
+            this._setDeviceStatus('异常: '+e.message, 'err');
+        }
+    },
+    _setConnected(on, text) {
+        this.connected = !!on;
+        const dot = document.getElementById('hud-conn-dot'); const tx = document.getElementById('hud-conn-text');
+        if (dot) dot.classList.toggle('on', !!on);
+        if (tx) tx.textContent = text || (on ? '已连接' : '未连接');
+        const bt = document.getElementById('hud-bt-rune');
+        if (bt) bt.style.opacity = on ? '1' : '.34';
+    },
+    _setStatus(t, lv) {
+        const el = document.getElementById('hud-status'); if (!el) return;
+        const p = {ok:'OK', warn:'WARN', err:'ERR'}[lv] || 'INFO';
+        el.innerHTML = `<span class="${lv||''}">${p}</span> ${t}`;
+    },
+    _setDeviceStatus(t, lv) {
+        const el = document.getElementById('hud-device-status'); if (!el) return;
+        const p = {ok:'OK', warn:'WAIT', err:'ERR'}[lv] || 'INFO';
+        el.innerHTML = `<span class="${lv||''}">${p}</span> ${t}`;
+    },
+    _setSolverSource(source, flag='--') {
+        this._text('hud-solver-source', source || '--');
+        this._text('hud-result-flag', String(flag ?? '--'));
+    },
+    _shotThreshold(value, fallback=1000) {
+        const n = Number(value);
+        return Number.isFinite(n) ? Math.max(0, n) : fallback;
+    },
+    _setFlowStep(name, state) {
+        const el = document.querySelector(`[data-flow-step="${name}"]`);
+        if (!el) return;
+        el.classList.remove('done', 'active', 'bad');
+        if (state) el.classList.add(state);
+    },
+    _renderFlow(p, shot=this._lastShotCall) {
+        const targetEl = document.getElementById('hud-target-type');
+        const targetText = targetEl ? targetEl.options[targetEl.selectedIndex]?.textContent.split('/')[0].trim() : '目标';
+        const thresholdText = shot && shot.enabled ? `${Math.round(shot.threshold)}J` : 'OFF';
+        this._text('hud-flow-setup', `${targetText || '目标'} / ${thresholdText}`);
+        this._text('hud-flow-range', `${this._fmtDistance(p.range_m).text}${this.autoRanging ? ' 扫描' : ' 锁定'}`);
+
+        const aim = this._lastAim || {};
+        const aimFault = aim.fault || '';
+        const aimReady = !aimFault && !!aim.active;
+        this._text('hud-flow-aim', aimFault || (aimReady ? '红点已给出' : '等待解算'));
+
+        const state = shot?.state || 'WAIT';
+        this._text('hud-flow-call', state === 'NO SHOT' ? 'NO SHOT / X' : state);
+        const summary = state === 'NO SHOT'
+            ? '低于最低能量，显示 X'
+            : (state === 'MARGINAL' ? '余量偏低，慎打' : (state === 'OFF' ? '最低能量关闭，仅显示能量' : '按红点保持射击'));
+        this._text('hud-flow-summary', summary);
+
+        this._setFlowStep('setup', 'done');
+        this._setFlowStep('range', this.autoRanging ? 'active' : 'done');
+        this._setFlowStep('aim', aimFault ? 'bad' : (aimReady ? 'done' : 'active'));
+        this._setFlowStep('call', state === 'NO SHOT' ? 'bad' : (state === 'MARGINAL' ? 'active' : 'done'));
+    },
+    _renderDeviceMeasurement(m) {
+        if (!m) return;
+        this._text('hud-dev-distance', `${Number(m.distance_m || 0).toFixed(2)} m`);
+        this._text('hud-dev-battery', typeof m.battery === 'undefined' ? '--' : `${m.battery} 格`);
+        this._text('hud-dev-windpx', `${m.wind_correction_px ?? '--'} px`);
+        this._text('hud-dev-pitchpx', `${m.pitch_correction_px ?? '--'} px`);
+        this._text('hud-dev-dropdist', typeof m.drop_distance_m === 'undefined' ? '-- m' : `${Number(m.drop_distance_m).toFixed(2)} m`);
+        this._text('hud-dev-vdrop', typeof m.vertical_drop_m === 'undefined' ? '-- m' : `${Number(m.vertical_drop_m).toFixed(2)} m`);
+    },
+
+    toggleRanging() { this.autoRanging ? this.stopRanging() : this.startRanging(); },
+    startRanging() {
+        this.autoRanging = true;
+        document.getElementById('hud-btn-ranging').textContent = 'STOP';
+        document.getElementById('hud-fov').classList.add('hud-scanning');
+        if (this.mode==='sim') {
+            let base = parseFloat(document.getElementById('hud-s-range').value) || 300;
+            this._simulateSingleRange(base);
+            this.rangingTimer = setInterval(()=>{
+                base += (Math.random()-0.5)*15;
+                base = Math.max(37, Math.min(2000, base));
+                this._simulateSingleRange(base);
+            }, 900);
+        } else {
+            this.rangingTimer = setInterval(()=>this.pollOnce(), 1500);
+            this.pollOnce();
+        }
+    },
+    _simulateSingleRange(base) {
+        document.getElementById('hud-s-range').value = Math.round(base);
+        this.onRangeSlide();
+    },
+    stopRanging() {
+        this.autoRanging = false;
+        if (this.rangingTimer) { clearInterval(this.rangingTimer); this.rangingTimer = null; }
+        document.getElementById('hud-fov').classList.remove('hud-scanning');
+        document.getElementById('hud-btn-ranging').textContent = this.mode==='sim' ? 'RANGE' : 'LISTEN';
+        this._renderFlow(this._collectParams(), this._lastShotCall);
+    },
+    async pollOnce() {
+        try {
+            await this.readDeviceSensor(false);
+            await this.listenMeasurementOnce(false);
+        } catch(e) {
+            this._setStatus('轮询异常: '+e.message, 'warn');
+            this._setDeviceStatus('轮询异常: '+e.message, 'warn');
+        }
+    },
+    async readDeviceSensor(showStatus=true) {
+        if (showStatus) this._setDeviceStatus('读取环境...', 'warn');
+        const sr = await this._call('scope_read_sensor');
+        if (sr&&sr.success) {
+            document.getElementById('hud-p-temp').value = Math.round(sr.sensor.temperature_c);
+            document.getElementById('hud-p-altitude').value = Math.round(sr.sensor.altitude_m);
+            document.getElementById('hud-p-humid').value = Math.round(sr.sensor.humidity_pct);
+            document.getElementById('hud-p-press').value = sr.sensor.pressure_pa;
+            document.getElementById('hud-hex-sensor').textContent = sr.rx || '-';
+            this._setDeviceStatus('环境已回填', 'ok');
+            this.updateHUD();
+            return sr;
+        }
+        const msg = (sr&&sr.error) || '读取环境失败';
+        this._setDeviceStatus(msg, 'err');
+        return sr;
+    },
+    async listenMeasurementOnce(showStatus=true) {
+        if (showStatus) this._setDeviceStatus('等待测距上报...', 'warn');
+        const mr = await this._call('scope_read_measurement', 2.0);
+        if (mr&&mr.success) {
+            document.getElementById('hud-s-range').value = Math.round(mr.measurement.distance_m);
+            if (typeof mr.measurement.battery !== 'undefined') this._batteryLevel = Math.max(1, Math.min(3, Number(mr.measurement.battery)||3));
+            document.getElementById('hud-hex-meas').textContent = mr.rx || '-';
+            this._renderDeviceMeasurement(mr.measurement);
+            this._setDeviceStatus('已捕获测距上报', 'ok');
+            this.onRangeSlide();
+            return mr;
+        }
+        const msg = (mr&&mr.error) || '未捕获测距上报';
+        this._setDeviceStatus(msg, 'warn');
+        return mr;
+    },
+    async solveOnDevice() {
+        const p = this._collectParams();
+        this._setDeviceStatus('发送板端解算...', 'warn');
+        try {
+            const r = await this._call('scope_ballistic_solve', p);
+            if (!(r&&r.success)) {
+                const msg = (r&&r.error) || '设备解算失败';
+                this._setDeviceStatus(msg, 'err');
+                this._setStatus(msg, 'err');
+                return r;
+            }
+            const o = r.result || {};
+            this._lastSolution = o;
+            this._renderSolutionDebug(o, 'impact');
+            this._renderHUDValues(p, o);
+            this._activateDiamond(p, o);
+            this._setSolverSource('DEVICE', o.result_flag ?? 1);
+            this._setDeviceStatus('设备解算已回填', 'ok');
+            this._setStatus('DEVICE 解算', 'ok');
+            if (r.tx || r.rx) {
+                document.getElementById('hud-hex-ballistic').textContent = `${r.tx ? 'TX: '+r.tx : ''}${r.tx && r.rx ? '\n' : ''}${r.rx ? 'RX: '+r.rx : ''}`;
+            }
+            return r;
+        } catch(e) {
+            this._setDeviceStatus('设备解算异常: '+e.message, 'err');
+            this._setStatus('设备解算异常: '+e.message, 'err');
+            return {success:false, error:e.message};
+        }
+    },
+    async solveLocalCoreNow() {
+        const p = this._collectParams();
+        this._setStatus('本地C解算...', 'warn');
+        const r = await this._call('scope_ballistic_solve_local', p);
+        if (r&&r.success) {
+            const o = r.result || {};
+            this._lastSolution = o;
+            this._renderSolutionDebug(o, 'aim-correction');
+            this._renderHUDValues(p, o);
+            this._activateDiamond(p, o);
+            this._setSolverSource('LOCAL-C', o.result_flag ?? 1);
+            this._setStatus(`LOCAL-C ${r.version || ''}`, 'ok');
+            if (r.runtime_dll) document.getElementById('hud-hex-ballistic').textContent = 'LOCAL-C: ' + r.runtime_dll;
+        } else {
+            const msg = (r&&r.error) || '本地C不可用';
+            this._setStatus(msg, 'err');
+            this._setDeviceStatus(msg, 'err');
+        }
+        return r;
+    },
+
+    onRangeSlide() {
+        const p = this._collectParams();
+        document.getElementById('hud-s-range-val').textContent = this._fmtDistance(p.range_m).text;
+        document.getElementById('hud-s-angle-val').textContent = Math.round(p.angle_deg)+' deg';
+        document.getElementById('hud-s-hwind-val').textContent = p.head_wind_ms.toFixed(1)+' m/s';
+        document.getElementById('hud-s-cwind-val').textContent = p.cross_wind_ms.toFixed(1)+' m/s';
+        this._renderTarget(p);
+        this.updateHUD();
+    },
+    onZoomSlide() {
+        const z = parseFloat(document.getElementById('hud-s-zoom').value || 10);
+        this._zoom = z;
+        document.getElementById('hud-s-zoom-val').textContent = z+'x';
+        this.updateHUD();
+    },
+    onParamChange() {
+        if (this._curProfile && this._profiles[this._curProfile]) {
+            this._profiles[this._curProfile] = this._collectProfile();
+            localStorage.setItem('scope_hud_profiles', JSON.stringify(this._profiles));
+        }
+        this.updateHUD();
+    },
+
+    toggleDrawer() { document.getElementById('hud-drawer').classList.toggle('collapsed'); },
+    toggleControls() { this.toggleDrawer(); },
+    switchTab(name) {
+        document.querySelectorAll('.hud-tab').forEach((t,i)=>{
+            const panels=['field','profile','hud','device','debug'];
+            t.classList.toggle('active', panels[i]===name);
+        });
+        document.querySelectorAll('.hud-tab-panel').forEach(p => p.classList.remove('active'));
+        const panel = document.getElementById('hud-panel-'+name);
+        if (panel) panel.classList.add('active');
+    },
+
+    _initPresets() {
+        const ammoSel = document.getElementById('hud-ammo-preset');
+        if (ammoSel && ammoSel.options.length <= 1) {
+            Object.entries(this._ammoPresets).forEach(([key,p]) => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = p.ammo;
+                ammoSel.appendChild(opt);
+            });
+        }
+    },
+    applyAmmoPreset(key) {
+        const p = this._ammoPresets[key];
+        if (!p) return;
+        const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+        set('hud-p-ammo', p.ammo);
+        set('hud-p-bc', p.bc);
+        set('hud-p-model', p.model);
+        set('hud-p-velocity', p.velocity_ms);
+        set('hud-p-bw', p.bullet_weight_g);
+        set('hud-p-zero', p.zero_range_m);
+        set('hud-p-sc', p.shotcall_j);
+        this.onParamChange();
+    },
+    onTargetChange() {
+        const typeEl = document.getElementById('hud-target-type');
+        const type = typeEl ? typeEl.value : 'deer';
+        const target = document.getElementById('hud-target-shape');
+        if (target) {
+            target.className = 'hud-target target-' + type;
+        }
+        this.onRangeSlide();
+    },
+    applyTargetPreset(type) {
+        const preset = this._targetPresets[type] || this._targetPresets.deer;
+        const typeEl = document.getElementById('hud-target-type');
+        const widthEl = document.getElementById('hud-target-width');
+        const rangeEl = document.getElementById('hud-s-range');
+        const shotEl = document.getElementById('hud-p-sc');
+        if (typeEl) typeEl.value = type;
+        if (widthEl) widthEl.value = preset.width_m;
+        if (rangeEl && preset.range_m) rangeEl.value = preset.range_m;
+        if (shotEl && typeof preset.shotcall_j !== 'undefined') shotEl.value = preset.shotcall_j;
+        this.onTargetChange();
+    },
+
+    _loadProfiles() {
+        try { this._profiles = JSON.parse(localStorage.getItem('scope_hud_profiles')||'{}'); } catch(e) { this._profiles = {}; }
+        if (!this._profiles.default) {
+            this._profiles.default = {ammo:'DA_556', bc:0.480, model:'G7', velocity_ms:850, bullet_weight_g:4.0, baseline_mm:20, zero_range_m:100, shotcall_j:1000};
+        }
+        this._curProfile = localStorage.getItem('scope_hud_cur_profile') || 'default';
+        if (!this._profiles[this._curProfile]) this._curProfile = 'default';
+        this._refreshProfileSelect();
+        this._applyProfileToUI();
+    },
+    _refreshProfileSelect() {
+        const sel = document.getElementById('hud-profile-select');
+        sel.innerHTML = '';
+        Object.keys(this._profiles).forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k; opt.textContent = this._profiles[k].ammo + ' / ' + (this._profiles[k].model||'G7');
+            if (k===this._curProfile) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    },
+    _applyProfileToUI() {
+        const p = this._profiles[this._curProfile]; if (!p) return;
+        document.getElementById('hud-p-ammo').value = p.ammo || 'DA_556';
+        document.getElementById('hud-p-bc').value = p.bc ?? 0.480;
+        document.getElementById('hud-p-model').value = p.model || 'G7';
+        document.getElementById('hud-p-velocity').value = p.velocity_ms || 850;
+        document.getElementById('hud-p-bw').value = p.bullet_weight_g ?? 4.0;
+        document.getElementById('hud-p-baseline').value = p.baseline_mm ?? 20;
+        document.getElementById('hud-p-zero').value = p.zero_range_m || 100;
+        document.getElementById('hud-p-sc').value = p.shotcall_j ?? 1000;
+        this._setProfileText(p);
+    },
+    _setProfileText(p) {
+        const text = `${p.ammo||'DA'} · ${p.model||'G7'}`;
+        const tag = document.getElementById('hud-profile-tag');
+        const chip = document.getElementById('hud-profile-chip');
+        if (tag) tag.textContent = text;
+        if (chip) chip.textContent = `${p.ammo||'DA'} / ${p.model||'G7'}`;
+    },
+    loadProfile() {
+        this._curProfile = document.getElementById('hud-profile-select').value;
+        localStorage.setItem('scope_hud_cur_profile', this._curProfile);
+        this._applyProfileToUI();
+        this.updateHUD();
+    },
+    saveProfile() {
+        this._profiles[this._curProfile] = this._collectProfile();
+        localStorage.setItem('scope_hud_profiles', JSON.stringify(this._profiles));
+        this._setStatus('已保存: '+this._curProfile, 'ok');
+        this._refreshProfileSelect();
+        this._setProfileText(this._profiles[this._curProfile]);
+    },
+    newProfile() {
+        const name = prompt('新 Profile 名:', 'custom_'+Date.now());
+        if (!name) return;
+        this._profiles[name] = {ammo:'NEW', bc:0.400, model:'G7', velocity_ms:800, bullet_weight_g:5.0, baseline_mm:20, zero_range_m:100, shotcall_j:1000};
+        this._curProfile = name;
+        localStorage.setItem('scope_hud_cur_profile', name);
+        this._refreshProfileSelect();
+        this._applyProfileToUI();
+        this.updateHUD();
+    },
+    delProfile() {
+        if (this._curProfile==='default') { alert('default 不能删除'); return; }
+        if (!confirm('删除 '+this._curProfile+' ?')) return;
+        delete this._profiles[this._curProfile];
+        this._curProfile = 'default';
+        localStorage.setItem('scope_hud_cur_profile', 'default');
+        localStorage.setItem('scope_hud_profiles', JSON.stringify(this._profiles));
+        this._refreshProfileSelect();
+        this._applyProfileToUI();
+        this.updateHUD();
+    },
+    exportProfile() {
+        const blob = new Blob([JSON.stringify(this._profiles[this._curProfile],null,2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = this._curProfile+'.json'; a.click();
+        URL.revokeObjectURL(url);
+    },
+    _collectProfile() {
+        const g = id => document.getElementById(id).value;
+        return {
+            ammo: g('hud-p-ammo'), bc: parseFloat(g('hud-p-bc'))||0.5,
+            model: g('hud-p-model')||'G1', velocity_ms: parseFloat(g('hud-p-velocity'))||500,
+            bullet_weight_g: parseFloat(g('hud-p-bw'))||4.0, baseline_mm: parseFloat(g('hud-p-baseline'))||0,
+            zero_range_m: parseFloat(g('hud-p-zero'))||100, shotcall_j: this._shotThreshold(g('hud-p-sc'), 1000),
+        };
+    },
+
+    _loadDisplayPrefs() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('scope_hud_display')||'{}');
+            this._display = Object.assign(this._display, saved);
+            this._display.zones = Object.assign({z1:true,z2:true,z3:true,z4:true,z5:true,z6:true,z7:true,z8:true,z9:true}, saved.zones||{});
+        } catch(e) {}
+    },
+    _saveDisplayPrefs() { localStorage.setItem('scope_hud_display', JSON.stringify(this._display)); },
+    _applyDisplayPrefs() {
+        Object.entries(this._display.zones).forEach(([z,on]) => {
+            const el = document.getElementById('hud-zone-'+z);
+            if (el) el.style.display = on ? '' : 'none';
+            const cb = document.querySelector(`#hud-zone-toggle-row input[data-zone="${z}"]`);
+            if (cb) { cb.checked = !!on; cb.closest('.hud-chk')?.classList.toggle('off', !on); }
+        });
+        const sw = document.querySelector('#hud-zone-toggle-row input[data-zone="swap"]');
+        if (sw) sw.checked = !!this._display.swapRangeWind;
+    },
+    setZoneVisible(zone, on) {
+        this._display.zones[zone] = !!on;
+        this._saveDisplayPrefs();
+        this._applyDisplayPrefs();
+    },
+    toggleRangeWindSwap(on) {
+        this._display.swapRangeWind = !!on;
+        this._saveDisplayPrefs();
+        this.updateHUD();
+    },
+
+    async reloadDLL() {
+        this._setStatus('重载中...', 'warn');
+        const r = await this._call('scope_ballistic_core_build');
+        if (r&&r.success) {
+            this._setStatus('DLL 重载成功', 'ok');
+            this._setSolverSource('LOCAL-C READY');
+            document.getElementById('hud-hex-ballistic').textContent = r.runtime_dll || (r.build && r.build.dll_path) || 'LOCAL-C READY';
+        } else this._setStatus('DLL 重载失败: '+((r&&r.error)||''), 'err');
+    },
+    _renderSolutionDebug(o, semantics='impact') {
+        if (!o) return;
+        // 外板协议返回落点；本地 C 返回瞄准修正。比较前统一换算为落点坐标。
+        const sign = semantics === 'aim-correction' ? -1 : 1;
+        const impactH = Number.isFinite(Number(o.h_offset_mm)) ? sign * Number(o.h_offset_mm) : null;
+        const impactV = Number.isFinite(Number(o.v_offset_mm)) ? sign * Number(o.v_offset_mm) : null;
+        document.getElementById('hud-r-h').textContent = impactH === null ? '-- mm' : `${impactH} mm`;
+        document.getElementById('hud-r-v').textContent = impactV === null ? '-- mm' : `${impactV} mm`;
+        document.getElementById('hud-r-xpx').textContent = (o.x_offset_px ?? '--')+' px';
+        document.getElementById('hud-r-ypx').textContent = (o.y_offset_px ?? '--')+' px';
+        document.getElementById('hud-result-contract').textContent = semantics === 'aim-correction'
+            ? '落点坐标：水平 +右 / -左，垂直 +上 / -下（LOCAL-C 瞄准修正已取反）'
+            : '落点坐标：水平 +右 / -左，垂直 +上 / -下';
+        document.getElementById('hud-r-time').textContent = Number(o.time_s||0).toFixed(3)+' s';
+        const vel = Number(o.final_velocity_ms||0);
+        document.getElementById('hud-r-vel').textContent = Number.isFinite(vel) && vel > 0 ? vel.toFixed(1)+' m/s' : '-- m/s';
+    },
+
+    updateHUD() {
+        const p = this._collectParams();
+        const sim = this._localBallisticSolve(p);
+        this._lastSolution = sim;
+        this._setProfileText({ammo:p.ammo, model:p.model});
+        this._renderTarget(p);
+        this._renderHUDValues(p, sim);
+        this._activateDiamond(p, sim);
+        this._renderFlow(p, this._lastShotCall);
+        this._renderLevel(p.angle_deg);
+        this._renderBattery(this._batteryLevel);
+
+        if (this._solveDebounce) clearTimeout(this._solveDebounce);
+        this._solveDebounce = setTimeout(()=>this._solveAndRender(p), 80);
+    },
+
+    _renderHUDValues(p, sol) {
+        const dist = this._fmtDistance(p.range_m);
+        const windDots = this._estimateWindDots(p, sol);
+        const temp = this._fmtTemp(p.temp_c);
+        const da = this._densityAltitude(p);
+        const daFmt = this._fmtDA(da);
+        const finalVel = Number(sol?.final_velocity_ms || this._estimateTerminalVelocity(p));
+        const energyJ = Number.isFinite(Number(sol?.energy_j)) && Number(sol.energy_j) > 0
+            ? Number(sol.energy_j)
+            : this._energy(p.bullet_weight_g, finalVel);
+        const vel = this._fmtVelocity(finalVel);
+        const energy = this._fmtEnergy(energyJ);
+
+        const primaryIsRange = !this._display.swapRangeWind;
+        document.getElementById('hud-z1-label').textContent = primaryIsRange ? 'RANGE' : 'WIND';
+        document.getElementById('hud-z2-label').textContent = primaryIsRange ? 'WIND' : 'RANGE';
+        document.getElementById('hud-v-dist').textContent = primaryIsRange ? dist.value : windDots.toFixed(1);
+        document.getElementById('hud-u-dist').textContent = primaryIsRange ? dist.unit : 'DOT';
+        document.getElementById('hud-v-wind').textContent = primaryIsRange ? windDots.toFixed(1) : dist.value;
+        document.getElementById('hud-u-wind').textContent = primaryIsRange ? 'DOT' : dist.unit;
+        document.getElementById('hud-v-temp').textContent = temp.value;
+        document.getElementById('hud-u-temp').textContent = temp.unit;
+        document.getElementById('hud-v-da').textContent = 'AUTO '+daFmt.text;
+        document.getElementById('hud-v-vel').textContent = vel.value;
+        document.getElementById('hud-u-vel').textContent = vel.unit;
+        document.getElementById('hud-v-energy').textContent = energy.value;
+        document.getElementById('hud-u-energy').textContent = energy.unit;
+
+        const threshold = Number.isFinite(Number(sol?.min_energy_j))
+            ? Number(sol.min_energy_j)
+            : this._shotThreshold(p.shotcall_j, 1000);
+        const energyZone = document.getElementById('hud-zone-z8');
+        if (energyZone) {
+            energyZone.style.color = threshold > 0 && energyJ < threshold ? '#ff241c' : (threshold > 0 && energyJ < threshold * 1.18 ? '#f59e0b' : '');
+        }
+        const shot = this._renderShotCall(p, energyJ, sol);
+        this._lastRender = {dist, windDots, temp, da, finalVel, energyJ, shot};
+    },
+
+    _densityAltitude(p) {
+        const isaT = 15 - 0.0065 * (p.altitude_m||0);
+        return (p.altitude_m||0) + 120 * (isaT - p.temp_c);
+    },
+    _energy(bw_g, vel) { return 0.5 * (bw_g/1000) * vel * vel; },
+    _airDensityRatio(p) {
+        const tempK = (Number(p.temp_c)||15) + 273.15;
+        const pressure = Number(p.pressure_pa)||101325;
+        const rho = pressure / (287.05 * tempK);
+        return Math.max(0.62, Math.min(1.25, rho / 1.225));
+    },
+    _bcEffective(p) {
+        const bc = Math.max(0.08, Number(p.bc)||0.3);
+        const model = String(p.model||'G1').toUpperCase();
+        const shape = model === 'G7' ? 0.5975 : 1.1275;
+        return bc / shape;
+    },
+    _flightAtRange(p, rangeM) {
+        const range = Math.max(1, Number(rangeM)||1);
+        const bcEff = this._bcEffective(p);
+        const rho = this._airDensityRatio(p);
+        const v0 = Math.max(120, Number(p.velocity_ms)||500);
+        const head = Number(p.head_wind_ms)||0;
+        const dragK = 0.00034 * rho * Math.max(0.78, Math.min(1.18, 1 + head / Math.max(250, v0)));
+        let x = 0, v = v0, t = 0;
+        while (x < range) {
+            const dx = Math.min(4, range - x);
+            const vMid = Math.max(80, v * Math.exp(-dragK * dx / (2 * bcEff)));
+            t += dx / vMid;
+            v = Math.max(80, v * Math.exp(-dragK * dx / bcEff));
+            x += dx;
+        }
+        return {time_s:t, velocity_ms:v};
+    },
+    _localBallisticSolve(p) {
+        const range = Math.max(1, Number(p.range_m)||1);
+        const zero = Math.max(25, Number(p.zero_range_m)||100);
+        const sight = Math.max(0, Number(p.baseline_mm)||0) / 1000;
+        const g = 9.80665;
+        const zeroFlight = this._flightAtRange(p, zero);
+        const shotFlight = this._flightAtRange(p, range);
+        const zeroAngle = (sight + 0.5 * g * zeroFlight.time_s * zeroFlight.time_s) / zero;
+        const angleCos = Math.cos((Number(p.angle_deg)||0) * Math.PI / 180);
+        const gravityDrop = 0.5 * g * shotFlight.time_s * shotFlight.time_s * Math.max(0.45, angleCos);
+        const dropM = Math.max(-1, gravityDrop - zeroAngle * range + sight);
+        const windFactor = 0.18 + Math.min(0.12, range / 9000);
+        const windM = -(Number(p.cross_wind_ms)||0) * shotFlight.time_s * windFactor;
+        const dropMil = dropM / range * 1000;
+        const windMil = windM / range * 1000;
+        const angularPerPx = Math.max(0.00002, (Number(p.pixel_um)||12) / 1000 / Math.max(1, Number(p.focal_mm)||50));
+        const energyJ = this._energy(p.bullet_weight_g, shotFlight.velocity_ms);
+        const minEnergy = this._shotThreshold(p.shotcall_j, 1000);
+        const margin = minEnergy > 0 ? ((energyJ - minEnergy) / minEnergy) * 100 : 0;
+        const shotStatus = minEnergy <= 0 ? 4 : (energyJ < minEnergy ? 3 : (margin < 18 ? 2 : 1));
+        const zoom = Math.max(4, Math.min(20, Number(p.zoom_x || this._zoom) || 10));
+        const reticleRawRow = Math.abs(dropMil) * (zoom / 10) / 1.28;
+        const hudFault = range > 1500 ? 1 : (reticleRawRow > 16.28 ? 2 : 0);
+        const reticleCol = Math.max(0, Math.min(6, Math.round(Math.abs(windMil))));
+        const reticleSide = windMil < 0 ? -1 : (windMil > 0 ? 1 : 0);
+        return {
+            result_flag: 1,
+            h_offset_mm: Math.round(windM * 1000),
+            v_offset_mm: Math.round(dropM * 1000),
+            x_offset_px: Math.round((windMil / 1000) / angularPerPx),
+            y_offset_px: Math.round((dropMil / 1000) / angularPerPx),
+            time_s: shotFlight.time_s,
+            final_velocity_ms: shotFlight.velocity_ms,
+            energy_j: energyJ,
+            min_energy_j: minEnergy,
+            shot_margin_pct: margin,
+            shot_status: shotStatus,
+            hud_fault: hudFault,
+            show_x: shotStatus === 3 || hudFault === 1,
+            show_aim_dot: hudFault === 0,
+            can_shoot: hudFault === 0 && shotStatus !== 3,
+            reticle_raw_row: reticleRawRow,
+            reticle_row: Math.max(0, Math.min(16, Math.round(reticleRawRow))),
+            reticle_col: reticleCol,
+            reticle_side: reticleSide,
+            drop_mil: dropMil,
+            windage_mil: windMil,
+            wind_dots: Math.max(0, Math.min(9.9, Math.abs(windMil))),
+            model: 'local-3dof-sim',
+        };
+    },
+    _estimateTerminalVelocity(p) {
+        return this._flightAtRange(p, p.range_m).velocity_ms;
+    },
+    _estimateWindDots(p, sol) {
+        if (sol && Number.isFinite(Number(sol.wind_dots))) return Math.max(0, Math.min(9.9, Number(sol.wind_dots)));
+        if (sol && Number.isFinite(Number(sol.windage_mil))) return Math.max(0, Math.min(9.9, Math.abs(Number(sol.windage_mil))));
+        const cw = Math.abs(Number(p.cross_wind_ms)||0);
+        return Math.max(0, Math.min(9.9, cw * p.range_m / 520));
+    },
+    _renderTarget(p) {
+        const target = document.getElementById('hud-target-shape');
+        if (!target) return;
+        const type = p.target_type || 'deer';
+        const pose = p.target_pose || 'broadside';
+        const width = Math.max(0.2, Number(p.target_width_m)||1.25);
+        const range = Math.max(20, Number(p.range_m)||300);
+        const zoom = Math.max(4, Math.min(20, Number(this._zoom)||10));
+        const poseScale = pose === 'frontal' ? 0.44 : (pose === 'quartering' ? 0.72 : 1);
+        const angular = width / range;
+        const scale = Math.max(0.18, Math.min(1.35, angular * zoom * 34 * poseScale));
+        target.className = 'hud-target target-' + type;
+        target.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(3)})`;
+        target.style.opacity = range > 900 ? '.18' : (range > 500 ? '.22' : '.29');
+        target.style.left = (50 + Math.max(-8, Math.min(8, (Number(p.cross_wind_ms)||0) * 0.22))).toFixed(2) + '%';
+        target.style.top = (57 + Math.max(-6, Math.min(6, (Number(p.angle_deg)||0) * -0.05))).toFixed(2) + '%';
+    },
+
+    _collectParams() {
+        const g = id => { const el = document.getElementById(id); return el ? el.value : 0; };
+        const pf = this._profiles[this._curProfile] || {};
+        return {
+            ammo: g('hud-p-ammo'),
+            bc: parseFloat(g('hud-p-bc')) || pf.bc || 0.5,
+            model: g('hud-p-model') || 'G1',
+            velocity_ms: parseFloat(g('hud-p-velocity')) || 500,
+            bullet_weight_g: parseFloat(g('hud-p-bw')) || 4.0,
+            baseline_mm: parseFloat(g('hud-p-baseline')) || 0,
+            zero_range_m: parseFloat(g('hud-p-zero')) || 100,
+            altitude_m: parseFloat(g('hud-p-altitude')) || 0,
+            temp_c: parseFloat(g('hud-p-temp')) || 15,
+            humidity_pct: parseFloat(g('hud-p-humid')) || 50,
+            pressure_pa: parseFloat(g('hud-p-press')) || 101325,
+            head_wind_ms: parseFloat(g('hud-s-hwind')) || 0,
+            cross_wind_ms: parseFloat(g('hud-s-cwind')) || 0,
+            angle_deg: parseFloat(g('hud-s-angle')) || 0,
+            range_m: parseFloat(g('hud-s-range')) || 100,
+            target_type: g('hud-target-type') || 'deer',
+            target_width_m: parseFloat(g('hud-target-width')) || 1.25,
+            target_pose: g('hud-target-pose') || 'broadside',
+            shotcall_j: this._shotThreshold(g('hud-p-sc'), 1000),
+            zoom_x: Number(this._zoom) || parseFloat(g('hud-s-zoom')) || 10,
+            reticle_min_range_m: 100,
+            reticle_max_range_m: 1500,
+            reticle_mil_per_row_at_10x: 1.28,
+            reticle_rows: 17,
+            reticle_max_wind_cols: 6,
+            focal_mm: parseFloat(g('hud-p-focal')) || 50,
+            pixel_um: parseFloat(g('hud-p-pixel')) || 12,
+            det_w: parseInt(g('hud-p-detw')) || 640,
+            det_h: parseInt(g('hud-p-deth')) || 480,
+            disp_w: parseInt(g('hud-p-dispw')) || 1024,
+            disp_h: parseInt(g('hud-p-disp')) || 600,
+        };
+    },
+
+    async _solveAndRender(p) {
+        try {
+            const r = await this._call('scope_ballistic_solve_local', p);
+            if (!r||!r.success) {
+                const sim = this._localBallisticSolve(p);
+                this._lastSolution = sim;
+            this._renderSolutionDebug(sim, 'impact');
+            this._renderHUDValues(p, sim);
+            this._activateDiamond(p, sim);
+            this._renderFlow(p, this._lastShotCall);
+            this._setSolverSource('SIM-JS', sim.result_flag ?? 1);
+            this._setStatus('SIM 3DoF 本地仿真', 'ok');
+            return;
+            }
+            const o = r.result || {};
+            this._lastSolution = o;
+            this._renderSolutionDebug(o, 'aim-correction');
+            const fvel = Number(o.final_velocity_ms||0);
+            this._renderHUDValues(p, o);
+            this._activateDiamond(p, o);
+            this._renderFlow(p, this._lastShotCall);
+            const energy = Number.isFinite(Number(o.energy_j)) && Number(o.energy_j) > 0
+                ? Number(o.energy_j)
+                : this._energy(p.bullet_weight_g, fvel || this._estimateTerminalVelocity(p));
+            this._setSolverSource('LOCAL-C', o.result_flag ?? 1);
+            this._setStatus(`LOCAL-C ${Math.round(p.range_m)}m E=${Math.round(energy)}J`, 'ok');
+            if (r.runtime_dll) document.getElementById('hud-hex-ballistic').textContent = 'LOCAL-C: ' + r.runtime_dll;
+        } catch(e) { this._setStatus('解算异常: '+e.message, 'err'); }
+    },
+
+    _shotStatusText(status, fallback) {
+        const n = Number(status);
+        if (n === 1) return 'VALID';
+        if (n === 2) return 'MARGINAL';
+        if (n === 3) return 'NO SHOT';
+        if (n === 4) return 'OFF';
+        if (n === 0) return 'WAIT';
+        return fallback || 'WAIT';
+    },
+
+    _renderShotCall(p, energy, sol=null) {
+        const xEl = document.getElementById('hud-shotcall-x');
+        const energyNum = Number(energy);
+        const hasEnergy = Number.isFinite(energyNum) && energyNum > 0;
+        const threshold = Number.isFinite(Number(sol?.min_energy_j)) ? Number(sol.min_energy_j) : this._shotThreshold(p.shotcall_j, 1000);
+        const enabled = threshold > 0;
+        const lowEnergy = typeof sol?.show_x === 'boolean' ? sol.show_x : (enabled && hasEnergy && energyNum < threshold);
+        const margin = Number.isFinite(Number(sol?.shot_margin_pct))
+            ? Number(sol.shot_margin_pct)
+            : (enabled && hasEnergy ? ((energyNum - threshold) / threshold) * 100 : Infinity);
+        if (xEl) xEl.classList.toggle('show', lowEnergy);
+        const panel = document.getElementById('hud-shot-panel');
+        const state = document.getElementById('hud-shot-state');
+        const energyEl = document.getElementById('hud-shot-energy');
+        const thresholdEl = document.getElementById('hud-shot-threshold');
+        const marginEl = document.getElementById('hud-shot-margin');
+        const fallbackState = !hasEnergy ? 'WAIT' : (!enabled ? 'OFF' : (lowEnergy ? 'NO SHOT' : (margin < 18 ? 'MARGINAL' : 'VALID')));
+        const stateText = this._shotStatusText(sol?.shot_status, fallbackState);
+        this._lastShotCall = {enabled, threshold, energy:energyNum, lowEnergy, margin, state:stateText};
+        if (!panel || !state) return this._lastShotCall;
+        panel.classList.toggle('bad', lowEnergy);
+        panel.classList.toggle('warn', enabled && !lowEnergy && margin < 18);
+        state.textContent = stateText;
+        if (energyEl) energyEl.textContent = hasEnergy ? `${Math.round(energyNum)} J` : '-- J';
+        if (thresholdEl) thresholdEl.textContent = enabled ? `${Math.round(threshold)} J` : 'OFF';
+        if (marginEl) marginEl.textContent = enabled && hasEnergy ? `${margin >= 0 ? '+' : ''}${Math.round(margin)}%` : '--';
+        this._renderFlow(p, this._lastShotCall);
+        return this._lastShotCall;
+    },
+
+    _buildDiamond() {
+        const host = document.getElementById('hud-diamond-grid');
+        if (!host) return;
+        host.innerHTML = '';
+        this._dots = [];
+        const rowCounts = [1,2,3,4,5,6,6,6,6,6,6,6,6,6,6,6,6];
+        const innerGap = 8.8;
+        const step = 7.05;
+        rowCounts.forEach((count, row) => {
+            const y = 3 + row * (94 / (rowCounts.length - 1));
+            const addDot = (x, side, col, type='side') => {
+                const dot = document.createElement('div');
+                dot.className = type === 'spare' ? 'diamond-dot spare' : 'diamond-dot';
+                dot.innerHTML = '<span class="dot-core"></span>';
+                dot.style.left = x.toFixed(3) + '%';
+                dot.style.top = y.toFixed(3) + '%';
+                host.appendChild(dot);
+                this._dots.push({el:dot,row,col,side,x,y,type,axis:false,count});
+            };
+
+            for (let col=0; col<count; col++) {
+                const dx = innerGap + col * step;
+                addDot(50 - dx, 'L', col);
+                addDot(50 + dx, 'R', col);
+            }
+        });
+
+        [3, 50, 97].forEach((y, i) => {
+            const dot = document.createElement('div');
+            dot.className = 'diamond-dot spare';
+            dot.innerHTML = '<span class="dot-core"></span>';
+            dot.style.left = '50%';
+            dot.style.top = y + '%';
+            host.appendChild(dot);
+            this._dots.push({el:dot,row:i,col:0,side:'C',x:50,y,type:'spare',axis:true,count:1});
+        });
+
+        host.dataset.count = String(this._dots.length);
+    },
+
+    _aimMilFromSolution(p, sol) {
+        const range = Math.max(1, Number(p?.range_m)||1);
+        let elevation = Number(sol?.elevation_mil);
+        if (!Number.isFinite(elevation)) elevation = Number(sol?.drop_mil);
+        if (!Number.isFinite(elevation) && Number.isFinite(Number(sol?.v_offset_mm))) {
+            elevation = Number(sol.v_offset_mm) / range;
+        }
+        if (!Number.isFinite(elevation) && Number.isFinite(Number(sol?.y_offset_px))) {
+            const radPerPx = Math.max(0.00002, (Number(p.pixel_um)||12) / 1000 / Math.max(1, Number(p.focal_mm)||50));
+            elevation = Math.abs(Number(sol.y_offset_px)) * radPerPx * 1000;
+        }
+        let windage = Number(sol?.windage_mil);
+        if (!Number.isFinite(windage) && Number.isFinite(Number(sol?.h_offset_mm))) {
+            windage = Number(sol.h_offset_mm) / range;
+        }
+        if (!Number.isFinite(windage) && Number.isFinite(Number(sol?.x_offset_px))) {
+            const radPerPx = Math.max(0.00002, (Number(p.pixel_um)||12) / 1000 / Math.max(1, Number(p.focal_mm)||50));
+            windage = Number(sol.x_offset_px) * radPerPx * 1000;
+        }
+        return {
+            elevation: Math.max(0, Math.abs(Number(elevation)||0)),
+            windage: Number(windage)||0,
+        };
+    },
+
+    _activateDiamond(p, sol) {
+        if (!this._dots.length) return;
+        this._dots.forEach(d => d.el.classList.remove('lit','lit-multi'));
+        const aim = document.getElementById('hud-aim-dot');
+        const tag = document.getElementById('hud-hold-tag');
+        if (aim) aim.classList.remove('show');
+        if (tag) tag.classList.remove('show');
+
+        const fault = document.getElementById('hud-fault-text');
+        const setFault = text => {
+            if (!fault) return;
+            fault.textContent = text || '';
+            fault.classList.toggle('show', !!text);
+        };
+
+        const range = Number(p?.range_m)||0;
+        const minR = 100, maxR = 1500;
+        const faultMap = {1:'TOO FAR', 2:'ZOOM OUT', 3:'PARAM'};
+        const cFault = Number(sol?.hud_fault);
+        if (Number.isFinite(cFault) && cFault > 0) {
+            const text = faultMap[cFault] || 'FAULT';
+            setFault(text);
+            this._lastAim = { fault:text, range, source:'C', hud_fault:cFault };
+            return;
+        }
+        if (!Number.isFinite(cFault) && range > maxR) {
+            setFault('TOO FAR');
+            this._lastAim = { fault:'TOO FAR', range };
+            return;
+        }
+
+        const aimMil = this._aimMilFromSolution(p, sol);
+        const sideDots = this._dots.filter(d => d.type === 'side');
+        const rows = Math.max(...sideDots.map(d => d.row)) + 1;
+        const zoom = Math.max(4, Math.min(20, Number(this._zoom) || 10));
+        const milPerRowAt10x = 1.28;
+        const cRawRow = Number(sol?.reticle_raw_row);
+        const rawRow = Number.isFinite(cRawRow) ? cRawRow : (aimMil.elevation * (zoom / 10) / milPerRowAt10x);
+        if (!Number.isFinite(cFault) && rawRow > rows - 1 + 0.28) {
+            setFault('ZOOM OUT');
+            this._lastAim = { fault:'ZOOM OUT', range, zoom, aimMil };
+            return;
+        }
+
+        setFault('');
+        const cRow = Number(sol?.reticle_row);
+        const cCol = Number(sol?.reticle_col);
+        const row = Math.max(0, Math.min(rows - 1, Number.isFinite(cRow) ? Math.round(cRow) : Math.round(rawRow)));
+        const windHold = Math.max(0, Math.min(6, Number.isFinite(cCol) ? Math.round(cCol) : Math.round(Math.abs(aimMil.windage))));
+        const rowSides = sideDots.filter(d => d.row === row);
+        let active;
+        if (windHold <= 0) {
+            const y = 3 + row * (94 / (rows - 1));
+            active = {row, x:50, y, side:'C', axis:true, type:'electronic'};
+        } else {
+            const cSide = Number(sol?.reticle_side);
+            const side = Number.isFinite(cSide) && cSide !== 0 ? (cSide < 0 ? 'L' : 'R') : (aimMil.windage < 0 ? 'L' : 'R');
+            const sideRow = rowSides.filter(d => d.side === side);
+            const col = Math.min(windHold - 1, Math.max(0, sideRow.length - 1));
+            active = sideRow.find(d => d.col === col) || sideRow[sideRow.length - 1];
+        }
+        if (!active) active = rowSides[0] || sideDots[Math.floor(sideDots.length/2)];
+        if (aim) {
+            const cX = Number(sol?.reticle_x_pct);
+            const cY = Number(sol?.reticle_y_pct);
+            const left = Number.isFinite(cX) ? cX : (50 + (active.x - 50) * 0.38);
+            const top = Number.isFinite(cY) ? cY : (52 + active.y * 0.385);
+            aim.style.left = left.toFixed(2) + '%';
+            aim.style.top = top.toFixed(2) + '%';
+            aim.classList.add('show');
+        }
+        this._lastAim = { fault:'', range, zoom, aimMil, row, rawRow, active, windHold, source:Number.isFinite(cRawRow)?'C':'JS' };
+    },
+
+    _renderLevel(angle) {
+        const ptr = document.getElementById('hud-level-pointer');
+        if (!ptr) return;
+        const x = Math.max(-42, Math.min(42, angle * 1.8));
+        ptr.style.left = `calc(50% + ${x}px)`;
+    },
+    _renderBattery(level) {
+        const bars = document.querySelectorAll('#hud-batt-icon .hud-batt-bar');
+        bars.forEach((b,i)=>b.classList.toggle('empty', i >= level));
+    },
+
+    _fmtDistance(m) {
+        if (this.units==='imperial') {
+            const v = Math.round(m * 1.09361);
+            return {value:String(v), unit:'Y', text:v+' yd'};
+        }
+        const v = Math.round(m);
+        return {value:String(v), unit:'M', text:v+' m'};
+    },
+    _fmtTemp(c) {
+        if (this.units==='imperial') return {value:String(Math.round(c*1.8+32)), unit:'F'};
+        return {value:String(Math.round(c)), unit:'C'};
+    },
+    _fmtDA(m) {
+        if (this.units==='imperial') {
+            const v = Math.round(m * 3.28084);
+            return {value:String(v), unit:'FT', text:v+'ft'};
+        }
+        const v = Math.round(m);
+        return {value:String(v), unit:'M', text:v+'m'};
+    },
+    _fmtVelocity(ms) {
+        if (this.units==='imperial') return {value:String(Math.round(ms*3.28084)), unit:'fps'};
+        return {value:String(Math.round(ms)), unit:'m/s'};
+    },
+    _fmtEnergy(j) {
+        if (this.units==='imperial') return {value:String(Math.round(j*0.737562)), unit:'ftlb'};
+        return {value:String(Math.round(j)), unit:'J'};
+    },
+
+    resetDefaults() {
+        const d = {
+            'hud-p-ammo':'DA_556','hud-p-bc':'0.480','hud-p-model':'G7','hud-p-velocity':'850',
+            'hud-p-bw':'4.0','hud-p-baseline':'20','hud-p-zero':'100','hud-p-sc':'1000',
+            'hud-p-altitude':'200','hud-p-temp':'25','hud-p-humid':'50','hud-p-press':'101325',
+            'hud-s-hwind':'0','hud-s-cwind':'0','hud-s-angle':'0','hud-s-range':'300','hud-s-zoom':'10',
+            'hud-target-type':'deer','hud-target-width':'1.25','hud-target-pose':'broadside','hud-ammo-preset':'',
+            'hud-p-focal':'50','hud-p-pixel':'12','hud-p-detw':'640','hud-p-deth':'480',
+            'hud-p-dispw':'1024','hud-p-disp':'600',
+        };
+        Object.entries(d).forEach(([id,v])=>{ const el=document.getElementById(id); if(el) el.value=v; });
+        this._lastSolution = null;
+        this._batteryLevel = 3;
+        this.onTargetChange();
+        this.onZoomSlide();
+        this.onRangeSlide();
+    },
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => window.ScopeHUD.init(), { once:true });
+} else {
+    window.ScopeHUD.init();
+}
+</script>

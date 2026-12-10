@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/style.css">
+<style>body{font:13px monospace;background:#111;color:#0f0;padding:10px}#host{display:none}</style>
+</head><body>
+<div id="log">booting editor integration test...</div>
+<div id="host"></div>
+<script src="/js/api.js"></script>
+<script src="/js/device_config_manager.js"></script>
+<script src="/js/lcd_runtime.js"></script>
+<script src="/js/pixel_mask.js"></script>
+<script src="/js/pages/lcd_segment_editor.js"></script>
+<script>
+const out = [];
+const log = (m) => { out.push(m); document.getElementById('log').innerHTML = out.join('<br>'); };
+const pm = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576)+'MB' : 'n/a';
+window.onerror = (m, s, l, c, e) => { log('❌ JS错误: ' + m + ' @' + l); };
+
+(async () => {
+  try {
+    // 把编辑器页面 HTML 注入宿主
+    const r = await fetch('/pages/lcd_segment_editor.html');
+    document.getElementById('host').innerHTML = await r.text();
+    log('页面HTML注入完成, 堆=' + pm());
+
+    await SegmentEditor.init();
+    log('init 完成, 元素=' + SegmentEditor.state.elements.length + ', 堆=' + pm());
+
+    let px = 0, segs = 0;
+    for (const e of SegmentEditor.state.elements) for (const s of e.segments) if (s.pixelMask && s.pixelMask.size) { px += s.pixelMask.size; segs++; }
+    log('mask: ' + segs + ' 段 / ' + px + ' 像素, 堆=' + pm());
+
+    const cv = document.getElementById('seg-lcd-canvas');
+    if (cv) { cv.style.width = '900px'; cv.style.height = '700px'; SegmentEditor.resizeCanvas(); }
+
+    // 渲染性能
+    let t = performance.now();
+    const N = 40;
+    for (let i = 0; i < N; i++) SegmentEditor.render();
+    log('render() 平均 ' + ((performance.now()-t)/N).toFixed(2) + ' ms/帧, 堆=' + pm());
+
+    // 标签模式全开(原来最卡的)
+    SegmentEditor.state.labelMode = 'all';
+    t = performance.now();
+    for (let i = 0; i < N; i++) SegmentEditor.render();
+    log('render(全部标签) 平均 ' + ((performance.now()-t)/N).toFixed(2) + ' ms/帧');
+
+    // 选中一个段(触发 overlay 重建)
+    t = performance.now();
+    SegmentEditor.state.selectedElement = SegmentEditor.state.elements[0].id;
+    SegmentEditor.state.selectedSegment = SegmentEditor.state.elements[0].segments[0].name;
+    SegmentEditor.render();
+    log('切换选中(重建overlay) ' + Math.round(performance.now()-t) + ' ms');
+
+    // 重叠检测
+    t = performance.now();
+    const ov = SegmentEditor.checkPixelOverlap(SegmentEditor.state.selectedElement, SegmentEditor.state.selectedSegment);
+    log('重叠检测 ' + Math.round(performance.now()-t) + ' ms, 结果 ' + (ov ? ov.length : 0) + ' 个');
+    log('✅ DONE 堆=' + pm());
+  } catch (err) {
+    log('❌ 异常: ' + err.message + ' | ' + (err.stack||'').split('\n')[1]);
+  }
+})();
+</script>
+</body></html>

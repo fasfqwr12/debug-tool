@@ -1,0 +1,138 @@
+/* 浅色企业现代主题 - Light Enterprise Theme */
+:root {
+    /* 背景色 */
+    --bg-dark: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-hover: #f1f5f9;
+    --border: #e2e8f0;
+    
+    /* 文字色 */
+    --text: #1e293b;
+    --text-dim: #64748b;
+    
+    /* 强调色 */
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    
+    /* 状态色 */
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --error: #dc2626;
+    --error-light: #fee2e2;
+    
+    /* 阴影 */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+
+/* 覆盖深色主题特定样式 */
+body {
+    background: var(--bg-dark);
+    color: var(--text);
+}
+
+.status-bar {
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.tab-bar {
+    background: var(--bg-card);
+}
+
+.tab:hover {
+    background: var(--bg-hover);
+}
+
+.card {
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.step {
+    background: var(--bg-dark);
+}
+
+.step.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+}
+
+.step.done {
+    background: var(--success-light);
+    border-color: var(--success);
+}
+
+.step.error {
+    background: var(--error-light);
+    border-color: var(--error);
+}
+
+.btn-outline {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    background: var(--bg-hover);
+}
+
+.log-bar {
+    background: var(--bg-card);
+    box-shadow: 0 -1px 3px rgba(0,0,0,0.05);
+}
+
+.log-panel {
+    background: var(--bg-card);
+}
+
+.modal-content {
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+}
+
+.overlay-title {
+    color: var(--text);
+}
+
+.alert-bar {
+    background: var(--error-light);
+}
+
+.chart-wrap {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+}
+
+.status-item {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+}
+
+.device-select select {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.step-input {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* 内光路调试弹窗浅色适配 */
+.adjust-visual svg text {
+    fill: var(--text-dim) !important;
+}
+
+.adjust-log {
+    background: var(--bg-dark);
+    border-color: var(--border);
+}

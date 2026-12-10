@@ -1,0 +1,114 @@
+{
+  "version": "1.0",
+  "actions": [
+    {
+      "id": "ACT_KEY_SHOT_SHORT",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按测量键：单次测距"
+    },
+    {
+      "id": "ACT_KEY_SHOT_LONG08",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "LONG08",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "长按0.8s：旗杆寻览"
+    },
+    {
+      "id": "ACT_KEY_SHOT_LONG2S",
+      "src": "KEY",
+      "key": "SHOT",
+      "edge": "LONG2S",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "长按2s：开关机"
+    },
+    {
+      "id": "ACT_KEY_MODE_SHORT",
+      "src": "KEY",
+      "key": "MODE",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按模式键"
+    },
+    {
+      "id": "ACT_KEY_MODE_LONG2S",
+      "src": "KEY",
+      "key": "MODE",
+      "edge": "LONG2S",
+      "cond": "IDLE_ONLY",
+      "emit": [],
+      "note": "长按2s：进出设置（仅空闲）"
+    },
+    {
+      "id": "ACT_KEY_SLOPE_SHORT",
+      "src": "KEY",
+      "key": "SLOPE",
+      "edge": "SHORT",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "短按坡度开关"
+    },
+    {
+      "id": "ACT_DIP_CHANGE",
+      "src": "DIP",
+      "key": "PB8",
+      "edge": "CHANGE",
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "拨码开关变化"
+    },
+    {
+      "id": "ACT_BAT_LOW",
+      "src": "BAT",
+      "level_max": 1,
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_BAT_WARN"
+      ],
+      "note": "电量<=1格"
+    },
+    {
+      "id": "ACT_MEAS_OK",
+      "src": "MEAS",
+      "result": "OK",
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_SHOW_RESULT"
+      ],
+      "note": "测距成功"
+    },
+    {
+      "id": "ACT_MEAS_FAIL",
+      "src": "MEAS",
+      "result": "FAIL",
+      "cond": "ALWAYS",
+      "emit": [
+        "EVT_MEAS_FAIL"
+      ],
+      "note": "测距失败"
+    },
+    {
+      "id": "ACT_TIMER_500MS",
+      "src": "TIMER",
+      "ms": 500,
+      "cond": "ALWAYS",
+      "emit": [],
+      "note": "开机自检500ms"
+    },
+    {
+      "id": "ACT_TIMER_8S",
+      "src": "TIMER",
+      "ms": 8000,
+      "cond": "IDLE_ONLY",
+      "emit": [],
+      "note": "无操作8s关机"
+    }
+  ]
+}

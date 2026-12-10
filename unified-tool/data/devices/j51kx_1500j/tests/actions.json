@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "actions": {
+    "K1短按": { "cmd": "key_measure", "category": "按键", "description": "Measure 键短按（单次测量）" },
+    "K1长按": { "cmd": "key_measure_long", "category": "按键", "description": "Measure 键长按 >0.5s（Pin Seek 扫旗）" },
+    "K2短按": { "cmd": "key_mode", "category": "按键", "description": "Mode 键短按（切换模式/参数）" },
+    "K2长按": { "cmd": "key_mode_long", "category": "按键", "description": "Mode 键长按 >2s（进入/保存设置）" },
+    "模拟测距成功": { "cmd": "sim_ok", "params": ["distance", "signal"], "category": "模拟", "description": "模拟测距成功" },
+    "模拟测距失败": { "cmd": "sim_err", "params": ["error"], "category": "模拟", "description": "模拟测距失败（不振动不显示读数，3 秒返回）" },
+    "模拟FlagLock": { "cmd": "sim_flag_lock", "params": ["distance"], "category": "模拟", "description": "模拟 Flag Lock（振动两次+分划板闪两次）" }
+  },
+  "expects": {
+    "top_line": { "type": "number", "tolerance": 1, "description": "上排显示（直线距离/两点间距离）" },
+    "bot_line": { "type": "number", "tolerance": 1, "description": "下排显示（坡度距离/球距离/旗距离）" },
+    "slope_pct": { "type": "number", "tolerance": 1, "description": "坡度百分比" },
+    "unit": { "type": "enum", "options": ["Y", "M"], "description": "测量单位" },
+    "battery": { "type": "enum", "options": ["EMPTY", "ONE", "TWO", "THREE"], "description": "电池电量" },
+    "charging": { "type": "enum", "options": ["ON", "OFF"], "description": "充电状态（闪电图标）" },
+    "reticle": { "type": "enum", "options": ["ON", "OFF"], "description": "分划板" },
+    "slope_icon": { "type": "enum", "options": ["ON", "OFF"], "description": "坡度图标（坡度开关）" },
+    "mode2_ball": { "type": "number", "tolerance": 1, "description": "Mode2 球距离" },
+    "mode2_pin": { "type": "number", "tolerance": 1, "description": "Mode2 旗距离" },
+    "mode2_ball_to_pin": { "type": "number", "tolerance": 1, "description": "Mode2 两点间距离" }
+  },
+  "templates": {}
+}

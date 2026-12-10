@@ -1,0 +1,241 @@
+[32m11:23:50[0m | [1mINFO    [0m | [36mcore.memory_manager[0m - [1m内存管理器初始化完成[0m
+[32m11:23:50[0m | [1mINFO    [0m | [36mcore.serial_manager[0m - [1mSerialManager 初始化[0m
+[32m11:23:50[0m | [1mINFO    [0m | [36mcore.device_tracker[0m - [1mDeviceTracker 初始化完成: E:\phase1\debug_toll\unified-tool\data\device_tracker.db[0m
+[32m11:23:50[0m | [1mINFO    [0m | [36mcore.data_manager[0m - [1m数据库初始化完成: E:\phase1\debug_toll\unified-tool\runtime\data\test_records.db[0m
+[32m11:23:50[0m | [1mINFO    [0m | [36mcore.data_manager[0m - [1mDataManager 初始化完成[0m
+[32m11:23:51[0m | [1mINFO    [0m | [36mcore.simulation_manager[0m - [1mSimulationManager 初始化完成[0m
+
+[1;33m📢 Tips:[0m QFluentWidgets Pro is now released. Click [1;96mhttps://qfluentwidgets.com/pages/pro[0m to learn more about it.
+
+
+## test_start_accuracy ('self', 'params', 'ctrl') ('开始精度测试', False, '测试正在进行中', ('success', 'message'), 'is_alive', None, '上一次测试正在停止中，请稍后再试', '滑台未连接', True, ('target', 'args', 'daemon'), 'info', '滑台基础测试已启动', 'slipway_event', 'test_start', 'accuracy', ('topic', 'action', 'mode'), '测试已开始')
+2277           0 RESUME                   0
+
+2279           2 LOAD_FAST                0 (self)
+               4 LOAD_ATTR                0 (_test_running)
+              24 POP_JUMP_IF_FALSE        5 (to 36)
+
+2280          26 LOAD_CONST               1 (False)
+              28 LOAD_CONST               2 ('测试正在进行中')
+              30 LOAD_CONST               3 (('success', 'message'))
+              32 BUILD_CONST_KEY_MAP      2
+              34 RETURN_VALUE
+
+2282     >>   36 LOAD_FAST                0 (self)
+              38 LOAD_ATTR                2 (_test_thread)
+              58 POP_JUMP_IF_FALSE       54 (to 168)
+              60 LOAD_GLOBAL              5 (NULL + getattr)
+              70 LOAD_FAST                0 (self)
+              72 LOAD_ATTR                2 (_test_thread)
+              92 LOAD_CONST               4 ('is_alive')
+              94 LOAD_CONST               5 (None)
+              96 CALL                     3
+             104 POP_JUMP_IF_FALSE       31 (to 168)
+             106 LOAD_FAST                0 (self)
+             108 LOAD_ATTR                2 (_test_thread)
+             128 LOAD_ATTR                7 (NULL|self + is_alive)
+             148 CALL                     0
+             156 POP_JUMP_IF_FALSE        5 (to 168)
+
+2283         158 LOAD_CONST               1 (False)
+             160 LOAD_CONST               6 ('上一次测试正在停止中，请稍后再试')
+             162 LOAD_CONST               3 (('success', 'message'))
+             164 BUILD_CONST_KEY_MAP      2
+             166 RETURN_VALUE
+
+2286     >>  168 LOAD_FAST                0 (self)
+             170 LOAD_ATTR                9 (NULL|self + _get_slipway_controller)
+             190 CALL                     0
+             198 STORE_FAST               2 (ctrl)
+
+2287         200 LOAD_FAST                2 (ctrl)
+             202 POP_JUMP_IF_TRUE        21 (to 246)
+             204 LOAD_FAST                0 (self)
+             206 LOAD_ATTR               11 (NULL|self + _is_simulation_mode)
+             226 CALL                     0
+             234 POP_JUMP_IF_TRUE         5 (to 246)
+
+2288         236 LOAD_CONST               1 (False)
+             238 LOAD_CONST               7 ('滑台未连接')
+             240 LOAD_CONST               3 (('success', 'message'))
+             242 BUILD_CONST_KEY_MAP      2
+             244 RETURN_VALUE
+
+2290     >>  246 LOAD_CONST               8 (True)
+             248 LOAD_FAST                0 (self)
+             250 STORE_ATTR               0 (_test_running)
+
+2291         260 BUILD_LIST               0
+             262 LOAD_FAST                0 (self)
+             264 STORE_ATTR               6 (_test_results)
+
+2294         274 LOAD_GLOBAL             15 (NULL + threading)
+             284 LOAD_ATTR               16 (Thread)
+
+2295         304 LOAD_FAST                0 (self)
+             306 LOAD_ATTR               18 (_run_accuracy_test)
+
+2296         326 LOAD_FAST                1 (params)
+             328 BUILD_TUPLE              1
+
+2297         330 LOAD_CONST               8 (True)
+
+2294         332 KW_NAMES                 9 (('target', 'args', 'daemon'))
+             334 CALL                     3
+             342 LOAD_FAST                0 (self)
+             344 STORE_ATTR               1 (_test_thread)
+
+2299         354 LOAD_FAST                0 (self)
+             356 LOAD_ATTR                2 (_test_thread)
+             376 LOAD_ATTR               21 (NULL|self + start)
+             396 CALL                     0
+             404 POP_TOP
+
+2300         406 LOAD_FAST                0 (self)
+             408 LOAD_ATTR               23 (NULL|self + _ui_notify)
+             428 LOAD_CONST              10 ('info')
+             430 LOAD_CONST              11 ('滑台基础测试已启动')
+             432 LOAD_CONST              12 ('slipway_event')
+             434 LOAD_CONST              13 ('test_start')
+             436 LOAD_CONST              14 ('accuracy')
+             438 KW_NAMES                15 (('topic', 'action', 'mode'))
+             440 CALL                     5
+             448 POP_TOP
+
+2302         450 LOAD_CONST               8 (True)
+             452 LOAD_CONST              16 ('测试已开始')
+             454 LOAD_CONST               3 (('success', 'message'))
+             456 BUILD_CONST_KEY_MAP      2
+             458 RETURN_VALUE
+
+## test_start_plan ('self', 'params', 'ctrl', 'segments') (None, False, '测试正在进行中', ('success', 'message'), 'is_alive', '上一次测试正在停止中，请稍后再试', '滑台未连接', '参数格式错误', 'segments', 'segments不能为空', True, ('target', 'args', 'daemon'), 'info', '滑台高级流程测试已启动', 'slipway_event', 'test_start', 'plan', ('topic', 'action', 'mode'), '测试已开始')
+2304           0 RESUME                   0
+
+2305           2 LOAD_FAST                0 (self)
+               4 LOAD_ATTR                0 (_test_running)
+              24 POP_JUMP_IF_FALSE        5 (to 36)
+
+2306          26 LOAD_CONST               1 (False)
+              28 LOAD_CONST               2 ('测试正在进行中')
+              30 LOAD_CONST               3 (('success', 'message'))
+              32 BUILD_CONST_KEY_MAP      2
+              34 RETURN_VALUE
+
+2308     >>   36 LOAD_FAST                0 (self)
+              38 LOAD_ATTR                2 (_test_thread)
+              58 POP_JUMP_IF_FALSE       54 (to 168)
+              60 LOAD_GLOBAL              5 (NULL + getattr)
+              70 LOAD_FAST                0 (self)
+              72 LOAD_ATTR                2 (_test_thread)
+              92 LOAD_CONST               4 ('is_alive')
+              94 LOAD_CONST               0 (None)
+              96 CALL                     3
+             104 POP_JUMP_IF_FALSE       31 (to 168)
+             106 LOAD_FAST                0 (self)
+             108 LOAD_ATTR                2 (_test_thread)
+             128 LOAD_ATTR                7 (NULL|self + is_alive)
+             148 CALL                     0
+             156 POP_JUMP_IF_FALSE        5 (to 168)
+
+2309         158 LOAD_CONST               1 (False)
+             160 LOAD_CONST               5 ('上一次测试正在停止中，请稍后再试')
+             162 LOAD_CONST               3 (('success', 'message'))
+             164 BUILD_CONST_KEY_MAP      2
+             166 RETURN_VALUE
+
+2312     >>  168 LOAD_FAST                0 (self)
+             170 LOAD_ATTR                9 (NULL|self + _get_slipway_controller)
+             190 CALL                     0
+             198 STORE_FAST               2 (ctrl)
+
+2313         200 LOAD_FAST                2 (ctrl)
+             202 POP_JUMP_IF_TRUE        21 (to 246)
+             204 LOAD_FAST                0 (self)
+             206 LOAD_ATTR               11 (NULL|self + _is_simulation_mode)
+             226 CALL                     0
+             234 POP_JUMP_IF_TRUE         5 (to 246)
+
+2314         236 LOAD_CONST               1 (False)
+             238 LOAD_CONST               6 ('滑台未连接')
+             240 LOAD_CONST               3 (('success', 'message'))
+             242 BUILD_CONST_KEY_MAP      2
+             244 RETURN_VALUE
+
+2316     >>  246 LOAD_GLOBAL             13 (NULL + isinstance)
+             256 LOAD_FAST                1 (params)
+             258 LOAD_GLOBAL             14 (dict)
+             268 CALL                     2
+             276 POP_JUMP_IF_TRUE         5 (to 288)
+
+2317         278 LOAD_CONST               1 (False)
+             280 LOAD_CONST               7 ('参数格式错误')
+             282 LOAD_CONST               3 (('success', 'message'))
+             284 BUILD_CONST_KEY_MAP      2
+             286 RETURN_VALUE
+
+2319     >>  288 LOAD_FAST                1 (params)
+             290 LOAD_ATTR               17 (NULL|self + get)
+             310 LOAD_CONST               8 ('segments')
+             312 CALL                     1
+             320 STORE_FAST               3 (segments)
+
+2320         322 LOAD_GLOBAL             13 (NULL + isinstance)
+             332 LOAD_FAST                3 (segments)
+             334 LOAD_GLOBAL             18 (list)
+             344 CALL                     2
+             352 POP_JUMP_IF_FALSE        2 (to 358)
+             354 LOAD_FAST                3 (segments)
+             356 POP_JUMP_IF_TRUE         5 (to 368)
+
+2321     >>  358 LOAD_CONST               1 (False)
+             360 LOAD_CONST               9 ('segments不能为空')
+             362 LOAD_CONST               3 (('success', 'message'))
+             364 BUILD_CONST_KEY_MAP      2
+             366 RETURN_VALUE
+
+2323     >>  368 LOAD_CONST              10 (True)
+             370 LOAD_FAST                0 (self)
+             372 STORE_ATTR               0 (_test_running)
+
+2324         382 BUILD_LIST               0
+             384 LOAD_FAST                0 (self)
+             386 STORE_ATTR              10 (_test_results)
+
+2325         396 LOAD_GLOBAL             23 (NULL + threading)
+             406 LOAD_ATTR               24 (Thread)
+
+2326         426 LOAD_FAST                0 (self)
+             428 LOAD_ATTR               26 (_run_plan_test)
+
+2327         448 LOAD_FAST                3 (segments)
+             450 BUILD_TUPLE              1
+
+2328         452 LOAD_CONST              10 (True)
+
+2325         454 KW_NAMES                11 (('target', 'args', 'daemon'))
+             456 CALL                     3
+             464 LOAD_FAST                0 (self)
+             466 STORE_ATTR               1 (_test_thread)
+
+2330         476 LOAD_FAST                0 (self)
+             478 LOAD_ATTR                2 (_test_thread)
+             498 LOAD_ATTR               29 (NULL|self + start)
+             518 CALL                     0
+             526 POP_TOP
+
+2331         528 LOAD_FAST                0 (self)
+             530 LOAD_ATTR               31 (NULL|self + _ui_notify)
+             550 LOAD_CONST              12 ('info')
+             552 LOAD_CONST              13 ('滑台高级流程测试已启动')
+             554 LOAD_CONST              14 ('slipway_event')
+             556 LOAD_CONST              15 ('test_start')
+             558 LOAD_CONST              16 ('plan')
+             560 KW_NAMES                17 (('topic', 'action', 'mode'))
+             562 CALL                     5
+             570 POP_TOP
+
+2332         572 LOAD_CONST              10 (True)
+             574 LOAD_CONST              18 ('测试已开始')
+             576 LOAD_CONST               3 (('success', 'message'))
+             578 BUILD_CONST_KEY_MAP      2
+             580 RETURN_VALUE

@@ -1,0 +1,1169 @@
+{
+  "version": "2.0",
+  "saveTime": "2026-10-22 synced with components_v3.json (33)",
+  "components": {
+    "main_display": {
+      "type": "Line",
+      "description": "主显示区（4 位 7 段，D5-D8，右1=最右位）",
+      "digits": [
+        {
+          "element": "D8",
+          "position": 0
+        },
+        {
+          "element": "D7",
+          "position": 1
+        },
+        {
+          "element": "D6",
+          "position": 2
+        },
+        {
+          "element": "D5",
+          "position": 3
+        }
+      ],
+      "dots": [
+        {
+          "element": "P2",
+          "afterDigit": 2
+        }
+      ],
+      "minuses": null,
+      "units": {},
+      "digitCount": 4,
+      "hasSign": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "UNIT",
+        "DOT",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "maxDigits": 4,
+      "minDigits": 1,
+      "defaults": {
+        "bind": "SRC_DIST_LINE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "sub_display": {
+      "type": "Line",
+      "description": "副显示区（4 位 7 段，D1-D4，右1=最右位）",
+      "digits": [
+        {
+          "element": "D4",
+          "position": 0
+        },
+        {
+          "element": "D3",
+          "position": 1
+        },
+        {
+          "element": "D2",
+          "position": 2
+        },
+        {
+          "element": "D1",
+          "position": 3
+        }
+      ],
+      "dots": [
+        {
+          "element": "P1",
+          "afterDigit": 2
+        }
+      ],
+      "minuses": null,
+      "units": {},
+      "digitCount": 4,
+      "hasSign": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "UNIT",
+        "DOT",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "maxDigits": 4,
+      "minDigits": 1,
+      "symbols": {
+        "degree": [
+          "Q12"
+        ]
+      },
+      "defaults": {
+        "bind": "SRC_DIST_SLOPE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "sub2_display": {
+      "type": "Line",
+      "description": "副2显示区（2 位，D9/D10，含度数符号 Q8、小数点 Q9）",
+      "digits": [
+        {
+          "element": "D10",
+          "position": 0
+        },
+        {
+          "element": "D9",
+          "position": 1
+        }
+      ],
+      "dots": [
+        {
+          "element": "Q9",
+          "afterDigit": 0
+        }
+      ],
+      "minuses": null,
+      "units": {},
+      "digitCount": 2,
+      "hasSign": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "UNIT",
+        "DOT",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "maxDigits": 2,
+      "minDigits": 1,
+      "symbols": {
+        "degree": [
+          "Q8"
+        ],
+        "plus": [
+          "Q10",
+          "Q11"
+        ],
+        "minus": [
+          "Q11"
+        ]
+      },
+      "defaults": {
+        "bind": "SRC_ANGLE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "upper_club": {
+      "type": "Line",
+      "description": "上杆显示区（2 位 11 段，D13/D14）",
+      "digits": [
+        {
+          "element": "D14",
+          "position": 0
+        },
+        {
+          "element": "D13",
+          "position": 1
+        }
+      ],
+      "dots": [],
+      "minuses": null,
+      "units": {},
+      "digitCount": 2,
+      "hasSign": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "UNIT",
+        "DOT",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "maxDigits": 2,
+      "minDigits": 1,
+      "defaults": {
+        "bind": "SRC_CLUB_MAIN",
+        "state": "SHOW",
+        "text": ""
+      },
+      "texts": [
+        "W1",
+        "W3",
+        "W5",
+        "W7",
+        "H3",
+        "H4",
+        "H5",
+        "I4",
+        "I5",
+        "I6",
+        "I7",
+        "I8",
+        "I9",
+        "PW",
+        "GW",
+        "SW",
+        "LW"
+      ]
+    },
+    "lower_club": {
+      "type": "Line",
+      "description": "下杆显示区（2 位 11 段，D11/D12）",
+      "digits": [
+        {
+          "element": "D12",
+          "position": 0
+        },
+        {
+          "element": "D11",
+          "position": 1
+        }
+      ],
+      "dots": [],
+      "minuses": null,
+      "units": {},
+      "digitCount": 2,
+      "hasSign": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "UNIT",
+        "DOT",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "maxDigits": 2,
+      "minDigits": 1,
+      "defaults": {
+        "bind": "SRC_CLUB_ALT",
+        "state": "SHOW",
+        "text": ""
+      },
+      "texts": [
+        "W1",
+        "W3",
+        "W5",
+        "W7",
+        "H3",
+        "H4",
+        "H5",
+        "I4",
+        "I5",
+        "I6",
+        "I7",
+        "I8",
+        "I9",
+        "PW",
+        "GW",
+        "SW",
+        "LW"
+      ]
+    },
+    "battery": {
+      "type": "Selector",
+      "description": "电池：外壳 S20；一格=S19；两格=S18+S19；三格=S17+S18+S19",
+      "options": [
+        {
+          "key": "EMPTY",
+          "value": 0,
+          "elements": []
+        },
+        {
+          "key": "ONE",
+          "value": 1,
+          "elements": [
+            "S19"
+          ]
+        },
+        {
+          "key": "TWO",
+          "value": 2,
+          "elements": [
+            "S19",
+            "S18"
+          ]
+        },
+        {
+          "key": "THREE",
+          "value": 3,
+          "elements": [
+            "S19",
+            "S18",
+            "S17"
+          ]
+        }
+      ],
+      "frame": [
+        "S20"
+      ],
+      "default": 3,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 250,
+      "stateCount": 4,
+      "states": [
+        "EMPTY",
+        "ONE",
+        "TWO",
+        "THREE"
+      ],
+      "defaults": {
+        "bind": "SRC_BAT_LEVEL",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "unit": {
+      "type": "Selector",
+      "description": "距离单位（M / Yd）",
+      "options": [
+        {
+          "key": "M",
+          "value": 0,
+          "elements": [
+            "S13"
+          ]
+        },
+        {
+          "key": "YD",
+          "value": 1,
+          "elements": [
+            "S12"
+          ]
+        }
+      ],
+      "frame": [],
+      "default": 0,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "stateCount": 2,
+      "states": [
+        "M",
+        "YD"
+      ],
+      "defaults": {
+        "bind": "SRC_CFG_UNIT",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "wind_unit": {
+      "type": "Selector",
+      "description": "风速单位（m/s / mph）",
+      "options": [
+        {
+          "key": "MS",
+          "value": 0,
+          "elements": [
+            "S9"
+          ]
+        },
+        {
+          "key": "MPH",
+          "value": 1,
+          "elements": [
+            "S10"
+          ]
+        }
+      ],
+      "frame": [],
+      "default": 0,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "stateCount": 2,
+      "states": [
+        "MS",
+        "MPH"
+      ],
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "player": {
+      "type": "Selector",
+      "description": "人群四组：MAN / WOMAN / PRO / MAN PRO（wo 与 man 叠加成 woman，pro 与 man 叠加成 man pro）",
+      "options": [
+        {
+          "key": "HIDDEN",
+          "value": 0,
+          "elements": []
+        },
+        {
+          "key": "MAN",
+          "value": 1,
+          "elements": [
+            "S34"
+          ]
+        },
+        {
+          "key": "WOMAN",
+          "value": 2,
+          "elements": [
+            "S35",
+            "S34"
+          ]
+        },
+        {
+          "key": "PRO",
+          "value": 3,
+          "elements": [
+            "S33"
+          ]
+        },
+        {
+          "key": "MAN_PRO",
+          "value": 4,
+          "elements": [
+            "S34",
+            "S33"
+          ]
+        },
+        {
+          "key": "WOMAN_PRO",
+          "value": 5,
+          "elements": [
+            "S35",
+            "S34",
+            "S33"
+          ]
+        }
+      ],
+      "frame": [],
+      "default": 5,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "stateCount": 6,
+      "states": [
+        "HIDDEN",
+        "MAN",
+        "WOMAN",
+        "PRO",
+        "MAN_PRO",
+        "WOMAN_PRO"
+      ],
+      "defaults": {
+        "bind": "SRC_CFG_PLAYER",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "club_dir": {
+      "type": "Selector",
+      "description": "（旧）箭头，等价 club_arrow",
+      "options": [
+        {
+          "key": "NONE",
+          "value": 0,
+          "elements": []
+        },
+        {
+          "key": "UP",
+          "value": 1,
+          "elements": [
+            "S24/S24",
+            "S24/S24-2"
+          ]
+        },
+        {
+          "key": "DOWN",
+          "value": 2,
+          "elements": [
+            "S22"
+          ]
+        },
+        {
+          "key": "BOTH",
+          "value": 3,
+          "elements": [
+            "S24",
+            "S24/S24-2",
+            "S22/S22",
+            "S22/S22-2"
+          ]
+        },
+        {
+          "key": "POLE",
+          "value": 4,
+          "elements": [
+            "S24/S24-2"
+          ]
+        }
+      ],
+      "frame": [],
+      "default": 0,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 500,
+      "stateCount": 4,
+      "states": [
+        {
+          "value": 0,
+          "note": "NONE"
+        },
+        {
+          "value": 1,
+          "note": "UP"
+        },
+        {
+          "value": 2,
+          "note": "DOWN"
+        },
+        {
+          "value": 3,
+          "note": "BOTH"
+        }
+      ],
+      "defaults": {
+        "bind": "SRC_CLUB_DIR",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "light_ring": {
+      "type": "Selector",
+      "description": "装饰光圈三层：1 最外 / 3 最内；默认亮 3+2 两圈",
+      "options": [
+        {
+          "key": "NONE",
+          "value": 0,
+          "elements": []
+        },
+        {
+          "key": "RING3",
+          "value": 1,
+          "elements": [
+            "S1/S1-3",
+            "S2/S2-3",
+            "S3/S3-3",
+            "S4/S4-3",
+            "S5/S5-3",
+            "S6/S6-3",
+            "S7/S7-3",
+            "S8/S8-3"
+          ]
+        },
+        {
+          "key": "RING2",
+          "value": 2,
+          "elements": [
+            "S1/S1-2",
+            "S2/S2-2",
+            "S3/S3-2",
+            "S4/S4-2",
+            "S5/S5-2",
+            "S6/S6-2",
+            "S7/S7-2",
+            "S8/S8-2"
+          ]
+        },
+        {
+          "key": "RING1",
+          "value": 3,
+          "elements": [
+            "S1/S1-1",
+            "S2/S2-1",
+            "S3/S3-1",
+            "S4/S4-1",
+            "S5/S5-1",
+            "S6/S6-1",
+            "S7/S7-1",
+            "S8/S8-1"
+          ]
+        },
+        {
+          "key": "RING32",
+          "value": 4,
+          "elements": [
+            "S1/S1-3",
+            "S2/S2-3",
+            "S3/S3-3",
+            "S4/S4-3",
+            "S5/S5-3",
+            "S6/S6-3",
+            "S7/S7-3",
+            "S8/S8-3",
+            "S1/S1-2",
+            "S2/S2-2",
+            "S3/S3-2",
+            "S4/S4-2",
+            "S5/S5-2",
+            "S6/S6-2",
+            "S7/S7-2",
+            "S8/S8-2"
+          ]
+        },
+        {
+          "key": "RING12",
+          "value": 5,
+          "elements": [
+            "S1/S1-1",
+            "S2/S2-1",
+            "S3/S3-1",
+            "S4/S4-1",
+            "S5/S5-1",
+            "S6/S6-1",
+            "S7/S7-1",
+            "S8/S8-1",
+            "S1/S1-2",
+            "S2/S2-2",
+            "S3/S3-2",
+            "S4/S4-2",
+            "S5/S5-2",
+            "S6/S6-2",
+            "S7/S7-2",
+            "S8/S8-2"
+          ]
+        }
+      ],
+      "frame": [],
+      "default": 4,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "stateCount": 6,
+      "states": [
+        "NONE",
+        "RING3",
+        "RING2",
+        "RING1",
+        "RING32",
+        "RING12"
+      ]
+    },
+    "bluetooth": {
+      "type": "Icon",
+      "description": "蓝牙图标",
+      "elements": [
+        "Q1"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "rain_water": {
+      "type": "Icon",
+      "description": "水滴",
+      "elements": [
+        "Q2"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "rain_fog": {
+      "type": "Icon",
+      "description": "雨雾图标",
+      "elements": [
+        "Q13"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "temperature": {
+      "type": "Icon",
+      "description": "温度图标",
+      "elements": [
+        "Q3"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "pressure": {
+      "type": "Icon",
+      "description": "压强图标",
+      "elements": [
+        "Q4"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "mark": {
+      "type": "Icon",
+      "description": "标记图标",
+      "elements": [
+        "Q5"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "green": {
+      "type": "Icon",
+      "description": "果岭图标",
+      "elements": [
+        "Q6"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "ai_club": {
+      "type": "Icon",
+      "description": "AI 推荐杆图标",
+      "elements": [
+        "Q7"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "aim_point": {
+      "type": "Icon",
+      "description": "测距瞄准标志",
+      "elements": [
+        "S25"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "aim_frame": {
+      "type": "Icon",
+      "description": "瞄准外框",
+      "elements": [
+        "S26"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "crosshair": {
+      "type": "Icon",
+      "description": "十字准线（上下 S29/S27 + 左右 S28/S30）",
+      "elements": [
+        "S27",
+        "S28",
+        "S29",
+        "S30"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "setup_bar": {
+      "type": "Icon",
+      "description": "设置修饰横杠",
+      "elements": [
+        "S31"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "setup_text": {
+      "type": "Icon",
+      "description": "setup 文字",
+      "elements": [
+        "S32"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "golf_ball": {
+      "type": "Icon",
+      "description": "高尔夫球标志",
+      "elements": [
+        "S38"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      }
+    },
+    "frame_green": {
+      "type": "Icon",
+      "description": "横框中果岭标志",
+      "elements": [
+        "S36"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "frame_right": {
+      "type": "Icon",
+      "description": "横框右边部分",
+      "elements": [
+        "S37"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "frame_left": {
+      "type": "Icon",
+      "description": "横框左边部分",
+      "elements": [
+        "S39"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "caddy_mode": {
+      "type": "Icon",
+      "description": "caddy mode 文字",
+      "elements": [
+        "S40"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "blinkMs": 300,
+      "defaults": {
+        "bind": "SRC_NONE",
+        "state": "SHOW",
+        "text": ""
+      },
+      "blinkHz": 5
+    },
+    "club": {
+      "type": "Group",
+      "description": "组合：两行数码管 + 箭头",
+      "rows": [
+        {
+          "ref": "upper_club",
+          "label": "第一行"
+        },
+        {
+          "ref": "lower_club",
+          "label": "第二行"
+        }
+      ],
+      "arrow": "club_dir",
+      "states": [
+        {
+          "value": 0,
+          "note": "NONE",
+          "rows": [
+            0,
+            0
+          ],
+          "arrow": 0,
+          "bar": 0
+        },
+        {
+          "value": 1,
+          "note": "STATE1",
+          "rows": [
+            0,
+            0
+          ],
+          "arrow": 4
+        },
+        {
+          "value": 2,
+          "note": "STATE2",
+          "rows": [
+            1,
+            0
+          ],
+          "arrow": 1
+        },
+        {
+          "value": 3,
+          "note": "STATE3",
+          "rows": [
+            0,
+            1
+          ],
+          "arrow": 2
+        },
+        {
+          "value": 4,
+          "note": "STATE4",
+          "rows": [
+            1,
+            1
+          ],
+          "arrow": 3
+        }
+      ],
+      "stateCount": 5,
+      "default": 0,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK",
+        "ALL"
+      ],
+      "defaults": {
+        "bind": "SRC_CLUB_GROUP",
+        "state": "SHOW",
+        "text": ""
+      },
+      "bar": "club_dir"
+    },
+    "man_text": {
+      "type": "Icon",
+      "description": "man 文字",
+      "elements": [
+        "S34"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK"
+      ],
+      "blinkMs": 300
+    },
+    "pro_text": {
+      "type": "Icon",
+      "description": "pro 文字",
+      "elements": [
+        "S33"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK"
+      ],
+      "blinkMs": 300
+    },
+    "wo_text": {
+      "type": "Icon",
+      "description": "wo 文字",
+      "elements": [
+        "S35"
+      ],
+      "default": false,
+      "caps": [
+        "OFF",
+        "SHOW",
+        "BLINK"
+      ],
+      "blinkMs": 300
+    }
+  },
+  "behaviors": {},
+  "hardwareCallbacks": []
+}

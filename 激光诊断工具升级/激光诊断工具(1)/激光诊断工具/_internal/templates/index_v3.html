@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激光测距仪维修系统 V3</title>
+    <script src="/static/socket.io.min.js"></script>
+    <!-- 主题切换: theme-light.css 或 theme-dark.css -->
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/theme-light.css" id="themeStyle">
+    <link rel="stylesheet" href="/static/css/inner-adjust.css">
+    <style>
+        /* 页面特定样式 - 可覆盖主题 */
+        
+        /* 全局字体加粗 */
+        body { font-weight: 500; }
+        .card-title, .step-title, .modal-header h3 { font-weight: 700; }
+        .btn { font-weight: 600; }
+        .status-item .value { font-weight: 700; }
+        
+        /* Toast通知 */
+        .toast-container { position: fixed; top: 60px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast { padding: 12px 16px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease; min-width: 200px; background: var(--bg-card); border: 1px solid var(--border); }
+        .toast.success { border-color: var(--success); background: rgba(34,197,94,0.1); }
+        .toast.error { border-color: var(--error); background: rgba(239,68,68,0.1); }
+        .toast.warning { border-color: var(--warning); background: rgba(245,158,11,0.1); }
+        .toast.info { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+        .toast-icon { font-size: 18px; }
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 700; font-size: 13px; color: var(--text); }
+        .toast-msg { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+        .toast-close { cursor: pointer; opacity: 0.5; font-size: 16px; color: var(--text-dim); }
+        .toast-close:hover { opacity: 1; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        
+        /* 弹窗 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.show { display: flex !important; }
+        .modal { background: var(--bg-card); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .modal-header { background: var(--accent); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 15px; font-weight: 700; margin: 0; }
+        .modal-close { background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 18px; cursor: pointer; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: rgba(255,255,255,0.3); }
+        .modal-body { padding: 20px; }
+        
+        /* 开关 */
+        .switch { position: relative; width: 36px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border); border-radius: 20px; transition: 0.3s; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; }
+        input:checked + .slider { background: var(--accent); }
+        input:checked + .slider:before { transform: translateX(16px); }
+        
+        /* 历史记录列表优化 */
+        #recordList > div { transition: background 0.2s; }
+        #recordList > div:hover { background: var(--bg-dark); }
+    </style>
+</head>
+<body>
+
+<!-- 等待遮罩 -->
+<div class="overlay" id="waitOverlay">
+    <div class="overlay-icon">🔌</div>
+    <div class="overlay-title">等待设备接入</div>
+    <div class="overlay-desc">请插入激光测距仪设备</div>
+    <div class="spinner"></div>
+    <button class="btn btn-outline" onclick="closeOverlay()">取消</button>
+</div>
+
+<!-- Toast通知容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 自动扫描和自动诊断设置在主题切换旁边 -->
+
+<div class="app">
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <div class="logo">🔧 激光维修</div>
+        <div class="device-select">
+            <select id="deviceModel" onchange="switchDevice(this.value)">
+                <option value="GD303-30H">GD303-30H</option>
+            </select>
+        </div>
+        <div class="status-items">
+            <div class="status-item" id="statusVersion">
+                <span class="label">版本</span>
+                <span class="value" id="valVersion">--</span>
+            </div>
+            <div class="status-item" id="statusApd">
+                <span class="label">APD</span>
+                <span class="value" id="valApd">--</span>
+            </div>
+            <div class="status-item" id="statusDist">
+                <span class="label">测距</span>
+                <span class="value" id="valDist">--</span>
+            </div>
+            <div class="status-item" id="statusSelftest">
+                <span class="label">自检</span>
+                <span class="value" id="valSelftest">--</span>
+            </div>
+        </div>
+        <div class="conn-status">
+            <div class="conn-dot" id="connDot"></div>
+            <select id="portSelect" style="background:transparent;border:none;color:inherit;font-size:12px;cursor:pointer;outline:none;min-width:80px;" onchange="quickConnect(this.value)">
+                <option value="">未连接</option>
+            </select>
+            <button onclick="refreshPorts()" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 4px;" title="刷新">🔄</button>
+            <button onclick="disconnect()" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 4px;color:var(--error);" title="断开" id="disconnectBtn">✖</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-dim);">
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="自动扫描串口">
+                <input type="checkbox" id="autoScan" checked style="width:14px;height:14px;"> 扫描
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="连接后自动诊断">
+                <input type="checkbox" id="autoDiag" checked style="width:14px;height:14px;"> 诊断
+            </label>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">🌓</button>
+    </div>
+    
+    <!-- 错误提示条已移除，自检异常时自动跳转维修Tab -->
+    
+    <!-- Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab active" id="tab1" onclick="switchTab(1)">1. 设备识别</button>
+        <button class="tab" id="tab2" onclick="switchTab(2)">2. 校准流程</button>
+        <button class="tab" id="tab3" onclick="switchTab(3)">3. 维修调试</button>
+        <button class="tab" id="tab4" onclick="switchTab(4)">4. 完工记录</button>
+    </div>
+    
+    <!-- 内容区 -->
+    <div class="content">
+        <!-- Tab1: 设备识别 -->
+        <div class="tab-panel active" id="panel1">
+            <div class="grid-2">
+                <div>
+                    <div class="card">
+                        <div class="card-title">🔍 设备识别</div>
+                        <div class="step-list">
+                            <div class="step" id="idStep1">
+                                <div class="step-num">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">读取设备信息 (F7)</div>
+                                    <div class="step-desc">获取型号、版本、校准状态</div>
+                                </div>
+                            </div>
+                            <div class="step" id="idStep2">
+                                <div class="step-num">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">执行自检 (E6)</div>
+                                    <div class="step-desc">检测设备各项功能</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-success btn-lg" style="width:100%;margin-top:16px;" onclick="identifyDevice()">🚀 一键识别</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <div class="card-title">📱 设备信息</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+                            <div>型号: <span id="infoModel" style="color:var(--accent)">--</span></div>
+                            <div>版本: <span id="infoVersion" style="color:var(--accent)">--</span></div>
+                            <div>设备ID: <span id="infoDeviceId" style="color:var(--text-dim)">--</span></div>
+                            <div>校准: <span id="infoCal" style="color:var(--warning)">--</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">
+                            🔬 自检结果
+                            <span id="selftestBadge" style="margin-left:auto;padding:2px 8px;border-radius:10px;font-size:11px;background:var(--bg-dark);color:var(--text-dim);">待检测</span>
+                        </div>
+                        <div id="selftestDesc" style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">连接设备后自动执行</div>
+                        <div class="error-tags" id="errorTags"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 校准状态</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px;text-align:center;">
+                            <div><div style="color:var(--text-dim)">内光路</div><div id="calInner" style="font-weight:600;">--</div></div>
+                            <div><div style="color:var(--text-dim)">相位</div><div id="calPhase" style="font-weight:600;">--</div></div>
+                            <div><div style="color:var(--text-dim)">快门</div><div id="calSpeed" style="font-weight:600;">--</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab2: 校准流程 -->
+        <div class="tab-panel" id="panel2">
+            <div class="grid-2">
+                <div>
+                    <div class="card">
+                        <div class="card-title">⚙️ 校准步骤</div>
+                        <div class="step-list">
+                            <div class="step" id="calStep1">
+                                <div class="step-num">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">开启激光 (F0)</div>
+                                    <div class="step-desc">准备校准环境</div>
+                                </div>
+                                <div class="step-action">
+                                    <button class="btn btn-primary" onclick="calCmd('F0')">开激光</button>
+                                </div>
+                            </div>
+                            <div class="step" id="calStepF4">
+                                <div class="step-num">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">内光路调试 (F4)</div>
+                                    <div class="step-desc">调整内光路参考光</div>
+                                </div>
+                                <div class="step-action">
+                                    <button class="btn btn-success" onclick="openInnerAdjust()">调试</button>
+                                </div>
+                            </div>
+                            <div class="step" id="calStep2">
+                                <div class="step-num">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">校准点1 (F1)</div>
+                                    <div class="step-desc">第一个校准距离</div>
+                                </div>
+                                <div class="step-action">
+                                    <input type="number" class="step-input" id="calDist1" value="500" placeholder="mm">
+                                    <button class="btn btn-primary" onclick="calCmd('F1')">校准</button>
+                                </div>
+                            </div>
+                            <div class="step" id="calStep3">
+                                <div class="step-num">4</div>
+                                <div class="step-content">
+                                    <div class="step-title">校准点2 (F2)</div>
+                                    <div class="step-desc">第二个校准距离</div>
+                                </div>
+                                <div class="step-action">
+                                    <input type="number" class="step-input" id="calDist2" value="5000" placeholder="mm">
+                                    <button class="btn btn-primary" onclick="calCmd('F2')">校准</button>
+                                </div>
+                            </div>
+                            <div class="step" id="calStep4">
+                                <div class="step-num">5</div>
+                                <div class="step-content">
+                                    <div class="step-title">校准点3 (F3)</div>
+                                    <div class="step-desc">第三个校准距离</div>
+                                </div>
+                                <div class="step-action">
+                                    <input type="number" class="step-input" id="calDist3" value="30000" placeholder="mm">
+                                    <button class="btn btn-primary" onclick="calCmd('F3')">校准</button>
+                                </div>
+                            </div>
+                            <div class="step" id="calStep5">
+                                <div class="step-num">6</div>
+                                <div class="step-content">
+                                    <div class="step-title">关闭激光 (F6)</div>
+                                    <div class="step-desc">完成校准流程</div>
+                                </div>
+                                <div class="step-action">
+                                    <button class="btn btn-outline" onclick="calCmd('F6')">关激光</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-success btn-lg" style="width:100%;margin-top:16px;" onclick="runFullCalibration()">🚀 一键校准</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <div class="big-value" id="measureBox">
+                            <div class="label">测距结果</div>
+                            <div class="value" id="measureValue">---</div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;">
+                            <button class="btn btn-warning" style="flex:1;" onclick="calCmd('FB')">📏 测距验证</button>
+                            <button class="btn btn-outline" onclick="calCmd('E6')">自检</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 错误码</div>
+                        <div style="font-family:'Consolas',monospace;font-size:14px;" id="calErrorCode">0x00000000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab3: 维修调试 -->
+        <div class="tab-panel" id="panel3">
+            <!-- 上半部分：操作按钮和数据 -->
+            <div class="grid-2" style="margin-bottom:12px;">
+                <div>
+                    <div class="card">
+                        <div class="card-title">⚡ 快捷操作</div>
+                        <div class="grid-4">
+                            <button class="btn btn-primary" onclick="repairCmd('AC')">查APD</button>
+                            <button class="btn btn-primary" onclick="repairCmd('A3')">查波形</button>
+                            <button class="btn btn-warning" onclick="repairCmd('FB')">测距</button>
+                            <button class="btn btn-outline" onclick="repairCmd('F7')">F7设备</button>
+                            <button class="btn btn-success" onclick="repairCmd('A4')">+电压</button>
+                            <button class="btn btn-danger" onclick="repairCmd('A5')">-电压</button>
+                            <button class="btn btn-outline" onclick="repairCmd('E6')">自检</button>
+                            <button class="btn btn-outline" onclick="repairCmd('E7')">读错误</button>
+                            <button class="btn btn-danger" onclick="repairCmd('E8')">清错误</button>
+                            <button class="btn btn-outline" onclick="repairCmd('B0')">日志</button>
+                            <button class="btn btn-outline" onclick="repairCmd('F0')">开激光</button>
+                            <button class="btn btn-outline" onclick="repairCmd('F6')">关激光</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <div class="card-title">📊 实时数据</div>
+                        <div class="grid-3" style="text-align:center;">
+                            <div>
+                                <div style="color:var(--text-dim);font-size:12px;">APD电压</div>
+                                <div style="font-size:24px;font-weight:700;font-family:'Consolas',monospace;" id="repairApd">---</div>
+                            </div>
+                            <div>
+                                <div style="color:var(--text-dim);font-size:12px;">波形极差</div>
+                                <div style="font-size:24px;font-weight:700;font-family:'Consolas',monospace;" id="repairWave">---</div>
+                            </div>
+                            <div>
+                                <div style="color:var(--text-dim);font-size:12px;">测距值</div>
+                                <div style="font-size:24px;font-weight:700;font-family:'Consolas',monospace;" id="repairDist">---</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-top:8px;">
+                        <div class="card-title">📋 错误状态</div>
+                        <div style="font-family:'Consolas',monospace;font-size:13px;margin-bottom:8px;">
+                            错误码: <span id="repairErrorCode">0x00000000</span>
+                        </div>
+                        <div class="error-tags" id="repairErrorTags"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- 下半部分：波形显示（全宽） -->
+            <div class="card" style="height:280px;">
+                <div class="card-title" style="display:flex;align-items:center;gap:12px;">
+                    📈 回波波形
+                    <span style="font-size:11px;color:var(--text-dim);" id="waveInfo">等待数据...</span>
+                    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+                        <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+                            <input type="checkbox" id="showInner" checked onchange="redrawWave()"> 
+                            <span style="color:#3b82f6;">■</span> 内光路
+                        </label>
+                        <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+                            <input type="checkbox" id="showOuter" checked onchange="redrawWave()"> 
+                            <span style="color:#22c55e;">■</span> 外光路
+                        </label>
+                        <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="repairCmd('A3')">🔄 刷新</button>
+                    </div>
+                </div>
+                <div style="height:calc(100% - 40px);position:relative;">
+                    <canvas id="waveChart" style="width:100%;height:100%;"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab4: 完工记录 -->
+        <div class="tab-panel" id="panel4">
+            <div class="grid-2">
+                <div>
+                    <div class="card">
+                        <div class="card-title">📝 维修记录</div>
+                        <div style="display:grid;gap:12px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+                                <div>设备型号: <span id="recordModel" style="color:var(--accent)">--</span></div>
+                                <div>固件版本: <span id="recordVersion" style="color:var(--accent)">--</span></div>
+                                <div>设备ID: <span id="recordDeviceId" style="color:var(--text-dim)">--</span></div>
+                                <div>维修时间: <span id="recordTime" style="color:var(--text-dim)">--</span></div>
+                            </div>
+                            <div>
+                                <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">维修类型</div>
+                                <div style="display:flex;gap:16px;">
+                                    <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:13px;">
+                                        <input type="radio" name="recordType" value="calibration" checked> 校准
+                                    </label>
+                                    <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:13px;">
+                                        <input type="radio" name="recordType" value="repair"> 维修
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">备注</div>
+                                <textarea id="recordNote" style="width:100%;height:80px;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;padding:8px;color:var(--text);font-size:13px;resize:none;" placeholder="输入维修备注..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 维修结果</div>
+                        <div style="display:grid;gap:8px;font-size:13px;">
+                            <div style="display:flex;justify-content:space-between;">
+                                <span>自检状态</span>
+                                <span id="resultSelftest" style="color:var(--success)">--</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span>校准状态</span>
+                                <span id="resultCal" style="color:var(--success)">--</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span>APD电压</span>
+                                <span id="resultApd">--</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span>测距验证</span>
+                                <span id="resultDist">--</span>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:16px;">
+                            <button class="btn btn-success btn-lg" style="flex:1;" onclick="saveRecord()">💾 保存记录</button>
+                            <button class="btn btn-outline" onclick="exportRecords()">📤 导出</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card" style="height:100%;">
+                        <div class="card-title">
+                            📋 历史记录
+                            <select id="recordModelFilter" style="margin-left:auto;padding:4px 8px;font-size:11px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);" onchange="loadRecordHistory()">
+                                <option value="">全部型号</option>
+                            </select>
+                        </div>
+                        <div id="recordList" style="max-height:400px;overflow-y:auto;font-size:12px;">
+                            <div style="text-align:center;color:var(--text-dim);padding:20px;">暂无记录</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部日志栏 -->
+    <div class="log-bar">
+        <span style="color:var(--text-dim);">日志:</span>
+        <div class="log-content" id="logLatest">等待操作...</div>
+        <button class="btn btn-outline" style="padding:2px 8px;font-size:11px;" onclick="toggleLogPanel()">展开</button>
+        <button class="btn btn-outline" style="padding:2px 8px;font-size:11px;" onclick="clearLog()">清空</button>
+    </div>
+    
+    <!-- 日志面板 -->
+    <div class="log-panel" id="logPanel"></div>
+</div>
+
+<!-- 内光路调试弹窗 -->
+<div class="modal" id="innerModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔧 内光路调试 (F4)</h3>
+            <button class="modal-close" onclick="closeInnerAdjust()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="grid-2" style="gap:16px;">
+                <div style="text-align:center;">
+                    <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">内光路ADC</div>
+                    <div style="font-size:36px;font-weight:700;font-family:'Consolas',monospace;" id="adjustAdc">---</div>
+                    <div style="height:8px;background:var(--bg-dark);border-radius:4px;margin-top:8px;overflow:hidden;">
+                        <div id="adjustAdcBar" style="height:100%;width:0%;background:var(--success);transition:width 0.3s;"></div>
+                    </div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">当前APD</div>
+                    <div style="font-size:36px;font-weight:700;font-family:'Consolas',monospace;" id="adjustApd">---</div>
+                    <div style="font-size:12px;color:var(--text-dim);margin-top:8px;">目标: <span id="adjustTarget">---</span></div>
+                </div>
+            </div>
+            <div style="text-align:center;margin-top:16px;">
+                <div style="font-size:14px;font-weight:500;" id="adjustHint">等待启动...</div>
+                <div style="margin-top:8px;">
+                    <span style="font-size:12px;color:var(--text-dim);">稳定计数: </span>
+                    <span id="adjustStable">0/8</span>
+                </div>
+            </div>
+            <div style="height:80px;background:var(--bg-dark);border-radius:4px;margin-top:12px;padding:8px;overflow-y:auto;font-family:'Consolas',monospace;font-size:11px;" id="adjustLog"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="stopInnerAdjust()">停止</button>
+            <button class="btn btn-primary" onclick="closeInnerAdjust()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== 全局状态 ==========
+let isConnected = false;
+let currentTab = 1;
+let currentTheme = localStorage.getItem('theme') || 'light';
+let autoDiagPending = false;  // 防止重复触发自动诊断
+
+// ========== Toast通知 ==========
+function showToast(type, title, msg, duration = 2500) {
+    const container = document.getElementById('toastContainer');
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || 'ℹ️'}</span>
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+        </div>
+        <span class="toast-close" onclick="this.parentElement.remove()">&times;</span>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+// ========== 串口操作 ==========
+async function refreshPorts() {
+    try {
+        const resp = await fetch('/api/ports');
+        const ports = await resp.json();
+        const sel = document.getElementById('portSelect');
+        const currentPort = sel.value;
+        sel.innerHTML = '<option value="">未连接</option>';
+        for (const p of ports) {
+            if (p.valid) {
+                const selected = p.device === currentPort ? 'selected' : '';
+                sel.innerHTML += `<option value="${p.device}" ${selected}>${p.device}</option>`;
+            }
+        }
+        if (isConnected && currentPort) {
+            sel.value = currentPort;
+        }
+    } catch(e) { addLog('刷新端口失败', 'error'); }
+}
+
+async function quickConnect(port) {
+    if (!port) {
+        await disconnect();
+        return;
+    }
+    try {
+        const resp = await fetch('/api/force_connect', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({port}) });
+        const data = await resp.json();
+        if (data.success) {
+            setConnected(true, port);
+            showToast('success', '连接成功', port);
+            // 记录设备接入
+            autoSaveRecord('device_connected', { port, time: new Date().toISOString() });
+        } else {
+            showToast('error', '连接失败', data.message);
+            document.getElementById('portSelect').value = '';
+        }
+    } catch(e) { showToast('error', '连接失败', e.message); }
+}
+
+async function disconnect() {
+    if (!isConnected) return;
+    try {
+        // 记录设备断开
+        autoSaveRecord('device_disconnected', { time: new Date().toISOString() });
+        await fetch('/api/disconnect', {method: 'POST'});
+        setConnected(false);
+        showToast('info', '已断开连接');
+        // 重置设备信息
+        deviceInfo = { model: '--', version: '--', deviceId: '--', errorCode: 0 };
+        document.getElementById('infoModel').textContent = '--';
+        document.getElementById('infoVersion').textContent = '--';
+        document.getElementById('infoDeviceId').textContent = '--';
+        updateStatusBar({ version: '--', apd: '--', selftest: undefined });
+    } catch(e) { showToast('error', '断开失败', e.message); }
+}
+
+// ========== 主题切换 ==========
+function toggleTheme() {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+    document.getElementById('themeStyle').href = `/static/css/theme-${currentTheme}.css`;
+    localStorage.setItem('theme', currentTheme);
+}
+// 初始化主题
+document.getElementById('themeStyle').href = `/static/css/theme-${currentTheme}.css`;
+let logPanelOpen = false;
+let deviceInfo = { model: '--', version: '--', deviceId: '--', errorCode: 0 };
+
+// 32位错误码定义
+const ERROR_CODES = {
+    0x00000001: '电池低', 0x00000002: '无电池', 0x00000010: 'MC3416',
+    0x00000020: 'MC读取', 0x00000100: 'PLL通信', 0x00000200: 'PLL锁定',
+    0x00000400: 'PLL输出', 0x00001000: 'APD超范围', 0x00002000: 'APD寻优',
+    0x00010000: 'LD驱动', 0x00020000: 'LD无响应', 0x00040000: 'LD切换',
+    0x00100000: 'ADC超时', 0x00200000: 'ADC全零', 0x00400000: '内光路',
+    0x00800000: '外光路', 0x01000000: '相位不稳', 0x04000000: 'Flash',
+    0x08000000: '相位校准', 0x10000000: '光速校准', 0x20000000: '系数异常'
+};
+
+// ========== UI函数 ==========
+function showOverlay() { document.getElementById('waitOverlay').classList.add('show'); }
+function closeOverlay() { document.getElementById('waitOverlay').classList.remove('show'); }
+
+function setConnected(connected, port = '') {
+    isConnected = connected;
+    document.getElementById('connDot').className = 'conn-dot' + (connected ? ' connected' : '');
+    const sel = document.getElementById('portSelect');
+    if (connected && port) {
+        // 确保端口在列表中
+        let found = false;
+        for (let opt of sel.options) {
+            if (opt.value === port) { found = true; break; }
+        }
+        if (!found) {
+            sel.innerHTML += `<option value="${port}">${port}</option>`;
+        }
+        sel.value = port;
+    } else {
+        sel.value = '';
+    }
+    if (connected) closeOverlay();
+}
+
+function switchTab(n) {
+    currentTab = n;
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById('tab' + i).classList.toggle('active', i === n);
+        document.getElementById('panel' + i).classList.toggle('active', i === n);
+    }
+}
+
+function setTabStatus(n, status) {
+    const tab = document.getElementById('tab' + n);
+    tab.classList.remove('done', 'error');
+    if (status) tab.classList.add(status);
+}
+
+function showAlert(text) {
+    // 红色横幅已移除，改用Toast通知
+    showToast('warning', '设备异常', text);
+}
+function closeAlert() { /* 已移除 */ }
+
+function toggleLogPanel() {
+    logPanelOpen = !logPanelOpen;
+    document.getElementById('logPanel').classList.toggle('show', logPanelOpen);
+}
+
+function addLog(msg, type = 'info') {
+    const time = new Date().toLocaleTimeString();
+    const panel = document.getElementById('logPanel');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `<span class="time">[${time}]</span> <span class="${type}">${msg}</span>`;
+    panel.appendChild(entry);
+    panel.scrollTop = panel.scrollHeight;
+    while (panel.children.length > 200) panel.removeChild(panel.firstChild);
+    document.getElementById('logLatest').innerHTML = `<span class="time">[${time}]</span> <span class="${type}">${msg}</span>`;
+}
+function clearLog() { document.getElementById('logPanel').innerHTML = ''; addLog('日志已清空', 'info'); }
+
+function updateStatusBar(data) {
+    if (data.version) document.getElementById('valVersion').textContent = data.version;
+    if (data.apd !== undefined) {
+        document.getElementById('valApd').textContent = data.apd;
+        const item = document.getElementById('statusApd');
+        item.className = 'status-item ' + (data.apd >= 720 && data.apd <= 850 ? 'success' : 'error');
+    }
+    if (data.dist !== undefined) {
+        document.getElementById('valDist').textContent = data.dist;
+    }
+    if (data.selftest !== undefined) {
+        const el = document.getElementById('valSelftest');
+        const item = document.getElementById('statusSelftest');
+        if (data.selftest === true) {
+            el.textContent = '✓通过';
+            item.className = 'status-item success';
+        } else {
+            el.textContent = '✗异常';
+            item.className = 'status-item error';
+        }
+    }
+}
+
+// ========== 自检结果 ==========
+function updateSelftestResult(passed, errorCode, errors = []) {
+    deviceInfo.errorCode = errorCode;
+    const badge = document.getElementById('selftestBadge');
+    const desc = document.getElementById('selftestDesc');
+    badge.textContent = passed ? '✓ 通过' : '✗ 异常';
+    badge.style.background = passed ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)';
+    badge.style.color = passed ? 'var(--success)' : 'var(--error)';
+    desc.textContent = passed ? '设备各项功能正常' : (errors.join(', ') || '检测到问题');
+    
+    // 更新错误标签
+    let html = '';
+    for (const [code, name] of Object.entries(ERROR_CODES)) {
+        const pass = !(errorCode & parseInt(code));
+        html += `<span class="error-tag ${pass ? 'pass' : 'fail'}">${pass ? '✓' : '✗'} ${name}</span>`;
+    }
+    document.getElementById('errorTags').innerHTML = html;
+    document.getElementById('repairErrorTags').innerHTML = html;
+    document.getElementById('calErrorCode').textContent = '0x' + errorCode.toString(16).padStart(8, '0').toUpperCase();
+    document.getElementById('repairErrorCode').textContent = '0x' + errorCode.toString(16).padStart(8, '0').toUpperCase();
+    
+    // 更新状态栏
+    updateStatusBar({ selftest: passed });
+    
+    // 自动保存记录
+    autoSaveRecord('selftest', { passed, errorCode, errors });
+    
+    // 如果有错误，显示提示条并自动跳转到维修Tab
+    if (!passed) {
+        showAlert(`自检发现${errors.length}个问题: ${errors.slice(0,3).join(', ')}${errors.length > 3 ? '...' : ''}`);
+        // 自动跳转到维修Tab
+        setTimeout(() => switchTab(3), 500);
+    }
+}
+
+function updateCalibrationStatus(calFlag) {
+    const inner = document.getElementById('calInner');
+    const phase = document.getElementById('calPhase');
+    const speed = document.getElementById('calSpeed');
+    inner.textContent = (calFlag & 0x01) ? '✓' : '✗';
+    inner.style.color = (calFlag & 0x01) ? 'var(--success)' : 'var(--error)';
+    phase.textContent = (calFlag & 0x02) ? '✓' : '✗';
+    phase.style.color = (calFlag & 0x02) ? 'var(--success)' : 'var(--error)';
+    speed.textContent = (calFlag & 0x04) ? '✓' : '✗';
+    speed.style.color = (calFlag & 0x04) ? 'var(--success)' : 'var(--error)';
+    document.getElementById('infoCal').textContent = (calFlag & 0x07) === 0x07 ? '已校准' : '需校准';
+    document.getElementById('infoCal').style.color = (calFlag & 0x07) === 0x07 ? 'var(--success)' : 'var(--warning)';
+}
+
+function setStepStatus(prefix, num, status) {
+    const step = document.getElementById(prefix + num);
+    if (!step) return;
+    step.classList.remove('active', 'done', 'error');
+    if (status) step.classList.add(status);
+}
+
+// ========== 设备识别 ==========
+async function identifyDevice() {
+    if (!isConnected) { addLog('请先连接设备', 'error'); showToast('warning', '请先连接设备'); return; }
+    addLog('开始设备识别...', 'info');
+    setStepStatus('idStep', 1, 'active');
+    setStepStatus('idStep', 2, '');
+    try {
+        // 步骤1: 读取设备信息 (F7命令获取完整信息+校准状态)
+        let resp = await fetch('/api/device_info', {method: 'POST'});
+        let data = await resp.json();
+        if (data.success && data.info) {
+            deviceInfo.model = data.info.model || '--';
+            deviceInfo.version = data.info.app_crc || '--';
+            deviceInfo.deviceId = data.info.device_id || '--';
+            deviceInfo.swVersion = data.info.sw_version || '--';
+            deviceInfo.appCrcFull = data.info.app_crc_full || '--';
+            
+            document.getElementById('infoModel').textContent = deviceInfo.model;
+            const versionDisplay = deviceInfo.swVersion !== '--' ? 
+                `${deviceInfo.version} (SW:${deviceInfo.swVersion})` : deviceInfo.version;
+            document.getElementById('infoVersion').textContent = versionDisplay;
+            document.getElementById('infoDeviceId').textContent = deviceInfo.deviceId;
+            document.getElementById('recordModel').textContent = deviceInfo.model;
+            document.getElementById('recordVersion').textContent = deviceInfo.version;
+            document.getElementById('recordDeviceId').textContent = deviceInfo.deviceId;
+            updateStatusBar({ version: deviceInfo.version });
+            setStepStatus('idStep', 1, 'done');
+            addLog(`设备: ${deviceInfo.model} v${deviceInfo.version} ID:${deviceInfo.deviceId}`, 'success');
+            
+            // 记录设备识别
+            autoSaveRecord('identify', { 
+                model: deviceInfo.model, 
+                version: deviceInfo.version,
+                device_id: deviceInfo.deviceId,
+                sw_version: deviceInfo.swVersion,
+                app_crc_full: deviceInfo.appCrcFull,
+                time: new Date().toISOString()
+            });
+            
+            // 从F7响应中获取校准状态
+            if (data.info.cal_flag !== undefined) {
+                updateCalibrationStatus(data.info.cal_flag);
+            }
+        } else throw new Error(data.message || '识别失败');
+
+        // 步骤2: 执行自检 (E6)
+        setStepStatus('idStep', 2, 'active');
+        resp = await fetch('/api/selftest', {method: 'POST'});
+        data = await resp.json();
+        if (data.success) {
+            updateSelftestResult(data.passed, data.error_code || 0, data.errors || []);
+            setStepStatus('idStep', 2, data.passed ? 'done' : 'error');
+            addLog(`自检: ${data.passed ? '通过' : '有问题'} (${data.error_hex})`, data.passed ? 'success' : 'warning');
+            if (!data.passed) {
+                showToast('warning', '自检发现问题', data.errors?.slice(0,2).join(', '));
+            }
+            document.getElementById('resultSelftest').textContent = data.passed ? '✓ 通过' : '✗ 异常';
+            document.getElementById('resultSelftest').style.color = data.passed ? 'var(--success)' : 'var(--error)';
+        }
+        setTabStatus(1, 'done');
+        addLog('设备识别完成', 'success');
+        showToast('success', '识别完成', `${deviceInfo.model} v${deviceInfo.version}`);
+    } catch(e) {
+        addLog(`识别失败: ${e}`, 'error');
+        showToast('error', '识别失败', e.message);
+        autoSaveRecord('identify_failed', { error: e.message });
+        document.querySelectorAll('.step.active').forEach(el => { el.classList.remove('active'); el.classList.add('error'); });
+    }
+}
+
+// ========== 校准命令 ==========
+async function calCmd(cmd) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    addLog(`TX: ${cmd}`, 'info');
+    try {
+        let resp, data;
+        switch(cmd) {
+            case 'F0':
+                resp = await fetch('/api/laser_on', {method: 'POST'});
+                data = await resp.json();
+                setStepStatus('calStep', 1, data.success ? 'done' : 'error');
+                addLog(data.message, data.success ? 'success' : 'error');
+                autoSaveRecord('cal_laser_on', {});
+                return;
+            case 'F6':
+                resp = await fetch('/api/laser_off', {method: 'POST'});
+                data = await resp.json();
+                setStepStatus('calStep', 5, data.success ? 'done' : 'error');
+                addLog(data.message, data.success ? 'success' : 'error');
+                autoSaveRecord('cal_laser_off', {});
+                return;
+            case 'F1': case 'F2': case 'F3':
+                const pos = parseInt(cmd[1]);
+                const dist = parseInt(document.getElementById('calDist' + pos).value) || 0;
+                resp = await fetch('/api/cal_pos', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pos, distance: dist}) });
+                data = await resp.json();
+                setStepStatus('calStep', pos + 1, data.cal_success ? 'done' : 'error');
+                addLog(data.message, data.cal_success ? 'success' : 'error');
+                autoSaveRecord('calibration', { pos, distance: dist, success: data.cal_success });
+                // 更新校准状态显示
+                document.getElementById('resultCal').textContent = data.cal_success ? `F${pos}完成` : `F${pos}失败`;
+                return;
+            case 'FB':
+                resp = await fetch('/api/measure', {method: 'POST'});
+                data = await resp.json();
+                const el = document.getElementById('measureValue');
+                const box = document.getElementById('measureBox');
+                el.textContent = data.message;
+                box.className = 'big-value ' + (data.valid ? 'success' : 'error');
+                document.getElementById('resultDist').textContent = data.message;
+                updateStatusBar({ dist: data.valid ? data.message : '超范围' });
+                addLog(`测距: ${data.message}`, data.valid ? 'success' : 'warning');
+                autoSaveRecord('measure', { result: data.message, valid: data.valid });
+                return;
+            case 'E6':
+                resp = await fetch('/api/selftest', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) {
+                    updateSelftestResult(data.passed, data.error_code || 0, data.errors || []);
+                    addLog(data.passed ? `自检通过` : `自检问题: ${data.errors.join(', ')}`, data.passed ? 'success' : 'warning');
+                }
+                return;
+        }
+    } catch(e) { addLog(`命令失败: ${e}`, 'error'); }
+}
+
+async function runFullCalibration() {
+    if (!isConnected) { addLog('请先连接设备', 'error'); return; }
+    addLog('开始一键校准...', 'info');
+    showToast('info', '开始校准', '请勿断开设备');
+    for (let i = 1; i <= 5; i++) setStepStatus('calStep', i, '');
+    try {
+        await calCmd('F0'); await sleep(500);
+        await calCmd('F1'); await sleep(1000);
+        await calCmd('F2'); await sleep(1000);
+        await calCmd('F3'); await sleep(1000);
+        await calCmd('F6');
+        addLog('校准完成，执行验证...', 'info');
+        
+        // 校准完成后自动测距验证
+        await sleep(500);
+        await calCmd('FB');
+        
+        // 最后自动自检，形成闭环
+        addLog('执行自检验证...', 'info');
+        await sleep(500);
+        const resp = await fetch('/api/selftest', {method: 'POST'});
+        const data = await resp.json();
+        if (data.success) {
+            updateSelftestResult(data.passed, data.error_code || 0, data.errors || []);
+            if (data.passed) {
+                showToast('success', '校准完成', '自检通过，设备正常');
+                addLog('✓ 校准闭环完成，设备正常', 'success');
+                setTabStatus(2, 'done');
+                // 更新设备状态为已校准
+                autoSaveRecord('calibration_complete', { 
+                    selftest_passed: true, 
+                    status: 'OK',
+                    time: new Date().toISOString()
+                });
+            } else {
+                showToast('warning', '校准完成但自检异常', data.errors?.slice(0,2).join(', '));
+                addLog('⚠ 校准完成但自检发现问题', 'warning');
+                autoSaveRecord('calibration_complete', { 
+                    selftest_passed: false, 
+                    errors: data.errors,
+                    status: 'NEED_REPAIR'
+                });
+            }
+        }
+    } catch(e) { 
+        addLog(`校准失败: ${e}`, 'error'); 
+        showToast('error', '校准失败', e.message);
+        autoSaveRecord('calibration_failed', { error: e.message });
+    }
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ========== 维修命令 ==========
+async function repairCmd(cmd) {
+    if (!isConnected) { addLog('请先连接', 'error'); return; }
+    addLog(`TX: ${cmd}`, 'info');
+    try {
+        let resp, data;
+        switch(cmd) {
+            case 'AC':
+                resp = await fetch('/api/check_apd', {method: 'POST'});
+                data = await resp.json();
+                if (data.apd_voltage) {
+                    document.getElementById('repairApd').textContent = data.apd_voltage;
+                    document.getElementById('resultApd').textContent = data.apd_voltage;
+                    updateStatusBar({ apd: data.apd_voltage });
+                    autoSaveRecord('apd', { voltage: data.apd_voltage });
+                }
+                break;
+            case 'A3':
+                resp = await fetch('/api/get_wave', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) {
+                    const innerData = data.inner_wave || data.signal_data || [];
+                    const outerData = data.outer_wave || [];
+                    
+                    // 计算内光路极差
+                    if (innerData.length > 0) {
+                        const innerRange = Math.max(...innerData) - Math.min(...innerData);
+                        document.getElementById('repairWave').textContent = innerRange;
+                    }
+                    
+                    // 绘制双波形
+                    drawChart(innerData, outerData);
+                    
+                    // 更新日志
+                    addLog(`获取到 内光路${innerData.length}点 外光路${outerData.length}点`, 'success');
+                    autoSaveRecord('wave', { 
+                        inner_count: innerData.length, 
+                        outer_count: outerData.length,
+                        dual_wave: data.dual_wave || false
+                    });
+                }
+                break;
+            case 'A4': resp = await fetch('/api/add_voltage', {method: 'POST'}); data = await resp.json(); autoSaveRecord('voltage_up', {}); break;
+            case 'A5': resp = await fetch('/api/sub_voltage', {method: 'POST'}); data = await resp.json(); autoSaveRecord('voltage_down', {}); break;
+            case 'E6':
+                resp = await fetch('/api/selftest', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) updateSelftestResult(data.passed, data.error_code || 0, data.errors || []);
+                break;
+            case 'E7':
+                resp = await fetch('/api/read_error', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) document.getElementById('repairErrorCode').textContent = data.error_hex;
+                break;
+            case 'E8':
+                resp = await fetch('/api/clear_error', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) {
+                    document.getElementById('repairErrorCode').textContent = '0x00000000';
+                    document.getElementById('repairErrorTags').innerHTML = '';
+                    closeAlert();
+                    autoSaveRecord('clear_error', {});
+                }
+                break;
+            case 'FB':
+                resp = await fetch('/api/measure', {method: 'POST'});
+                data = await resp.json();
+                if (data.success) {
+                    document.getElementById('repairDist').textContent = data.message;
+                    document.getElementById('repairDist').style.color = data.valid ? 'var(--success)' : 'var(--error)';
+                    document.getElementById('resultDist').textContent = data.message;
+                    updateStatusBar({ dist: data.valid ? data.message : '超范围' });
+                    autoSaveRecord('measure', { result: data.message, valid: data.valid });
+                }
+                break;
+            case 'B0': resp = await fetch('/api/reboot', {method: 'POST'}); data = await resp.json(); break;
+            case 'F0': resp = await fetch('/api/laser_on', {method: 'POST'}); data = await resp.json(); autoSaveRecord('laser_on', {}); break;
+            case 'F6': resp = await fetch('/api/laser_off', {method: 'POST'}); data = await resp.json(); autoSaveRecord('laser_off', {}); break;
+            case 'F7':
+                resp = await fetch('/api/device_info', {method: 'POST'});
+                data = await resp.json();
+                if (data.success && data.info) {
+                    deviceInfo.model = data.info.model || '--';
+                    deviceInfo.version = data.info.app_crc || '--';
+                    deviceInfo.deviceId = data.info.device_id || '--';
+                    document.getElementById('infoModel').textContent = deviceInfo.model;
+                    document.getElementById('infoVersion').textContent = deviceInfo.version;
+                    document.getElementById('infoDeviceId').textContent = deviceInfo.deviceId;
+                    updateStatusBar({ version: deviceInfo.version });
+                    addLog(`设备: ${deviceInfo.model} ID:${deviceInfo.deviceId}`, 'success');
+                    autoSaveRecord('identify', { model: deviceInfo.model, version: deviceInfo.version });
+                }
+                break;
+            default: addLog(`未知命令: ${cmd}`, 'error'); return;
+        }
+        if (data) addLog(data.message, data.success ? 'success' : 'error');
+    } catch(e) { addLog(`命令失败: ${e}`, 'error'); }
+}
+
+// ========== 内光路调试 ==========
+let adjustPolling = null, adjustRunning = false;
+async function openInnerAdjust() {
+    if (!isConnected) { addLog('请先连接设备', 'error'); return; }
+    document.getElementById('innerModal').classList.add('show');
+    document.getElementById('adjustHint').textContent = '正在启动...';
+    document.getElementById('adjustLog').innerHTML = '';
+    try {
+        const resp = await fetch('/api/inner_adjust_start', {method: 'POST'});
+        const data = await resp.json();
+        if (data.success && (data.started || data.status === 1)) {
+            adjustRunning = true;
+            addAdjustLog('调试已启动');
+            startAdjustPolling();
+        } else {
+            addAdjustLog(`启动失败: ${data.message}`);
+        }
+    } catch(e) { addAdjustLog(`错误: ${e}`); }
+}
+
+function startAdjustPolling() {
+    if (adjustPolling) return;
+    adjustPolling = setInterval(async () => {
+        try {
+            const resp = await fetch('/api/inner_adjust_status');
+            const data = await resp.json();
+            if (data.success) {
+                if (data.inner_adc != null) {
+                    document.getElementById('adjustAdc').textContent = data.inner_adc;
+                    const pct = Math.max(0, Math.min(100, ((data.inner_adc - 3500) / 600) * 100));
+                    document.getElementById('adjustAdcBar').style.width = pct + '%';
+                }
+                if (data.apd != null) document.getElementById('adjustApd').textContent = data.apd;
+                if (data.apd_target_min && data.apd_target_max) {
+                    document.getElementById('adjustTarget').textContent = `${data.apd_target_min} ~ ${data.apd_target_max}`;
+                }
+                if (data.stable_count != null) {
+                    document.getElementById('adjustStable').textContent = `${data.stable_count}/8`;
+                }
+                if (data.adc_status === 'ok') document.getElementById('adjustHint').textContent = '✅ ADC正常';
+                else if (data.adc_status === 'low') document.getElementById('adjustHint').textContent = '⬆ ADC偏低，请调节';
+                else if (data.adc_status === 'high') document.getElementById('adjustHint').textContent = '⬇ ADC偏高，请调节';
+                
+                if (data.finished) {
+                    stopAdjustPolling();
+                    adjustRunning = false;
+                    if (data.finish_status === 'success') {
+                        document.getElementById('adjustHint').textContent = '✅ 调试成功！';
+                        addLog('内光路调试成功', 'success');
+                    } else {
+                        document.getElementById('adjustHint').textContent = '调试结束: ' + data.finish_status;
+                    }
+                }
+            }
+        } catch(e) {}
+    }, 500);
+}
+
+function stopAdjustPolling() { if (adjustPolling) { clearInterval(adjustPolling); adjustPolling = null; } }
+async function stopInnerAdjust() {
+    if (!adjustRunning) return;
+    try {
+        await fetch('/api/inner_adjust_stop', {method: 'POST'});
+        stopAdjustPolling();
+        adjustRunning = false;
+        document.getElementById('adjustHint').textContent = '已停止';
+    } catch(e) {}
+}
+function closeInnerAdjust() { stopAdjustPolling(); adjustRunning = false; document.getElementById('innerModal').classList.remove('show'); }
+function addAdjustLog(msg) {
+    const box = document.getElementById('adjustLog');
+    box.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+// ========== 波形绘制 ==========
+let waveData = { inner: [], outer: [] };  // 保存波形数据
+let waveView = { offsetX: 0, scaleX: 1, scaleY: 1 };  // 视图状态
+let isDragging = false, dragStartX = 0, dragStartOffset = 0;
+
+// 检测波形周期峰值
+function detectPeaks(data, minDistance = 15) {
+    if (!data || data.length < 10) return [];
+    const peaks = [];
+    const threshold = (Math.max(...data) - Math.min(...data)) * 0.3 + Math.min(...data);
+    
+    for (let i = 2; i < data.length - 2; i++) {
+        // 局部最大值检测
+        if (data[i] > threshold && 
+            data[i] > data[i-1] && data[i] > data[i-2] &&
+            data[i] >= data[i+1] && data[i] >= data[i+2]) {
+            // 检查与上一个峰值的距离
+            if (peaks.length === 0 || i - peaks[peaks.length-1].idx >= minDistance) {
+                peaks.push({ idx: i, val: data[i] });
+            } else if (data[i] > peaks[peaks.length-1].val) {
+                // 如果太近但更高，替换
+                peaks[peaks.length-1] = { idx: i, val: data[i] };
+            }
+        }
+    }
+    return peaks;
+}
+
+// 计算稳定性指标
+function calcStability(peaks) {
+    if (peaks.length < 2) return { min: 0, max: 0, range: 0, avg: 0 };
+    const vals = peaks.map(p => p.val);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+    return { min, max, range: max - min, avg: Math.round(avg) };
+}
+
+function drawChart(innerData, outerData) {
+    if (innerData) waveData.inner = innerData;
+    if (outerData) waveData.outer = outerData;
+    // 重置视图
+    waveView = { offsetX: 0, scaleX: 1, scaleY: 1 };
+    redrawWave();
+}
+
+function redrawWave() {
+    const canvas = document.getElementById('waveChart');
+    if (!canvas) return;
+    
+    const showInner = document.getElementById('showInner')?.checked !== false;
+    const showOuter = document.getElementById('showOuter')?.checked !== false;
+    const innerData = waveData.inner || [];
+    const outerData = waveData.outer || [];
+    
+    if (innerData.length === 0 && outerData.length === 0) return;
+    
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    
+    // 深色背景
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const pad = { left: 55, right: 20, top: 45, bottom: 25 };
+    const w = canvas.width - pad.left - pad.right;
+    const h = canvas.height - pad.top - pad.bottom;
+    
+    // 计算全局范围
+    let allData = [];
+    if (showInner && innerData.length) allData = allData.concat(innerData);
+    if (showOuter && outerData.length) allData = allData.concat(outerData);
+    if (allData.length === 0) return;
+    
+    const dataMax = Math.max(...allData);
+    const dataMin = Math.min(...allData);
+    const dataRange = dataMax - dataMin || 1;
+    const maxLen = Math.max(innerData.length, outerData.length);
+    
+    // 应用缩放
+    const viewRange = dataRange / waveView.scaleY;
+    const viewCenter = (dataMax + dataMin) / 2;
+    const maxV = viewCenter + viewRange / 2;
+    const minV = viewCenter - viewRange / 2;
+    const range = maxV - minV;
+    
+    // 检测峰值
+    const innerPeaks = showInner ? detectPeaks(innerData) : [];
+    const outerPeaks = showOuter ? detectPeaks(outerData) : [];
+    const innerStab = calcStability(innerPeaks);
+    const outerStab = calcStability(outerPeaks);
+    
+    // 绘制网格
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+        const y = pad.top + (i / 5) * h;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + w, y);
+        ctx.stroke();
+        const val = Math.round(maxV - (i / 5) * range);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Consolas';
+        ctx.textAlign = 'right';
+        ctx.fillText(val, pad.left - 5, y + 3);
+    }
+    
+    // 计算可视范围
+    const visibleStart = Math.max(0, Math.floor(-waveView.offsetX / waveView.scaleX));
+    const visibleEnd = Math.min(maxLen, Math.ceil((w - waveView.offsetX) / waveView.scaleX / (w / maxLen)));
+    
+    // 绘制函数
+    const drawWaveLine = (data, color, fillColor, peaks, label) => {
+        if (!data || data.length === 0) return;
+        
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        
+        let firstPoint = true;
+        for (let i = 0; i < data.length; i++) {
+            const baseX = (i / maxLen) * w;
+            const x = pad.left + baseX * waveView.scaleX + waveView.offsetX;
+            if (x < pad.left - 10 || x > pad.left + w + 10) continue;
+            
+            const y = pad.top + h - ((data[i] - minV) / range) * h;
+            const clampedY = Math.max(pad.top, Math.min(pad.top + h, y));
+            
+            if (firstPoint) {
+                ctx.moveTo(x, clampedY);
+                firstPoint = false;
+            } else {
+                ctx.lineTo(x, clampedY);
+            }
+        }
+        ctx.stroke();
+        
+        // 绘制峰值标记
+        ctx.fillStyle = color;
+        ctx.font = 'bold 9px Consolas';
+        ctx.textAlign = 'center';
+        for (const peak of peaks) {
+            const baseX = (peak.idx / maxLen) * w;
+            const x = pad.left + baseX * waveView.scaleX + waveView.offsetX;
+            if (x < pad.left || x > pad.left + w) continue;
+            
+            const y = pad.top + h - ((peak.val - minV) / range) * h;
+            const clampedY = Math.max(pad.top + 10, Math.min(pad.top + h - 5, y));
+            
+            // 峰值点
+            ctx.beginPath();
+            ctx.arc(x, clampedY, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 峰值数值
+            ctx.fillText(peak.val, x, clampedY - 8);
+        }
+    };
+    
+    // 绘制波形
+    if (showInner && innerData.length > 0) {
+        drawWaveLine(innerData, '#3b82f6', 'rgba(59,130,246,0.1)', innerPeaks, '内');
+    }
+    if (showOuter && outerData.length > 0) {
+        drawWaveLine(outerData, '#22c55e', 'rgba(34,197,94,0.1)', outerPeaks, '外');
+    }
+    
+    // 绘制顶部信息栏
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvas.width, pad.top - 5);
+    
+    let infoX = pad.left;
+    ctx.font = '11px Consolas';
+    
+    if (showInner && innerData.length > 0) {
+        const innerMax = Math.max(...innerData);
+        const innerMin = Math.min(...innerData);
+        ctx.fillStyle = '#3b82f6';
+        ctx.textAlign = 'left';
+        ctx.fillText(`■ 内光路: ${innerData.length}点`, infoX, 14);
+        ctx.fillText(`Range:${innerMax-innerMin}  峰值:${innerPeaks.length}个`, infoX, 28);
+        if (innerPeaks.length >= 2) {
+            ctx.fillText(`峰值极差:${innerStab.range} (${innerStab.min}-${innerStab.max})`, infoX, 40);
+        }
+        infoX += 220;
+    }
+    
+    if (showOuter && outerData.length > 0) {
+        const outerMax = Math.max(...outerData);
+        const outerMin = Math.min(...outerData);
+        ctx.fillStyle = '#22c55e';
+        ctx.textAlign = 'left';
+        ctx.fillText(`■ 外光路: ${outerData.length}点`, infoX, 14);
+        ctx.fillText(`Range:${outerMax-outerMin}  峰值:${outerPeaks.length}个`, infoX, 28);
+        if (outerPeaks.length >= 2) {
+            ctx.fillText(`峰值极差:${outerStab.range} (${outerStab.min}-${outerStab.max})`, infoX, 40);
+        }
+        infoX += 220;
+    }
+    
+    // 缩放提示
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'right';
+    ctx.fillText(`缩放: ${Math.round(waveView.scaleX*100)}% | 滚轮缩放 拖动平移 双击重置`, canvas.width - 10, 14);
+    
+    // 更新波形信息
+    const infoEl = document.getElementById('waveInfo');
+    if (infoEl) {
+        const parts = [];
+        if (innerData.length > 0) {
+            parts.push(`内${innerData.length}点`);
+            if (innerPeaks.length >= 2) parts.push(`峰差${innerStab.range}`);
+        }
+        if (outerData.length > 0) {
+            parts.push(`外${outerData.length}点`);
+            if (outerPeaks.length >= 2) parts.push(`峰差${outerStab.range}`);
+        }
+        infoEl.textContent = parts.length > 0 ? parts.join(' | ') : '等待数据...';
+    }
+}
+
+// 波形交互事件
+function initWaveInteraction() {
+    const canvas = document.getElementById('waveChart');
+    if (!canvas) return;
+    
+    // 滚轮缩放
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const pad = 55;
+        
+        // 缩放因子
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        const newScale = Math.max(0.5, Math.min(10, waveView.scaleX * delta));
+        
+        // 以鼠标位置为中心缩放
+        const mouseDataX = (mouseX - pad - waveView.offsetX) / waveView.scaleX;
+        waveView.scaleX = newScale;
+        waveView.offsetX = mouseX - pad - mouseDataX * newScale;
+        
+        // 限制偏移范围
+        const maxLen = Math.max(waveData.inner.length, waveData.outer.length);
+        const w = canvas.width - 75;
+        const maxOffset = 0;
+        const minOffset = w - (maxLen / maxLen) * w * waveView.scaleX;
+        waveView.offsetX = Math.max(minOffset, Math.min(maxOffset, waveView.offsetX));
+        
+        redrawWave();
+    });
+    
+    // 拖动平移
+    canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartOffset = waveView.offsetX;
+        canvas.style.cursor = 'grabbing';
+    });
+    
+    canvas.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        waveView.offsetX = dragStartOffset + dx;
+        
+        // 限制偏移范围
+        const maxLen = Math.max(waveData.inner.length, waveData.outer.length);
+        const w = canvas.width - 75;
+        const maxOffset = w * 0.2;
+        const minOffset = w - (maxLen / maxLen) * w * waveView.scaleX - w * 0.2;
+        waveView.offsetX = Math.max(minOffset, Math.min(maxOffset, waveView.offsetX));
+        
+        redrawWave();
+    });
+    
+    canvas.addEventListener('mouseup', () => {
+        isDragging = false;
+        canvas.style.cursor = 'crosshair';
+    });
+    
+    canvas.addEventListener('mouseleave', () => {
+        isDragging = false;
+        canvas.style.cursor = 'crosshair';
+    });
+    
+    // 双击重置视图
+    canvas.addEventListener('dblclick', () => {
+        waveView = { offsetX: 0, scaleX: 1, scaleY: 1 };
+        redrawWave();
+    });
+    
+    canvas.style.cursor = 'crosshair';
+}
+
+// 页面加载后初始化
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(initWaveInteraction, 500);
+});
+
+// ========== 记录操作 ==========
+// 自动保存记录 - 每次操作都记录
+async function autoSaveRecord(action, data = {}) {
+    if (deviceInfo.model === '--' || !deviceInfo.model) return;
+    
+    try {
+        await fetch('/api/repair_records/auto', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                model: deviceInfo.model,
+                device_id: deviceInfo.deviceId,
+                version: deviceInfo.version,
+                action: action,
+                data: data,
+                apd_voltage: parseInt(document.getElementById('repairApd')?.textContent) || 0,
+                error_code: deviceInfo.errorCode || 0
+            })
+        });
+    } catch(e) {
+        console.log('自动保存失败:', e);
+    }
+}
+
+async function saveRecord() {
+    const model = deviceInfo.model;
+    const deviceId = deviceInfo.deviceId;
+    
+    if (model === '--' || !model) {
+        showToast('warning', '请先识别设备');
+        return;
+    }
+    
+    const repairType = document.querySelector('input[name="recordType"]:checked')?.value || 'calibration';
+    const note = document.getElementById('recordNote').value;
+    
+    try {
+        const resp = await fetch('/api/repair_records', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                model: model,
+                device_id: deviceId,
+                version: deviceInfo.version,
+                repair_type: repairType,
+                selftest_passed: document.getElementById('resultSelftest').textContent.includes('通过'),
+                cal_status: document.getElementById('resultCal').textContent,
+                apd_voltage: parseInt(document.getElementById('repairApd').textContent) || 0,
+                measure_result: document.getElementById('repairDist').textContent,
+                note: note
+            })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            document.getElementById('recordTime').textContent = new Date().toLocaleString();
+            showToast('success', '记录已保存', `${model} / ${deviceId}`);
+            addLog('记录已保存', 'success');
+            loadRecordHistory();
+        } else {
+            showToast('error', '保存失败', data.message);
+        }
+    } catch(e) {
+        showToast('error', '保存失败', e.message);
+    }
+}
+
+async function loadRecordHistory() {
+    const modelFilter = document.getElementById('recordModelFilter')?.value || '';
+    try {
+        // 使用设备追踪API
+        const resp = await fetch(`/api/device_tracking?model=${encodeURIComponent(modelFilter)}&limit=50`);
+        const data = await resp.json();
+        
+        // 更新型号筛选下拉框
+        const select = document.getElementById('recordModelFilter');
+        if (select) {
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">全部型号</option>';
+            for (const m of data.models || []) {
+                select.innerHTML += `<option value="${m}">${m}</option>`;
+            }
+            select.value = currentValue;
+        }
+        
+        // 渲染记录列表
+        const list = document.getElementById('recordList');
+        if (!list) return;
+        
+        if (!data.records || data.records.length === 0) {
+            list.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;">暂无记录</div>';
+            return;
+        }
+        
+        let html = '';
+        for (const r of data.records) {
+            const selftest = r.summary?.selftest_passed;
+            const statusIcon = selftest === true ? '✅' : selftest === false ? '⚠️' : '❓';
+            const statusColor = selftest === true ? 'var(--success)' : selftest === false ? 'var(--error)' : 'var(--text-dim)';
+            html += `
+                <div style="padding:10px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showTrackingDetail('${r.file}')">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div style="font-weight:600;color:var(--text);">${r.model}</div>
+                            <div style="color:var(--text-dim);font-size:11px;">ID: ${r.device_id}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:16px;">${statusIcon}</div>
+                            <div style="font-size:10px;color:var(--text-dim);">v${r.version}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--text-dim);">
+                        <span>${r.last_update || '--'}</span>
+                        <span>${r.action_count}次操作</span>
+                    </div>
+                </div>
+            `;
+        }
+        list.innerHTML = html;
+    } catch(e) {
+        console.log('加载记录失败:', e);
+    }
+}
+
+async function showTrackingDetail(filename) {
+    try {
+        const resp = await fetch('/api/device_tracking/' + encodeURIComponent(filename));
+        const result = await resp.json();
+        if (!result.success) {
+            showToast('error', '加载失败', result.message);
+            return;
+        }
+        const data = result.data;
+        const actions = data.actions || [];
+        
+        // 按阶段分类操作
+        const stages = {
+            identify: { name: '识别阶段', tab: 'Tab1', icon: '🔍', actions: [], color: '#3b82f6', expanded: true },
+            calibration: { name: '校准阶段', tab: 'Tab2', icon: '⚙️', actions: [], color: '#f59e0b', expanded: true },
+            repair: { name: '维修阶段', tab: 'Tab3', icon: '🔧', actions: [], color: '#8b5cf6', expanded: false },
+            other: { name: '其他操作', tab: '', icon: '📝', actions: [], color: '#6b7280', expanded: false }
+        };
+        
+        // 分类规则
+        const stageMap = {
+            'device_connected': 'identify', 'device_disconnected': 'other',
+            'identify': 'identify', 'identify_failed': 'identify', 'selftest': 'identify',
+            'cal_laser_on': 'calibration', 'cal_laser_off': 'calibration',
+            'calibration': 'calibration', 'calibration_complete': 'calibration', 'calibration_failed': 'calibration',
+            'measure': 'calibration',
+            'apd': 'repair', 'wave': 'repair', 'voltage_up': 'repair', 'voltage_down': 'repair',
+            'clear_error': 'repair', 'laser_on': 'repair', 'laser_off': 'repair',
+            'inner_adjust': 'calibration'
+        };
+        
+        // 操作名称映射
+        const actionNames = {
+            'device_connected': '设备接入', 'device_disconnected': '设备拔出',
+            'identify': '设备识别(F7)', 'identify_failed': '识别失败', 'selftest': '自检(E6)',
+            'cal_laser_on': '开激光(F0)', 'cal_laser_off': '关激光(F6)',
+            'calibration': '校准', 'calibration_complete': '校准完成', 'calibration_failed': '校准失败',
+            'measure': '测距(FB)', 'inner_adjust': '内光路调试(F4)',
+            'apd': '查APD(AC)', 'wave': '查波形(A3)', 
+            'voltage_up': '加电压(A4)', 'voltage_down': '减电压(A5)',
+            'clear_error': '清错误(E8)', 'laser_on': '开激光', 'laser_off': '关激光'
+        };
+        
+        // 统计问题
+        let problemsFound = 0, problemsSolved = 0;
+        let lastSelftestPassed = null;
+        let problemList = []; // 问题列表
+        
+        for (const a of actions) {
+            const stage = stageMap[a.action] || 'other';
+            stages[stage].actions.push(a);
+            
+            // 问题统计
+            if (a.action === 'selftest') {
+                if (a.data?.passed === false) {
+                    problemsFound++;
+                    lastSelftestPassed = false;
+                    // 记录问题
+                    const errors = a.data?.errors || [];
+                    for (const err of errors) {
+                        if (!problemList.find(p => p.name === err)) {
+                            problemList.push({ name: err, foundTime: a.time, solved: false });
+                        }
+                    }
+                } else if (a.data?.passed === true) {
+                    if (lastSelftestPassed === false) problemsSolved++;
+                    lastSelftestPassed = true;
+                    // 标记问题已解决
+                    for (const p of problemList) {
+                        if (!p.solved) { p.solved = true; p.solvedTime = a.time; }
+                    }
+                }
+            }
+            if (a.action === 'identify_failed' || a.action === 'calibration_failed') problemsFound++;
+        }
+        
+        // 存储所有操作数据供右侧面板使用
+        window._trackingActions = actions;
+        window._trackingActionNames = actionNames;
+        window._trackingStages = stages;
+        window._trackingProblems = problemList;
+        
+        // 构建左侧目录树 - 按操作类型分组，默认折叠
+        function buildTreeNav(stageKey, stage) {
+            if (stage.actions.length === 0) return '';
+            
+            // 按操作类型分组
+            const groups = {};
+            for (const a of stage.actions) {
+                const type = a.action;
+                if (!groups[type]) groups[type] = [];
+                groups[type].push(a);
+            }
+            
+            // 计算阶段状态：绿=一直成功，黄=最终成功但有失败，红=最终失败
+            let stageHasFail = false, stageLastOk = true;
+            for (const a of stage.actions) {
+                const status = getActionStatus(a);
+                if (status === 'failed') stageHasFail = true;
+            }
+            // 检查最新一条
+            if (stage.actions.length > 0) {
+                const lastAction = stage.actions[stage.actions.length - 1];
+                stageLastOk = getActionStatus(lastAction) !== 'failed';
+            }
+            
+            const stageStatus = !stageHasFail ? 'green' : (stageLastOk ? 'yellow' : 'red');
+            const stageIcon = stageStatus === 'green' ? '✅' : stageStatus === 'yellow' ? '⚠️' : '❌';
+            const stageBg = stageStatus === 'green' ? '#f0fdf4' : stageStatus === 'yellow' ? '#fefce8' : '#fef2f2';
+            const stageBorder = stageStatus === 'green' ? '#bbf7d0' : stageStatus === 'yellow' ? '#fef08a' : '#fecaca';
+            
+            let html = `
+                <div class="nav-folder" data-stage="${stageKey}">
+                    <div class="nav-header" onclick="toggleNavFolder(this)" style="display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;border-radius:6px;margin-bottom:2px;background:${stageBg};border:1px solid ${stageBorder};">
+                        <span class="nav-arrow" style="font-size:10px;color:#9ca3af;width:12px;">▶</span>
+                        <span style="font-size:14px;">${stage.icon}</span>
+                        <span style="font-size:12px;font-weight:600;color:${stage.color};flex:1;">${stage.name}</span>
+                        <span style="font-size:14px;">${stageIcon}</span>
+                    </div>
+                    <div class="nav-children" style="margin-left:12px;display:none;">`;
+            
+            // 按操作类型显示子分组
+            for (const [type, items] of Object.entries(groups)) {
+                const typeName = actionNames[type] || type;
+                
+                // 计算该类型状态：绿=一直成功，黄=最终成功但有失败，红=最终失败
+                let typeHasFail = false;
+                for (const a of items) {
+                    if (getActionStatus(a) === 'failed') typeHasFail = true;
+                }
+                const lastItem = items[items.length - 1];
+                const typeLastOk = getActionStatus(lastItem) !== 'failed';
+                
+                const typeStatus = !typeHasFail ? 'green' : (typeLastOk ? 'yellow' : 'red');
+                const typeIcon = typeStatus === 'green' ? '✅' : typeStatus === 'yellow' ? '⚠️' : '❌';
+                const typeBg = typeStatus === 'green' ? '#f0fdf4' : typeStatus === 'yellow' ? '#fefce8' : '#fef2f2';
+                
+                html += `
+                    <div class="nav-subgroup">
+                        <div class="nav-subheader" onclick="toggleNavSubgroup(this)" style="display:flex;align-items:center;gap:6px;padding:5px 8px;cursor:pointer;border-radius:4px;font-size:11px;background:${typeBg};margin-bottom:1px;">
+                            <span class="nav-arrow" style="font-size:9px;color:#9ca3af;width:10px;">▶</span>
+                            <span>${typeIcon}</span>
+                            <span style="color:#374151;flex:1;">${typeName}</span>
+                            <span style="color:#9ca3af;font-size:9px;">${items.length}</span>
+                        </div>
+                        <div class="nav-subitems" style="margin-left:16px;display:none;">`;
+                
+                // 按时间倒序
+                const sortedItems = [...items].reverse();
+                for (const a of sortedItems) {
+                    const status = getActionStatus(a);
+                    const statusIcon = status === 'success' ? '✅' : status === 'failed' ? '❌' : '•';
+                    const timeStr = (a.time || '').split(' ')[1] || '';
+                    const globalIdx = actions.indexOf(a);
+                    const brief = formatActionDetail(a);
+                    
+                    html += `
+                        <div class="nav-item" data-idx="${globalIdx}" onclick="showActionDetail(${globalIdx})" style="display:flex;align-items:center;gap:4px;padding:4px 8px;cursor:pointer;border-radius:3px;font-size:10px;border-left:2px solid transparent;margin-bottom:1px;">
+                            <span>${statusIcon}</span>
+                            <span style="color:#9ca3af;">${timeStr}</span>
+                            <span style="color:#6b7280;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${brief}</span>
+                        </div>`;
+                }
+                
+                html += '</div></div>';
+            }
+            
+            html += '</div></div>';
+            return html;
+        }
+        
+        // 构建问题目录 - 默认折叠
+        function buildProblemNav() {
+            if (problemList.length === 0) return '';
+            const solvedCount = problemList.filter(p=>p.solved).length;
+            const allSolved = solvedCount === problemList.length;
+            const noneSolved = solvedCount === 0;
+            
+            // 绿=全解决，黄=部分解决，红=全没解决
+            const status = allSolved ? 'green' : (solvedCount > 0 ? 'yellow' : 'red');
+            const icon = status === 'green' ? '✅' : status === 'yellow' ? '⚠️' : '❌';
+            const bg = status === 'green' ? '#f0fdf4' : status === 'yellow' ? '#fefce8' : '#fef2f2';
+            const border = status === 'green' ? '#bbf7d0' : status === 'yellow' ? '#fef08a' : '#fecaca';
+            
+            let html = `
+                <div class="nav-folder" data-stage="problems">
+                    <div class="nav-header" onclick="toggleNavFolder(this)" style="display:flex;align-items:center;gap:6px;padding:8px 10px;cursor:pointer;border-radius:6px;margin-bottom:2px;background:${bg};border:1px solid ${border};">
+                        <span class="nav-arrow" style="font-size:10px;color:#9ca3af;width:12px;">▶</span>
+                        <span style="font-size:14px;">⚠️</span>
+                        <span style="font-size:12px;font-weight:600;color:#dc2626;flex:1;">问题</span>
+                        <span style="font-size:10px;color:#6b7280;">${solvedCount}/${problemList.length}</span>
+                        <span style="font-size:14px;">${icon}</span>
+                    </div>
+                    <div class="nav-children" style="margin-left:12px;display:none;">`;
+            
+            for (let i = 0; i < problemList.length; i++) {
+                const p = problemList[i];
+                const pIcon = p.solved ? '✅' : '❌';
+                const pBg = p.solved ? '#f0fdf4' : '#fef2f2';
+                html += `
+                    <div class="nav-item" data-problem="${i}" onclick="showProblemDetail(${i})" style="display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;border-radius:4px;font-size:11px;border-left:2px solid transparent;margin-bottom:1px;background:${pBg};">
+                        <span style="font-size:10px;">${pIcon}</span>
+                        <span style="color:#374151;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+                    </div>`;
+            }
+            
+            html += '</div></div>';
+            return html;
+        }
+        
+        // 格式化操作详情（简短版）
+        function formatActionDetail(a) {
+            const d = a.data || {};
+            if (a.action === 'selftest') {
+                if (d.passed === true) return '通过';
+                if (d.passed === false) return (d.errors || []).slice(0, 2).join(', ') || '异常';
+            }
+            if (a.action === 'identify') return d.model || '--';
+            if (a.action === 'measure') return d.result || '--';
+            if (a.action === 'calibration') return `F${d.pos || '?'} ${d.distance || '--'}mm`;
+            if (a.action === 'apd') return d.voltage || '--';
+            if (a.action === 'wave') return `${d.points || 0}点`;
+            if (a.action === 'device_connected') return d.port || '';
+            return '';
+        }
+        
+        // 创建弹窗 - 左右分栏布局
+        let modal = document.getElementById('detailModal');
+        if (modal) modal.remove();
+        
+        modal = document.createElement('div');
+        modal.id = 'detailModal';
+        modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;';
+        modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+        
+        const finalStatus = data.summary?.selftest_passed;
+        const statusText = finalStatus === true ? '正常' : finalStatus === false ? '异常' : '未知';
+        const statusIcon = finalStatus === true ? '✅' : finalStatus === false ? '⚠️' : '❓';
+        const statusBg = finalStatus === true ? '#dcfce7' : finalStatus === false ? '#fee2e2' : '#f3f4f6';
+        const statusColor = finalStatus === true ? '#16a34a' : finalStatus === false ? '#dc2626' : '#6b7280';
+        
+        modal.innerHTML = `
+            <div style="background:#fff;border-radius:16px;width:1000px;max-width:95vw;height:85vh;overflow:hidden;box-shadow:0 25px 80px rgba(0,0,0,0.4);display:flex;flex-direction:column;">
+                <!-- 头部 -->
+                <div style="background:linear-gradient(135deg,#1e3a5f,#0f172a);color:#fff;padding:12px 20px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span style="font-size:24px;">📋</span>
+                        <div>
+                            <div style="font-size:15px;font-weight:700;">${data.model} - ${data.device_id}</div>
+                            <div style="font-size:11px;opacity:0.7;">版本: ${data.version} | 更新: ${data.last_update || '--'}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="background:${statusBg};padding:6px 12px;border-radius:6px;display:flex;align-items:center;gap:6px;">
+                            <span style="font-size:16px;">${statusIcon}</span>
+                            <span style="font-weight:600;font-size:12px;color:${statusColor};">${statusText}</span>
+                        </div>
+                        <div style="display:flex;gap:12px;font-size:11px;color:rgba(255,255,255,0.8);">
+                            <span>操作 <b style="color:#fff;">${actions.length}</b></span>
+                            <span>问题 <b style="color:#fca5a5;">${problemsFound}</b></span>
+                            <span>解决 <b style="color:#86efac;">${problemsSolved}</b></span>
+                        </div>
+                        <button onclick="document.getElementById('detailModal').remove()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:18px;cursor:pointer;width:32px;height:32px;border-radius:6px;">&times;</button>
+                    </div>
+                </div>
+                
+                <!-- 主体：左右分栏 -->
+                <div style="flex:1;display:flex;overflow:hidden;">
+                    <!-- 左侧：目录树 -->
+                    <div style="width:280px;background:#f8fafc;border-right:1px solid #e5e7eb;overflow-y:auto;padding:12px;">
+                        <div style="font-size:10px;color:#9ca3af;margin-bottom:8px;padding:0 8px;">📁 操作记录</div>
+                        ${buildProblemNav()}
+                        ${buildTreeNav('identify', stages.identify)}
+                        ${buildTreeNav('calibration', stages.calibration)}
+                        ${buildTreeNav('repair', stages.repair)}
+                        ${buildTreeNav('other', stages.other)}
+                    </div>
+                    
+                    <!-- 右侧：详情面板 -->
+                    <div id="detailPanel" style="flex:1;overflow-y:auto;padding:20px;background:#fff;">
+                        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;">
+                            <div style="font-size:48px;margin-bottom:12px;">👈</div>
+                            <div style="font-size:14px;">点击左侧项目查看详情</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+        document.body.appendChild(modal);
+        
+        // 默认选中第一个操作
+        setTimeout(() => {
+            const firstItem = modal.querySelector('.nav-item');
+            if (firstItem) firstItem.click();
+        }, 100);
+    } catch(e) {
+        showToast('error', '加载失败', e.message);
+        console.error('showTrackingDetail error:', e);
+    }
+}
+
+// 左右分栏布局的导航函数
+function toggleNavFolder(header) {
+    const folder = header.parentElement;
+    const children = folder.querySelector('.nav-children');
+    const arrow = header.querySelector('.nav-arrow');
+    if (children.style.display === 'none') {
+        children.style.display = 'block';
+        arrow.textContent = '▼';
+    } else {
+        children.style.display = 'none';
+        arrow.textContent = '▶';
+    }
+}
+
+function toggleNavSubgroup(header) {
+    const subgroup = header.parentElement;
+    const items = subgroup.querySelector('.nav-subitems');
+    const arrow = header.querySelector('.nav-arrow');
+    if (items.style.display === 'none') {
+        items.style.display = 'block';
+        arrow.textContent = '▼';
+    } else {
+        items.style.display = 'none';
+        arrow.textContent = '▶';
+    }
+    event.stopPropagation();
+}
+
+function showActionDetail(idx) {
+    const actions = window._trackingActions;
+    const actionNames = window._trackingActionNames;
+    if (!actions || idx < 0 || idx >= actions.length) return;
+    
+    const a = actions[idx];
+    const d = a.data || {};
+    const status = getActionStatus(a);
+    const statusIcon = status === 'success' ? '✅' : status === 'failed' ? '❌' : 'ℹ️';
+    const statusText = status === 'success' ? '成功' : status === 'failed' ? '失败' : '信息';
+    const statusColor = status === 'success' ? '#16a34a' : status === 'failed' ? '#dc2626' : '#6b7280';
+    const actionName = actionNames[a.action] || a.action;
+    
+    // 高亮选中项
+    document.querySelectorAll('#detailModal .nav-item').forEach(el => {
+        el.style.background = '';
+        el.style.borderLeftColor = 'transparent';
+    });
+    const selectedItem = document.querySelector(`#detailModal .nav-item[data-idx="${idx}"]`);
+    if (selectedItem) {
+        selectedItem.style.background = '#eff6ff';
+        selectedItem.style.borderLeftColor = '#3b82f6';
+    }
+    
+    // 构建详情内容
+    let detailHtml = `
+        <div style="margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <span style="font-size:32px;">${statusIcon}</span>
+                <div>
+                    <div style="font-size:18px;font-weight:700;color:#1f2937;">${actionName}</div>
+                    <div style="font-size:12px;color:#6b7280;">${a.time || '--'}</div>
+                </div>
+                <div style="margin-left:auto;padding:6px 12px;border-radius:6px;background:${status === 'success' ? '#dcfce7' : status === 'failed' ? '#fee2e2' : '#f3f4f6'};color:${statusColor};font-size:12px;font-weight:600;">
+                    ${statusText}
+                </div>
+            </div>
+        </div>
+        
+        <div style="background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:12px;">📋 详细信息</div>
+            <div style="display:grid;grid-template-columns:100px 1fr;gap:8px 16px;font-size:13px;">`;
+    
+    // 根据操作类型显示不同字段
+    if (a.action === 'selftest') {
+        detailHtml += `
+            <span style="color:#6b7280;">状态</span>
+            <span style="font-weight:600;color:${d.passed ? '#16a34a' : '#dc2626'};">${d.passed ? '✅ 通过' : '❌ 异常'}</span>`;
+        if (d.errorCode) {
+            detailHtml += `
+                <span style="color:#6b7280;">错误码</span>
+                <span style="font-family:monospace;background:#fee2e2;padding:2px 8px;border-radius:4px;">0x${d.errorCode.toString(16).toUpperCase().padStart(8,'0')}</span>`;
+        }
+        if (d.errors?.length) {
+            detailHtml += `
+                <span style="color:#6b7280;">错误项</span>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    ${d.errors.map(e => `<span style="background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:4px;font-size:11px;">${e}</span>`).join('')}
+                </div>`;
+        }
+    } else if (a.action === 'identify') {
+        detailHtml += `
+            <span style="color:#6b7280;">型号</span><span style="font-weight:600;">${d.model || '--'}</span>
+            <span style="color:#6b7280;">设备ID</span><span style="font-family:monospace;">${d.device_id || '--'}</span>
+            <span style="color:#6b7280;">版本</span><span>${d.version || '--'}</span>`;
+        if (d.sw_version) detailHtml += `<span style="color:#6b7280;">软件版本</span><span>${d.sw_version}</span>`;
+        if (d.app_crc_full) detailHtml += `<span style="color:#6b7280;">CRC</span><span style="font-family:monospace;">${d.app_crc_full}</span>`;
+    } else if (a.action === 'measure') {
+        detailHtml += `
+            <span style="color:#6b7280;">测距结果</span>
+            <span style="font-size:24px;font-weight:700;color:${d.valid ? '#16a34a' : '#dc2626'};">${d.result || '--'}</span>
+            <span style="color:#6b7280;">有效性</span><span>${d.valid ? '✅ 有效' : '❌ 无效'}</span>`;
+    } else if (a.action === 'calibration') {
+        detailHtml += `
+            <span style="color:#6b7280;">校准点</span><span style="font-weight:600;">F${d.pos || '?'}</span>
+            <span style="color:#6b7280;">目标距离</span><span style="font-size:18px;font-weight:700;">${d.distance || '--'} mm</span>
+            <span style="color:#6b7280;">结果</span><span style="color:${d.success !== false ? '#16a34a' : '#dc2626'};">${d.success !== false ? '✅ 成功' : '❌ 失败'}</span>`;
+    } else if (a.action === 'apd') {
+        detailHtml += `
+            <span style="color:#6b7280;">APD电压</span>
+            <span style="font-size:28px;font-weight:700;color:#3b82f6;">${d.voltage || '--'}</span>`;
+    } else if (a.action === 'wave') {
+        detailHtml += `
+            <span style="color:#6b7280;">数据点数</span><span>${d.points || 0} 个</span>
+            <span style="color:#6b7280;">极差</span><span style="font-weight:600;">${d.range || '--'}</span>`;
+    } else if (a.action === 'device_connected' || a.action === 'device_disconnected') {
+        detailHtml += `
+            <span style="color:#6b7280;">端口</span><span style="font-weight:600;">${d.port || '--'}</span>`;
+    } else {
+        // 通用显示
+        for (const [k, v] of Object.entries(d)) {
+            if (v !== null && v !== undefined && v !== '') {
+                detailHtml += `<span style="color:#6b7280;">${k}</span><span>${typeof v === 'object' ? JSON.stringify(v) : v}</span>`;
+            }
+        }
+    }
+    
+    detailHtml += `</div></div>`;
+    
+    // 原始数据
+    detailHtml += `
+        <div style="background:#f1f5f9;border-radius:8px;padding:12px;">
+            <div style="font-size:11px;color:#6b7280;margin-bottom:8px;">🔧 原始数据</div>
+            <pre style="margin:0;font-size:11px;font-family:monospace;color:#374151;white-space:pre-wrap;word-break:break-all;">${JSON.stringify(d, null, 2)}</pre>
+        </div>`;
+    
+    document.getElementById('detailPanel').innerHTML = detailHtml;
+}
+
+function showProblemDetail(idx) {
+    const problems = window._trackingProblems;
+    if (!problems || idx < 0 || idx >= problems.length) return;
+    
+    const p = problems[idx];
+    
+    // 高亮选中项
+    document.querySelectorAll('#detailModal .nav-item').forEach(el => {
+        el.style.background = '';
+        el.style.borderLeftColor = 'transparent';
+    });
+    const selectedItem = document.querySelector(`#detailModal .nav-item[data-problem="${idx}"]`);
+    if (selectedItem) {
+        selectedItem.style.background = '#fef2f2';
+        selectedItem.style.borderLeftColor = '#dc2626';
+    }
+    
+    const icon = p.solved ? '✅' : '❌';
+    const statusText = p.solved ? '已解决' : '未解决';
+    const statusColor = p.solved ? '#16a34a' : '#dc2626';
+    
+    const detailHtml = `
+        <div style="margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <span style="font-size:32px;">⚠️</span>
+                <div>
+                    <div style="font-size:18px;font-weight:700;color:#1f2937;">${p.name}</div>
+                    <div style="font-size:12px;color:#6b7280;">问题追踪</div>
+                </div>
+                <div style="margin-left:auto;padding:6px 12px;border-radius:6px;background:${p.solved ? '#dcfce7' : '#fee2e2'};color:${statusColor};font-size:12px;font-weight:600;">
+                    ${icon} ${statusText}
+                </div>
+            </div>
+        </div>
+        
+        <div style="background:#f8fafc;border-radius:12px;padding:16px;">
+            <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:12px;">📋 问题详情</div>
+            <div style="display:grid;grid-template-columns:80px 1fr;gap:8px 16px;font-size:13px;">
+                <span style="color:#6b7280;">问题</span><span style="font-weight:600;color:#dc2626;">${p.name}</span>
+                <span style="color:#6b7280;">发现时间</span><span>${p.foundTime || '--'}</span>
+                <span style="color:#6b7280;">状态</span><span style="color:${statusColor};font-weight:600;">${statusText}</span>
+                ${p.solved ? `<span style="color:#6b7280;">解决时间</span><span>${p.solvedTime || '--'}</span>` : ''}
+            </div>
+        </div>`;
+    
+    document.getElementById('detailPanel').innerHTML = detailHtml;
+}
+
+// 判断操作状态
+function getActionStatus(action) {
+    const a = action.action;
+    const d = action.data || {};
+    
+    // 明确失败的
+    if (a.includes('failed') || a.includes('error')) return 'failed';
+    if (d.success === false || d.passed === false || d.valid === false) return 'failed';
+    if (d.error && d.error !== '0x0' && d.error !== '0x00000000') return 'failed';
+    
+    // 明确成功的
+    if (a === 'calibration_complete' || a === 'identify') return 'success';
+    if (d.success === true || d.passed === true || d.cal_success === true) return 'success';
+    if (a === 'selftest' && d.passed === true) return 'success';
+    if (a === 'measure' && d.valid === true) return 'success';
+    if (a === 'calibration' && d.success !== false) return 'success';
+    if (a === 'apd' && d.voltage > 0) return 'success';
+    if (a === 'wave' && d.points > 0) return 'success';
+    
+    // 其他为信息类
+    return 'info';
+}
+
+// 格式化操作数据
+function formatActionData(data) {
+    const parts = [];
+    if (data.voltage) parts.push('电压:' + data.voltage);
+    if (data.result) parts.push(data.result);
+    if (data.distance) parts.push(data.distance + 'mm');
+    if (data.pos) parts.push('F' + data.pos);
+    if (data.range) parts.push('极差:' + data.range);
+    if (data.points) parts.push(data.points + '点');
+    if (data.passed === true) parts.push('通过');
+    if (data.passed === false) parts.push('异常');
+    if (data.errors?.length) parts.push(data.errors.slice(0,2).join(','));
+    if (data.port) parts.push(data.port);
+    if (data.reason) parts.push(data.reason);
+    return parts.join(' | ') || JSON.stringify(data).slice(0, 50);
+}
+
+function getActionIcon(action) {
+    const icons = {
+        'device_connected': '🔌',
+        'device_disconnected': '⏏️',
+        'identify': '🔍',
+        'identify_failed': '❌',
+        'selftest': '🔬',
+        'apd': '⚡',
+        'wave': '📊',
+        'measure': '📏',
+        'calibration': '🎯',
+        'calibration_complete': '✅',
+        'calibration_failed': '❌',
+        'laser_on': '💡',
+        'laser_off': '🔅',
+        'voltage_up': '⬆️',
+        'voltage_down': '⬇️',
+        'clear_error': '🧹',
+        'cal_laser_on': '💡',
+        'cal_laser_off': '🔅'
+    };
+    return icons[action] || '📝';
+}
+
+function exportRecords() {
+    const model = document.getElementById('recordModelFilter')?.value || '';
+    window.open(`/api/repair_records/export?model=${encodeURIComponent(model)}`, '_blank');
+    addLog('导出记录...', 'info');
+}
+
+// ========== 设备列表 ==========
+async function loadDeviceList() {
+    try {
+        const resp = await fetch('/api/device_list');
+        const data = await resp.json();
+        if (data.success && data.devices) {
+            const select = document.getElementById('deviceModel');
+            select.innerHTML = '';
+            for (const dev of data.devices) {
+                select.innerHTML += `<option value="${dev.id}">${dev.name}</option>`;
+            }
+            if (data.current) select.value = data.current;
+        }
+    } catch(e) {}
+}
+async function switchDevice(deviceId) {
+    try {
+        await fetch('/api/switch_device', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({deviceId}) });
+        addLog(`切换设备: ${deviceId}`, 'info');
+    } catch(e) {}
+}
+
+// ========== 轮询检测设备状态（备用方案）==========
+let lastConnectedState = null;
+setInterval(async () => {
+    try {
+        const resp = await fetch('/api/status');
+        const data = await resp.json();
+        
+        // 状态变化检测
+        if (lastConnectedState !== null && lastConnectedState !== data.connected) {
+            if (data.connected) {
+                // 设备连接
+                setConnected(true, data.port);
+                closeOverlay();
+                showToast('success', '设备已连接', data.port);
+                addLog(`已连接: ${data.port}`, 'success');
+                if (data.version) updateStatusBar({ version: data.version });
+                if (data.model) {
+                    deviceInfo.model = data.model;
+                    document.getElementById('infoModel').textContent = data.model;
+                }
+                // 自动诊断
+                if (document.getElementById('autoDiag')?.checked && !autoDiagPending) {
+                    autoDiagPending = true;
+                    setTimeout(() => { identifyDevice(); autoDiagPending = false; }, 500);
+                }
+            } else {
+                // 设备断开
+                setConnected(false);
+                showToast('warning', '设备已断开', lastConnectedState ? '已拔出' : '');
+                addLog('设备断开', 'warning');
+                showOverlay();
+                document.getElementById('valVersion').textContent = '--';
+                document.getElementById('valApd').textContent = '--';
+                document.getElementById('valSelftest').textContent = '--';
+                autoDiagPending = false;
+            }
+        }
+        lastConnectedState = data.connected;
+    } catch(e) {}
+}, 300);  // 每300ms检测一次
+
+// ========== SocketIO ==========
+const socket = io();
+console.log('SocketIO初始化');
+
+// 测试连接状态
+window.testSocket = function() {
+    console.log('Socket connected:', socket.connected);
+    console.log('Socket id:', socket.id);
+    addLog(`Socket状态: ${socket.connected ? '已连接' : '未连接'}, ID: ${socket.id || '无'}`, 'info');
+};
+
+socket.on('connect', () => {
+    addLog('实时通道已连接', 'success');
+    console.log('SocketIO connected, id:', socket.id);
+});
+socket.on('disconnect', () => {
+    addLog('实时通道断开', 'warning');
+    console.log('SocketIO disconnected');
+});
+socket.on('connect_error', (err) => {
+    addLog('实时通道连接失败: ' + err.message, 'error');
+    console.error('SocketIO connect_error:', err);
+});
+socket.on('scan_status', (d) => {
+    addLog(`扫描状态: ${d.enabled ? '已启用' : '已禁用'}`, 'info');
+    document.getElementById('autoScan').checked = d.enabled;
+});
+socket.on('auto_status', (d) => {
+    console.log('收到auto_status事件:', d);
+    addLog(`收到auto_status: connected=${d.connected}, port=${d.port}`, 'info');
+    
+    if (d.connected) {
+        const wasConnected = isConnected;
+        setConnected(true, d.port);
+        closeOverlay();
+        
+        if (!wasConnected) {
+            showToast('success', '设备已连接', d.port);
+            addLog(`已连接: ${d.port}`, 'success');
+            // 记录设备接入
+            autoSaveRecord('device_connected', { 
+                port: d.port, 
+                time: new Date().toISOString(),
+                auto: true  // 自动扫描连接
+            });
+        }
+        
+        // 显示版本信息
+        if (d.version) {
+            updateStatusBar({ version: d.version });
+            deviceInfo.version = d.version;
+        }
+        if (d.model) {
+            deviceInfo.model = d.model;
+            document.getElementById('infoModel').textContent = d.model;
+        }
+        
+        // 自动诊断 - 新连接时触发
+        const autoDiagEnabled = document.getElementById('autoDiag')?.checked;
+        if (!wasConnected && autoDiagEnabled && !autoDiagPending) {
+            autoDiagPending = true;
+            addLog('自动诊断启动...', 'info');
+            setTimeout(() => {
+                if (isConnected) {
+                    identifyDevice();
+                }
+                // 延长重置时间，避免重复触发
+                setTimeout(() => { autoDiagPending = false; }, 3000);
+            }, 500);
+        }
+    } else if (!d.connected && isConnected) {
+        // 记录设备断开
+        autoSaveRecord('device_disconnected', { 
+            port: d.port, 
+            time: new Date().toISOString(),
+            reason: 'unplugged'
+        });
+        setConnected(false);
+        showToast('warning', '设备已断开', d.port || '');
+        addLog('设备断开', 'warning');
+        showOverlay();
+        // 重置显示
+        document.getElementById('valVersion').textContent = '--';
+        document.getElementById('valApd').textContent = '--';
+        document.getElementById('valSelftest').textContent = '--';
+        // 重置autoDiagPending，允许下次连接时触发
+        autoDiagPending = false;
+    }
+});
+socket.on('new_port_detected', (d) => {
+    closeOverlay();
+    addLog(`检测到新设备: ${d.port}`, 'info');
+    showToast('info', '检测到新设备', d.port);
+});
+socket.on('device_changed', (d) => {
+    if (d.config) {
+        const sel = document.getElementById('deviceModel');
+        if (sel) sel.value = d.deviceId;
+        showToast('info', d.auto_matched ? '自动匹配设备' : '设备配置更新', d.config.name);
+        addLog(d.auto_matched ? `自动匹配: ${d.config.name}` : `设备更新: ${d.config.name}`, 'info');
+    }
+});
+
+// ========== 初始化 ==========
+document.addEventListener('DOMContentLoaded', async () => {
+    addLog('系统启动', 'info');
+    await loadDeviceList();
+    
+    // 刷新串口列表
+    refreshPorts();
+    
+    // 加载配置
+    try {
+        const resp = await fetch('/api/config');
+        const config = await resp.json();
+        if (config.autoScan !== undefined) document.getElementById('autoScan').checked = config.autoScan;
+        if (config.autoDiag !== undefined) document.getElementById('autoDiag').checked = config.autoDiag;
+        addLog(`配置: 扫描=${config.autoScan ? '开' : '关'} 诊断=${config.autoDiag ? '开' : '关'}`, 'info');
+    } catch(e) { addLog('加载配置失败', 'error'); }
+    
+    // 加载记录历史
+    loadRecordHistory();
+    
+    // 检查连接状态
+    try {
+        const resp = await fetch('/api/status');
+        const data = await resp.json();
+        if (data.connected) {
+            setConnected(true, data.port);
+            if (data.version) {
+                updateStatusBar({ version: data.version });
+                deviceInfo.version = data.version;
+            }
+            if (data.model) {
+                deviceInfo.model = data.model;
+                document.getElementById('infoModel').textContent = data.model;
+            }
+            addLog(`已连接: ${data.port}`, 'success');
+            // 已连接时自动识别
+            if (document.getElementById('autoDiag')?.checked && !autoDiagPending) {
+                autoDiagPending = true;
+                addLog('自动诊断启动...', 'info');
+                setTimeout(() => { 
+                    identifyDevice(); 
+                    setTimeout(() => { autoDiagPending = false; }, 2000);
+                }, 500);
+            }
+        } else {
+            showOverlay();
+        }
+    } catch(e) { showOverlay(); }
+    
+    // 保存配置变更
+    document.getElementById('autoScan')?.addEventListener('change', saveConfig);
+    document.getElementById('autoDiag')?.addEventListener('change', saveConfig);
+});
+
+async function saveConfig() {
+    const autoScan = document.getElementById('autoScan')?.checked;
+    const autoDiag = document.getElementById('autoDiag')?.checked;
+    const config = { autoScan, autoDiag };
+    
+    addLog(`设置: 扫描=${autoScan ? '开' : '关'} 诊断=${autoDiag ? '开' : '关'}`, 'info');
+    
+    try {
+        const resp = await fetch('/api/config', { 
+            method: 'POST', 
+            headers: {'Content-Type': 'application/json'}, 
+            body: JSON.stringify(config) 
+        });
+        const data = await resp.json();
+        if (data.success) {
+            showToast('success', '设置已保存', `扫描:${autoScan ? '开' : '关'} 诊断:${autoDiag ? '开' : '关'}`);
+        }
+    } catch(e) {
+        showToast('error', '保存失败', e.message);
+    }
+}
+</script>
+</body>
+</html>

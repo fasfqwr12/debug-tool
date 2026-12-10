@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OLED1312 界面画布 v0.1</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:13px/1.45 "Microsoft YaHei",sans-serif;background:#0d0d14;color:#c9d1d9;height:100vh;overflow:hidden}
+  .top{height:46px;background:#16161f;border-bottom:1px solid #262636;display:flex;align-items:center;gap:10px;padding:0 14px;position:relative;z-index:20}
+  .top b{color:#00ff88;font-size:14px}
+  .top .sub{color:#5f6672;font-size:11.5px}
+  .btn{background:#20202e;border:1px solid #33334a;color:#c9d1d9;padding:5px 11px;border-radius:5px;cursor:pointer;font-size:12px}
+  .btn:hover{border-color:#00ff88}
+  .btn.on{background:#00ff88;color:#0c0c14;font-weight:700}
+  .btn.sm{padding:3px 8px;font-size:11px}
+
+  #canvas{position:absolute;top:46px;left:0;right:0;bottom:0;overflow:auto;cursor:default;
+          background-image:radial-gradient(#1e1e2c 1px,transparent 1px);background-size:22px 22px}
+  #world{position:relative;width:2300px;height:1500px}
+  #svg{position:absolute;left:0;top:0;width:2300px;height:1500px;pointer-events:none;overflow:visible}
+
+  .node{position:absolute;min-width:186px;background:#191924;border:1px solid #2e2e42;border-radius:8px;
+        box-shadow:0 4px 16px rgba(0,0,0,.5);user-select:none;z-index:5}
+  .node.sel{border-color:#00ff88;box-shadow:0 0 0 1px #00ff88,0 6px 20px rgba(0,255,136,.25)}
+  .node.hot{border-color:#ffd93d;box-shadow:0 0 0 1px #ffd93d}
+  .nhead{padding:6px 10px;border-radius:7px 7px 0 0;font-weight:700;font-size:12.5px;cursor:move;
+         display:flex;align-items:center;gap:6px;border-bottom:1px solid #2a2a3c}
+  .nhead .lv{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:3px;background:#00000055;color:#fff}
+  .l0 .nhead{background:#3a1f1f;color:#ff9a9a} .l1 .nhead{background:#3a3018;color:#ffd98a}
+  .l2 .nhead{background:#16303f;color:#8ecbff} .lg .nhead{background:#2c1f3a;color:#c9a0ff}
+  .nbody{padding:4px 0 6px}
+  .loadrow{padding:2px 10px;font-size:10.5px;color:#6b7280;font-family:Consolas,monospace}
+  .row{position:relative;padding:3px 10px 3px 10px;font-size:11px;display:flex;align-items:center;gap:5px}
+  .row:hover{background:#20202e}
+  .row .act{font-family:Consolas,monospace;color:#7ee787;font-size:10.5px}
+  .row .act.ev{color:#c084fc}
+  .row .st{color:#8b949e;font-size:10px}
+  .inport{position:absolute;left:-6px;top:16px;width:11px;height:11px;border-radius:50%;
+          background:#0d0d14;border:2px solid #4a4a63;cursor:crosshair}
+  .inport:hover{border-color:#00ff88;background:#00ff88}
+  .outport{width:11px;height:11px;border-radius:50%;background:#0d0d14;border:2px solid #4a4a63;
+           cursor:crosshair;flex:0 0 auto;margin-left:auto}
+  .outport:hover{border-color:#00ff88;background:#00ff88}
+
+  #tmp{stroke:#ffd93d;stroke-width:2;fill:none;stroke-dasharray:5 4}
+
+  /* 屏幕浮窗 */
+  #screenBox{position:fixed;left:14px;bottom:14px;width:230px;background:#16161f;border:1px solid #2a2a3c;
+             border-radius:10px;padding:8px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+  #screenBox .cap{font-size:11px;color:#6b7280;margin-bottom:6px;display:flex;justify-content:space-between}
+  .scr{width:204px;height:204px;border-radius:50%;background:#050a06;position:relative;margin:0 auto;
+       border:2px solid #22222e;box-shadow:inset 0 0 26px rgba(0,255,136,.06)}
+  .scr.off{background:#020203}
+  .el{position:absolute;color:#00ff88;font-family:Consolas,monospace;opacity:0;text-shadow:0 0 6px rgba(0,255,136,.8)}
+  .el.on{opacity:1}
+  .el.blink{animation:bk .2s steps(1) infinite}
+  @keyframes bk{0%,49%{opacity:1}50%,100%{opacity:0}}
+  #s_main{top:78px;left:50%;transform:translateX(-50%);font-size:27px;letter-spacing:2px;font-weight:700}
+  #s_unit{top:110px;left:50%;transform:translateX(-50%);font-size:10px}
+  #s_sub2{top:128px;left:50%;transform:translateX(-50%);font-size:12px}
+  #s_club{top:52px;right:34px;font-size:15px;font-weight:700}
+  #s_dir{top:70px;right:36px;font-size:11px}
+  #s_ai{top:48px;right:18px;font-size:8px;border:1px solid #00ff88;border-radius:2px;padding:0 2px}
+  #s_player{top:48px;left:30px;font-size:7.5px}
+  #s_cross{top:74px;left:50%;transform:translate(-50%,-50%);font-size:20px;color:#ff4d4d}
+
+  #legend{position:fixed;right:14px;bottom:14px;background:#16161f;border:1px solid #2a2a3c;border-radius:8px;
+          padding:8px 10px;font-size:10.5px;color:#6b7280;z-index:30;line-height:1.7}
+  #legend i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#2a1f1f;border:1px solid #ff6b6b;
+         color:#ff9a9a;padding:6px 14px;border-radius:6px;font-size:12px;opacity:0;transition:.2s;z-index:50}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>OLED1312 界面画布</b>
+  <span class="sub">拖节点摆位置 · 从 ● 拖线连接 · 点线删除 · 双击空白新建界面</span>
+  <span style="flex:1"></span>
+  <button class="btn" id="btnPlay">▶ 播放路径</button>
+  <button class="btn" id="btnAuto">⤢ 自动布局</button>
+  <button class="btn" id="btnReset">⟲ 复位</button>
+</div>
+
+<div id="canvas">
+  <div id="world">
+    <svg id="svg"><defs>
+      <marker id="arw" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#00ff88"/>
+      </marker>
+      <marker id="arwe" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#c084fc"/>
+      </marker>
+    </defs></svg>
+  </div>
+</div>
+
+<div id="screenBox">
+  <div class="cap"><span>屏幕预览</span><span id="scrName">—</span></div>
+  <div class="scr off" id="scr">
+    <div class="el" id="s_player">WOMAN PRO</div>
+    <div class="el" id="s_cross">✛</div>
+    <div class="el" id="s_club">H3</div>
+    <div class="el" id="s_dir">↑</div>
+    <div class="el" id="s_ai">AI</div>
+    <div class="el" id="s_main">288.9</div>
+    <div class="el" id="s_unit">Yd</div>
+    <div class="el" id="s_sub2">+0.6°</div>
+  </div>
+</div>
+
+<div id="legend">
+  <div><i style="background:#ff9a9a"></i>L0 启动</div>
+  <div><i style="background:#ffd98a"></i>L1 模式</div>
+  <div><i style="background:#8ecbff"></i>L2 界面</div>
+  <div><i style="background:#c9a0ff"></i>全局动作</div>
+  <div style="color:#7ee787">— 绿线：动作/跳转</div>
+  <div style="color:#c084fc">— 紫线：事件（只改 UI）</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 节点数据（这份就是将来的 oled1312_ui.json） ============ */
+const N = [
+ { id:'POWER_OFF', lv:'l0', t:'POWER_OFF', badge:'L0', x:60, y:80,
+   load:['全部 OFF'],
+   outs:[{id:'o1',label:'ACT_KEY_SHOT_LONG2S',to:'BOOT_ALL'}], scr:{off:true} },
+
+ { id:'BOOT_ALL', lv:'l0', t:'BOOT_ALL', badge:'L0', x:330, y:80,
+   load:['187 段全亮'],
+   outs:[{id:'o2',label:'ACT_TIMER_500MS',to:'PAGE_CLIENT_IDLE'}], scr:{all:true} },
+
+ { id:'PAGE_CLIENT_IDLE', lv:'l2', t:'PAGE_CLIENT_IDLE', badge:'L2', x:620, y:80,
+   load:['main_display','player','battery','unit'],
+   ins:true,
+   outs:[ {id:'o3',label:'ACT_KEY_SHOT_SHORT',to:'PAGE_CLIENT_MEAS',ui:'club_dir=BLINK'},
+          {id:'o4',label:'ACT_KEY_MODE_LONG2S',to:'PAGE_SETTING',ui:'全局·仅空闲'},
+          {id:'o5',label:'ACT_BAT_LOW',to:'PAGE_CLIENT_MEAS',ev:true} ],
+   scr:{main:'-- --',unit:'Yd',player:'WOMAN PRO',club:'',dir:'',sub2:''} },
+
+ { id:'PAGE_CLIENT_MEAS', lv:'l2', t:'PAGE_CLIENT_MEAS', badge:'L2', x:930, y:80,
+   load:['main_display','club_dir(BLINK)'],
+   ins:true,
+   outs:[ {id:'o6',label:'ACT_MEAS_OK 288.5',to:'PAGE_CLIENT_RESULT'},
+          {id:'o7',label:'EVT_MEAS_FAIL',to:'PAGE_CLIENT_IDLE',ev:true} ],
+   scr:{main:'-- --',unit:'Yd',cross:'blink',player:'WOMAN PRO'} },
+
+ { id:'PAGE_CLIENT_RESULT', lv:'l2', t:'PAGE_CLIENT_RESULT', badge:'L2', x:1260, y:80,
+   load:['main_display←SRC_DIST_SLOPE','sub2_display←SRC_SLOPE_H','lower_club←SRC_CLUB_MAIN'],
+   ins:true,
+   outs:[ {id:'o8',label:'ACT_KEY_SHOT_SHORT',to:'PAGE_CLIENT_MEAS',ui:'重测(覆盖L1)'} ],
+   scr:{main:'288.9',unit:'Yd',sub2:'+0.6°',club:'H3',dir:'↑',ai:true,player:'WOMAN PRO'} },
+
+ { id:'PAGE_SETTING', lv:'l1', t:'PAGE_SETTING', badge:'L1 正交', x:620, y:330,
+   load:['main_display','sub2_display','player'],
+   ins:true,
+   outs:[ {id:'o9',label:'ACT_KEY_MODE_LONG2S',to:'PAGE_CLIENT_IDLE',ui:'退出设置'},
+          {id:'o10',label:'ACT_KEY_MODE_SHORT',to:'PAGE_SETTING',ui:'下一项'} ],
+   scr:{main:'SET',sub2:'WOMAN',player:''} },
+
+ { id:'G_SET', lv:'lg', t:'ACT_KEY_MODE_LONG2S', badge:'全局 L0', x:620, y:560,
+   load:['生效条件：IDLE_ONLY'],
+   outs:[{id:'o11',label:'任意界面空闲时 → 跳设置',to:'PAGE_SETTING'}], scr:null },
+
+ { id:'G_OFF', lv:'lg', t:'ACT_KEY_SHOT_LONG2S', badge:'全局 L0', x:330, y:560,
+   load:['生效条件：ALWAYS'],
+   outs:[{id:'o12',label:'任意界面 → 关机',to:'POWER_OFF'}], scr:{off:true} },
+
+ { id:'AUTO_OFF', lv:'lg', t:'ACT_TIMER_8S', badge:'全局 空闲', x:930, y:560,
+   load:['IDLE_ONLY'],
+   outs:[{id:'o13',label:'8s 无操作 → 关机',to:'POWER_OFF'}], scr:{off:true} },
+];
+
+const EDGES = [];
+const world = document.getElementById('world');
+const svg   = document.getElementById('svg');
+let selNode = null, dragNode = null, dragOff = null, linking = null;
+
+/* ---------- 建节点 ---------- */
+function buildNodes(){
+  N.forEach(n=>{
+    const d=document.createElement('div');
+    d.className='node '+n.lv; d.style.left=n.x+'px'; d.style.top=n.y+'px'; d.dataset.id=n.id;
+    let h=`<div class="nhead">${n.t}<span class="lv">${n.badge}</span></div><div class="nbody">`;
+    n.load.forEach(l=>h+=`<div class="loadrow">${l}</div>`);
+    n.outs.forEach(o=>{
+      h+=`<div class="row"><span class="act ${o.ev?'ev':''}">${o.label}</span>
+          <span class="st">${o.ui||''}</span>
+          <span class="outport" data-from="${n.id}" data-oid="${o.id}"></span></div>`;
+    });
+    h+=`</div>`;
+    if (n.ins) h+=`<span class="inport" data-to="${n.id}"></span>`;
+    d.innerHTML=h;
+    world.appendChild(d);
+    n.el=d;
+
+    /* 拖动节点 */
+    d.querySelector('.nhead').addEventListener('mousedown',e=>{
+      e.stopPropagation(); selNode=n.id; markSel();
+      const r=world.getBoundingClientRect();
+      dragNode={n, dx:e.clientX-r.left-n.x, dy:e.clientY-r.top-n.y};
+    });
+    /* 从输出口拉线 */
+    d.querySelectorAll('.outport').forEach(p=>{
+      p.addEventListener('mousedown',e=>{
+        e.stopPropagation(); e.preventDefault();
+        const o=n.outs.find(x=>x.id===p.dataset.oid);
+        linking={from:n.id, oid:o.id, label:o.label, ev:o.ev};
+        let tmp=document.getElementById('tmp');
+        if(!tmp){ tmp=document.createElementNS('http://www.w3.org/2000/svg','path');
+                  tmp.id='tmp'; svg.appendChild(tmp); }
+      });
+    });
+    d.addEventListener('click',e=>{ e.stopPropagation(); selNode=n.id; markSel(); showScr(n); });
+  });
+  EDGES.length=0;
+  N.forEach(n=>n.outs.forEach(o=>{ if(o.to) EDGES.push({from:n.id,oid:o.id,to:o.to,ev:o.ev}); }));
+  drawEdges();
+}
+
+function markSel(){ N.forEach(n=>n.el.classList.toggle('sel', n.id===selNode)); }
+
+/* ---------- 端口坐标 ---------- */
+function outPos(n,oid){
+  const p=n.el.querySelector(`.outport[data-oid="${oid}"]`);
+  const r=p.getBoundingClientRect(), w=world.getBoundingClientRect();
+  return {x:r.left-w.left+r.width/2, y:r.top-w.top+r.height/2};
+}
+function inPos(n){
+  const r=n.el.getBoundingClientRect(), w=world.getBoundingClientRect();
+  return {x:r.left-w.left, y:r.top-w.top+22};
+}
+
+/* ---------- 画线 ---------- */
+function path(a,b,ev){
+  const dx=Math.max(60,Math.abs(b.x-a.x)*0.45);
+  return `M${a.x},${a.y} C${a.x+dx},${a.y} ${b.x-dx},${b.y} ${b.x},${b.y}`;
+}
+function drawEdges(){
+  if(!document.getElementById('e-labels')) return;
+}
+function redraw(){
+  [...svg.querySelectorAll('.edge,.elabel')].forEach(e=>e.remove());
+  EDGES.forEach((e,i)=>{
+    const a=N.find(n=>n.id===e.from), b=N.find(n=>n.id===e.to);
+    if(!a||!b) return;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d', path(outPos(a,e.oid), inPos(b), e.ev));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke', e.ev?'#c084fc':'#00ff88');
+    p.setAttribute('stroke-width','1.8');
+    p.setAttribute('stroke-opacity','.85');
+    p.setAttribute('marker-end', e.ev?'url(#arwe)':'url(#arw)');
+    p.setAttribute('class','edge'); p.dataset.i=i; p.style.pointerEvents='stroke';
+    p.style.cursor='pointer';
+    p.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      const o=a.outs.find(x=>x.id===e.oid); if(o) o.to=null;
+      EDGES.splice(i,1); redraw(); toast('已删除连线',false);
+    });
+    svg.appendChild(p);
+  });
+}
+
+/* ---------- 鼠标交互 ---------- */
+window.addEventListener('mousemove',e=>{
+  const w=world.getBoundingClientRect();
+  if(dragNode){
+    dragNode.n.x=e.clientX-w.left-dragNode.dx;
+    dragNode.n.y=e.clientY-w.top-dragNode.dy;
+    dragNode.n.el.style.left=dragNode.n.x+'px';
+    dragNode.n.el.style.top =dragNode.n.y+'px';
+    redraw();
+  }
+  if(linking){
+    const tmp=document.getElementById('tmp');
+    if(tmp){
+      const a=outPos(N.find(n=>n.id===linking.from), linking.oid);
+      const b={x:e.clientX-w.left,y:e.clientY-w.top};
+      tmp.setAttribute('d',path(a,b));
+    }
+  }
+});
+window.addEventListener('mouseup',e=>{
+  if(dragNode) dragNode=null;
+  if(linking){
+    const t=e.target.closest('.node');
+    const tmp=document.getElementById('tmp');
+    if(t){
+      const to=t.dataset.id, a=N.find(n=>n.id===linking.from);
+      /* 规则校验：不能自连、不能跨到别的 L1 组 */
+      if(to===linking.from) toast('不能自己连自己',true);
+      else{
+        const o=a.outs.find(x=>x.id===linking.oid); o.to=to;
+        EDGES.push({from:linking.from,oid:linking.oid,to,ev:linking.ev});
+        redraw();
+      }
+    }
+    if(tmp) tmp.remove();
+    linking=null;
+  }
+});
+
+/* ---------- 屏幕预览 ---------- */
+const EL=['s_main','s_unit','s_sub2','s_club','s_dir','s_ai','s_player','s_cross'];
+function showScr(n){
+  const scr=document.getElementById('scr');
+  document.getElementById('scrName').textContent=n.t;
+  if(!n.scr){ return; }
+  if(n.scr.all){
+    scr.classList.remove('off');
+    EL.forEach(id=>{const e=document.getElementById(id); e.className='el on'; e.style.opacity='.16';});
+    document.getElementById('s_main').textContent='8888';
+    document.getElementById('s_main').style.opacity='.16';
+    return;
+  }
+  if(n.scr.off){ scr.classList.add('off'); EL.forEach(id=>document.getElementById(id).className='el'); return; }
+  scr.classList.remove('off');
+  EL.forEach(id=>{const e=document.getElementById(id); e.className='el'; e.style.opacity='';});
+  const s=n.scr;
+  if(s.main){const e=document.getElementById('s_main');e.textContent=s.main;e.classList.add('on');}
+  if(s.unit){const e=document.getElementById('s_unit');e.textContent=s.unit;e.classList.add('on');}
+  if(s.sub2){const e=document.getElementById('s_sub2');e.textContent=s.sub2;e.classList.add('on');}
+  if(s.club){const e=document.getElementById('s_club');e.textContent=s.club;e.classList.add('on');}
+  if(s.dir){const e=document.getElementById('s_dir');e.textContent=s.dir;e.classList.add('on');}
+  if(s.player){const e=document.getElementById('s_player');e.textContent=s.player;e.classList.add('on');}
+  if(s.ai) document.getElementById('s_ai').classList.add('on');
+  if(s.cross){const e=document.getElementById('s_cross');e.classList.add('on'); if(s.cross==='blink')e.classList.add('blink');}
+}
+
+/* ---------- 播放：沿连线走 ---------- */
+let playing=false;
+function play(){
+  if(playing) return; playing=true;
+  document.getElementById('btnPlay').classList.add('on');
+  let cur='POWER_OFF', step=0;
+  const walk=()=>{
+    const n=N.find(x=>x.id===cur);
+    N.forEach(m=>m.el.classList.remove('hot'));
+    if(n){ n.el.classList.add('hot'); showScr(n); n.el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); }
+    const e=EDGES.find(x=>x.from===cur);
+    if(!e || step++>12){
+      playing=false; document.getElementById('btnPlay').classList.remove('on');
+      toast('流程结束于 '+cur,false); return;
+    }
+    cur=e.to;
+    setTimeout(walk,1100);
+  };
+  walk();
+}
+
+/* ---------- 工具 ---------- */
+let tt=null;
+function toast(msg,err){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.borderColor=err?'#ff6b6b':'#00ff88';
+  t.style.color=err?'#ff9a9a':'#7ee7a0'; t.style.background=err?'#2a1f1f':'#14251a';
+  t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800);
+}
+function autoLayout(){
+  const cols={l0:80,lg:620,l1:330,l2:80};
+  let i0=0,i1=0,i2=0;
+  N.forEach(n=>{
+    if(n.lv==='l0'){ n.x=80; n.y=70+i0*230; i0++; }
+    else if(n.lv==='lg'){ n.x=760; n.y=70+i2*230; i2++; }
+    else if(n.lv==='l1'){ n.x=430; n.y=480+i1*220; i1++; }
+    else { n.x=80+ (i0+i2)*0; }
+  });
+  /* L2 排一行 */
+  let k=0;
+  N.filter(n=>n.lv==='l2').forEach(n=>{ n.x=300+k*300; n.y=70; k++; });
+  N.forEach(n=>{ n.el.style.left=n.x+'px'; n.el.style.top=n.y+'px'; });
+  redraw();
+}
+document.getElementById('btnPlay').onclick = play;
+document.getElementById('btnAuto').onclick = autoLayout;
+document.getElementById('btnReset').onclick=()=>{ location.reload(); };
+document.getElementById('canvas').addEventListener('click',()=>{ selNode=null; markSel(); });
+document.getElementById('world').addEventListener('dblclick',e=>{
+  if(e.target.closest('.node')) return;
+  const w=world.getBoundingClientRect();
+  const id='PAGE_NEW_'+(N.length+1);
+  N.push({id,lv:'l2',t:id,badge:'L2',x:e.clientX-w.left,y:e.clientY-w.top,
+          load:['（空界面）'],ins:true,outs:[],scr:{main:'-- --'}});
+  buildNodes(); toast('新建 '+id,false);
+});
+
+/* 初始化 */
+buildNodes();
+requestAnimationFrame(()=>{ redraw(); showScr(N[0]); });
+</script>
+</body>
+</html>

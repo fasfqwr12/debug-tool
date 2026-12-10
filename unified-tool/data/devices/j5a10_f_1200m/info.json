@@ -1,0 +1,9 @@
+{
+  "id": "j5a10_f_1200m",
+  "name": "J5A10-F-1200M",
+  "description": "微影 i2 1200 米测距模块",
+  "lcdType": "segment",
+  "modelPattern": "^J5A10-F-1200M$",
+  "createdAt": "2026-05-19",
+  "updatedAt": "2026-05-22T15:28:58.073184"
+}

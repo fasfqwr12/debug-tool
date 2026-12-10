@@ -1,0 +1,3 @@
+{"ts": 1780473226.141, "elapsed_s": 0.031, "loop": 0, "stage": "firmware_load", "ok": true, "firmware": "E:\\tof\\qiangmiao\\data\\J57AACode_20260507\\J57AACode_20260507\\MCU_Slave\\Keil_project\\output\\SP56622-mMod-N32G430_v01p2.hex", "start_addr": "0x08002000", "min_addr": "0x08002000", "max_addr": "0x0800976B", "firmware_bytes": 30572}
+{"ts": 1780473228.255, "elapsed_s": 2.11, "loop": 1, "stage": "backend_status", "ok": false, "method": "debug_get_status", "error": "URLError(ConnectionRefusedError(10061, '由于目标计算机积极拒绝，无法连接。', None, 10061, None))"}
+{"ts": 1780473228.256, "elapsed_s": 2.141, "loop": 1, "stage": "loop_failed", "ok": false, "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>", "failed_stage": "backend_status"}

@@ -1,0 +1,2 @@
+﻿loop,success,failed_stage,error,firmware_bytes,packets,crc32,time,speed
+1,False,proxy_start_boot_probe,代理响应超时,,,,,

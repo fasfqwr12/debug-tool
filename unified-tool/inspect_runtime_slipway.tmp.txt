@@ -1,0 +1,3712 @@
+[32m11:02:19[0m | [1mINFO    [0m | [36mcore.memory_manager[0m - [1m内存管理器初始化完成[0m
+[32m11:02:19[0m | [1mINFO    [0m | [36mcore.serial_manager[0m - [1mSerialManager 初始化[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.device_tracker[0m - [1mDeviceTracker 初始化完成: E:\phase1\debug_toll\unified-tool\data\device_tracker.db[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.data_manager[0m - [1m数据库初始化完成: E:\phase1\debug_toll\unified-tool\runtime\data\test_records.db[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.data_manager[0m - [1mDataManager 初始化完成[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.simulation_manager[0m - [1mSimulationManager 初始化完成[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.protocol_manager[0m - [1m加载默认协议: 34 个命令[0m
+[32m11:02:20[0m | [1mINFO    [0m | [36mcore.protocol_manager[0m - [1mProtocolManager 初始化完成[0m
+
+[1;33m📢 Tips:[0m QFluentWidgets Pro is now released. Click [1;96mhttps://qfluentwidgets.com/pages/pro[0m to learn more about it.
+
+
+## _run_accuracy_test <function SlipwayApiMixin._run_accuracy_test at 0x000001F1A8D9D080>
+sig (self, params: dict)
+file web_api\slipway_api.py firstlineno 2334
+vars ('self', 'params', 'slipway', 'sim', 'start_pos', 'end_pos', 'step', 'repeats', 'reflectance', 'resume_from', 'positions', 'pos', 'per_pos_samples', 'total_steps', 'current_step', 'pos_idx', 'target_pos', 'move_success', 'move_max_retries', 'last_pos', 'move_retry', 'distance', 'move_timeout', 'move_result', 'actual_pos', 'te', 'move_err', 'sample_idx', 'measure_result', 'time_ms', 'error', 'result', 'r', 'errors', 'e', 'abs_errors', 'stats', 'session_id', 'traceback', 'error_msg')
+names ('_stop_position_refresh', 'logger', 'info', '_test_mode', '_failed_points', '_get_slipway_controller', '_is_simulation_mode', 'SimulationManager', 'get_virtual_slipway', 'hasattr', 'is_connected', '_run_async', 'connect', 'Exception', 'get', 'append', 'len', 'max', 'int', 'enumerate', '_test_running', '_build_test_progress_state', '_test_progress', 'current_position', 'range', 'abs', 'move_to', 'getattr', 'warning', 'time', 'sleep', 'TimeoutError', 'error', 'type', '__name__', '_do_measure_with_check', 'float', 'datetime', 'now', 'isoformat', '_test_results', 'push_to_frontend', 'min', 'sum', '_save_test_report', '_build_test_complete_payload', '_trim_post_test_cache', 'traceback', 'str', 'repr', 'format_exc', '_start_position_refresh')
+consts ['执行精度测试 - 闭环控制版本', '[AccuracyTest] 开始精度测试, params=', 'accuracy', 'is_connected', '滑台未连接', 'start_pos', 0, 'end_pos', 300, 'step', 10, 'repeats', 1, 'reflectance', 90, 'resume_from', '[AccuracyTest] 参数: start=', ', end=', ', step=', ', repeats=', ', ref=', '[AccuracyTest] 测试点数: ', ', 从第', '点开始', '[AccuracyTest] 测试被用户停止', False, 3, 'current_position', '[AccuracyTest] 移动到: ', 'mm', ' (重试 ', '/', ')', '', 20000, 300.0, 10000, 180.0, 5000, 120.0, 60.0, '_current_position', '[AccuracyTest] 移动完成, 目标: ', 'mm, 实际: ', True, '[AccuracyTest] move_to返回失败', 1.0, '[AccuracyTest] 滑台移动超时: ', 2.0, '[AccuracyTest] 滑台移动失败: ', ': ', '[AccuracyTest] 滑台移动失败（已重试', '次），记录失败点: ', 'move_failed', '滑台移动失败', 'success', '[AccuracyTest] 测距失败: ', 'error', ' (target: ', 'mm)', 'measure_failed', 'distance', 'time_ms', 'sample', 'samples', 'target', 'actual', 'fw_time_ms', 'amplitude', 'range_mm', 'quality', 'quality_x1000', 'apd_voltage', 'good_shots', 'total_shots', 'retry_count', 'power_mode', 'ok', 'push_to_frontend', 'test_progress', 100, '[AccuracyTest] 测试完成, 成功: ', '点, 失败: ', '点', 'test_complete', '[Accuracy] 测试执行错误: ', '[Accuracy] 异常类型: ', '[Accuracy] 堆栈跟踪:\n', 'test_error', '未知错误']
+dis_start
+2334           0 RESUME                   0
+
+2337           2 LOAD_FAST                0 (self)
+               4 LOAD_ATTR                1 (NULL|self + _stop_position_refresh)
+              24 CALL                     0
+              32 POP_TOP
+
+2338          34 NOP
+
+2339          36 LOAD_GLOBAL              3 (NULL + logger)
+              46 LOAD_ATTR                4 (info)
+              66 LOAD_CONST               1 ('[AccuracyTest] 开始精度测试, params=')
+              68 LOAD_FAST                1 (params)
+              70 FORMAT_VALUE             0
+              72 BUILD_STRING             2
+              74 CALL                     1
+              82 POP_TOP
+
+2340          84 LOAD_CONST               2 ('accuracy')
+              86 LOAD_FAST                0 (self)
+              88 STORE_ATTR               3 (_test_mode)
+
+2341          98 BUILD_LIST               0
+             100 LOAD_FAST                0 (self)
+             102 STORE_ATTR               4 (_failed_points)
+
+2344         112 LOAD_FAST                0 (self)
+             114 LOAD_ATTR               11 (NULL|self + _get_slipway_controller)
+             134 CALL                     0
+             142 STORE_FAST               2 (slipway)
+
+2345         144 LOAD_FAST                2 (slipway)
+             146 POP_JUMP_IF_TRUE       100 (to 348)
+             148 LOAD_FAST                0 (self)
+             150 LOAD_ATTR               13 (NULL|self + _is_simulation_mode)
+             170 CALL                     0
+             178 POP_JUMP_IF_FALSE       84 (to 348)
+
+2346         180 LOAD_GLOBAL             15 (NULL + SimulationManager)
+             190 CALL                     0
+             198 STORE_FAST               3 (sim)
+
+2347         200 LOAD_FAST                3 (sim)
+             202 LOAD_ATTR               17 (NULL|self + get_virtual_slipway)
+             222 CALL                     0
+             230 STORE_FAST               2 (slipway)
+
+2348         232 LOAD_FAST                2 (slipway)
+             234 POP_JUMP_IF_FALSE       56 (to 348)
+             236 LOAD_GLOBAL             19 (NULL + hasattr)
+             246 LOAD_FAST                2 (slipway)
+             248 LOAD_CONST               3 ('is_connected')
+             250 CALL                     2
+             258 POP_JUMP_IF_FALSE       44 (to 348)
+             260 LOAD_FAST                2 (slipway)
+             262 LOAD_ATTR               20 (is_connected)
+             282 POP_JUMP_IF_TRUE        32 (to 348)
+
+2349         284 NOP
+
+2350         286 LOAD_FAST                0 (self)
+             288 LOAD_ATTR               23 (NULL|self + _run_async)
+             308 LOAD_FAST                2 (slipway)
+             310 LOAD_ATTR               25 (NULL|self + connect)
+             330 CALL                     0
+             338 CALL                     1
+             346 POP_TOP
+
+2353     >>  348 LOAD_FAST                2 (slipway)
+             350 POP_JUMP_IF_TRUE        11 (to 374)
+
+2354         352 LOAD_GLOBAL             27 (NULL + Exception)
+             362 LOAD_CONST               4 ('滑台未连接')
+             364 CALL                     1
+             372 RAISE_VARARGS            1
+
+2356     >>  374 LOAD_FAST                1 (params)
+             376 LOAD_ATTR               29 (NULL|self + get)
+             396 LOAD_CONST               5 ('start_pos')
+             398 LOAD_CONST               6 (0)
+             400 CALL                     2
+             408 STORE_FAST               4 (start_pos)
+
+2357         410 LOAD_FAST                1 (params)
+             412 LOAD_ATTR               29 (NULL|self + get)
+             432 LOAD_CONST               7 ('end_pos')
+             434 LOAD_CONST               8 (300)
+             436 CALL                     2
+             444 STORE_FAST               5 (end_pos)
+
+2358         446 LOAD_FAST                1 (params)
+             448 LOAD_ATTR               29 (NULL|self + get)
+             468 LOAD_CONST               9 ('step')
+             470 LOAD_CONST              10 (10)
+             472 CALL                     2
+             480 STORE_FAST               6 (step)
+
+2359         482 LOAD_FAST                1 (params)
+             484 LOAD_ATTR               29 (NULL|self + get)
+             504 LOAD_CONST              11 ('repeats')
+             506 LOAD_CONST              12 (1)
+             508 CALL                     2
+             516 STORE_FAST               7 (repeats)
+
+2360         518 LOAD_FAST                1 (params)
+             520 LOAD_ATTR               29 (NULL|self + get)
+             540 LOAD_CONST              13 ('reflectance')
+             542 LOAD_CONST              14 (90)
+             544 CALL                     2
+             552 STORE_FAST               8 (reflectance)
+
+2361         554 LOAD_FAST                1 (params)
+             556 LOAD_ATTR               29 (NULL|self + get)
+             576 LOAD_CONST              15 ('resume_from')
+             578 LOAD_CONST               6 (0)
+             580 CALL                     2
+             588 STORE_FAST               9 (resume_from)
+
+2363         590 LOAD_GLOBAL              3 (NULL + logger)
+             600 LOAD_ATTR                4 (info)
+             620 LOAD_CONST              16 ('[AccuracyTest] 参数: start=')
+             622 LOAD_FAST                4 (start_pos)
+             624 FORMAT_VALUE             0
+             626 LOAD_CONST              17 (', end=')
+             628 LOAD_FAST                5 (end_pos)
+             630 FORMAT_VALUE             0
+             632 LOAD_CONST              18 (', step=')
+             634 LOAD_FAST                6 (step)
+             636 FORMAT_VALUE             0
+             638 LOAD_CONST              19 (', repeats=')
+             640 LOAD_FAST                7 (repeats)
+             642 FORMAT_VALUE             0
+             644 LOAD_CONST              20 (', ref=')
+             646 LOAD_FAST                8 (reflectance)
+             648 FORMAT_VALUE             0
+             650 BUILD_STRING            10
+             652 CALL                     1
+             660 POP_TOP
+
+2365         662 BUILD_LIST               0
+             664 STORE_FAST              10 (positions)
+
+2366         666 LOAD_FAST                4 (start_pos)
+             668 STORE_FAST              11 (pos)
+
+2367         670 LOAD_FAST               11 (pos)
+             672 LOAD_FAST                5 (end_pos)
+             674 COMPARE_OP              26 (<=)
+             678 POP_JUMP_IF_FALSE       28 (to 736)
+
+2368     >>  680 LOAD_FAST               10 (positions)
+             682 LOAD_ATTR               31 (NULL|self + append)
+             702 LOAD_FAST               11 (pos)
+             704 CALL                     1
+             712 POP_TOP
+
+2369         714 LOAD_FAST               11 (pos)
+             716 LOAD_FAST                6 (step)
+             718 BINARY_OP               13 (+=)
+             722 STORE_FAST              11 (pos)
+
+2367         724 LOAD_FAST               11 (pos)
+             726 LOAD_FAST                5 (end_pos)
+             728 COMPARE_OP              26 (<=)
+             732 POP_JUMP_IF_FALSE        1 (to 736)
+             734 JUMP_BACKWARD           28 (to 680)
+
+2371     >>  736 LOAD_GLOBAL              3 (NULL + logger)
+             746 LOAD_ATTR                4 (info)
+             766 LOAD_CONST              21 ('[AccuracyTest] 测试点数: ')
+             768 LOAD_GLOBAL             33 (NULL + len)
+             778 LOAD_FAST               10 (positions)
+             780 CALL                     1
+             788 FORMAT_VALUE             0
+             790 LOAD_CONST              22 (', 从第')
+             792 LOAD_FAST                9 (resume_from)
+             794 FORMAT_VALUE             0
+             796 LOAD_CONST              23 ('点开始')
+             798 BUILD_STRING             5
+             800 CALL                     1
+             808 POP_TOP
+
+2373         810 LOAD_GLOBAL             35 (NULL + max)
+             820 LOAD_GLOBAL             37 (NULL + int)
+             830 LOAD_FAST                7 (repeats)
+             832 COPY                     1
+             834 POP_JUMP_IF_TRUE         2 (to 840)
+             836 POP_TOP
+             838 LOAD_CONST              12 (1)
+         >>  840 CALL                     1
+             848 LOAD_CONST              12 (1)
+             850 CALL                     2
+             858 STORE_FAST              12 (per_pos_samples)
+
+2374         860 LOAD_GLOBAL             33 (NULL + len)
+             870 LOAD_FAST               10 (positions)
+             872 CALL                     1
+             880 LOAD_FAST               12 (per_pos_samples)
+             882 BINARY_OP                5 (*)
+             886 STORE_FAST              13 (total_steps)
+
+2375         888 LOAD_FAST                9 (resume_from)
+             890 LOAD_FAST               12 (per_pos_samples)
+             892 BINARY_OP                5 (*)
+             896 STORE_FAST              14 (current_step)
+
+2377         898 LOAD_GLOBAL             39 (NULL + enumerate)
+             908 LOAD_FAST               10 (positions)
+             910 CALL                     1
+             918 GET_ITER
+         >>  920 EXTENDED_ARG             3
+             922 FOR_ITER               923 (to 2772)
+             926 UNPACK_SEQUENCE          2
+             930 STORE_FAST              15 (pos_idx)
+             932 STORE_FAST              16 (target_pos)
+
+2378         934 LOAD_FAST               15 (pos_idx)
+             936 LOAD_FAST                9 (resume_from)
+             938 COMPARE_OP               2 (<)
+             942 POP_JUMP_IF_FALSE        1 (to 946)
+
+2379         944 JUMP_BACKWARD           13 (to 920)
+
+2381     >>  946 LOAD_FAST                0 (self)
+             948 LOAD_ATTR               40 (_test_running)
+             968 POP_JUMP_IF_TRUE        49 (to 1068)
+
+2382         970 LOAD_GLOBAL              3 (NULL + logger)
+             980 LOAD_ATTR                4 (info)
+            1000 LOAD_CONST              24 ('[AccuracyTest] 测试被用户停止')
+            1002 CALL                     1
+            1010 POP_TOP
+
+2384        1012 LOAD_FAST                0 (self)
+            1014 LOAD_ATTR               43 (NULL|self + _build_test_progress_state)
+
+2385        1034 LOAD_CONST               2 ('accuracy')
+
+2386        1036 LOAD_FAST               15 (pos_idx)
+
+2387        1038 LOAD_FAST                1 (params)
+
+2384        1040 KW_NAMES                25 (('params',))
+            1042 CALL                     3
+            1050 LOAD_FAST                0 (self)
+            1052 STORE_ATTR              22 (_test_progress)
+
+2389        1062 POP_TOP
+            1064 EXTENDED_ARG             3
+            1066 JUMP_FORWARD           853 (to 2774)
+
+2392     >> 1068 LOAD_CONST              26 (False)
+            1070 STORE_FAST              17 (move_success)
+
+2393        1072 LOAD_CONST              27 (3)
+            1074 STORE_FAST              18 (move_max_retries)
+
+2394        1076 LOAD_GLOBAL             19 (NULL + hasattr)
+            1086 LOAD_FAST                2 (slipway)
+            1088 LOAD_CONST              28 ('current_position')
+            1090 CALL                     2
+            1098 POP_JUMP_IF_FALSE       12 (to 1124)
+            1100 LOAD_FAST                2 (slipway)
+            1102 LOAD_ATTR               46 (current_position)
+            1122 JUMP_FORWARD             1 (to 1126)
+         >> 1124 LOAD_CONST               6 (0)
+         >> 1126 STORE_FAST              19 (last_pos)
+
+2396        1128 LOAD_GLOBAL             49 (NULL + range)
+            1138 LOAD_FAST               18 (move_max_retries)
+            1140 CALL                     1
+            1148 GET_ITER
+         >> 1150 FOR_ITER               236 (to 1626)
+            1154 STORE_FAST              20 (move_retry)
+
+2397        1156 NOP
+
+2398        1158 LOAD_GLOBAL              3 (NULL + logger)
+            1168 LOAD_ATTR                4 (info)
+            1188 LOAD_CONST              29 ('[AccuracyTest] 移动到: ')
+            1190 LOAD_FAST               16 (target_pos)
+            1192 FORMAT_VALUE             0
+            1194 LOAD_CONST              30 ('mm')
+            1196 BUILD_STRING             3
+            1198 LOAD_FAST               20 (move_retry)
+            1200 LOAD_CONST               6 (0)
+            1202 COMPARE_OP              68 (>)
+            1206 POP_JUMP_IF_FALSE       12 (to 1232)
+            1208 LOAD_CONST              31 (' (重试 ')
+            1210 LOAD_FAST               20 (move_retry)
+            1212 LOAD_CONST              12 (1)
+            1214 BINARY_OP                0 (+)
+            1218 FORMAT_VALUE             0
+            1220 LOAD_CONST              32 ('/')
+            1222 LOAD_FAST               18 (move_max_retries)
+            1224 FORMAT_VALUE             0
+            1226 LOAD_CONST              33 (')')
+            1228 BUILD_STRING             5
+            1230 JUMP_FORWARD             1 (to 1234)
+         >> 1232 LOAD_CONST              34 ('')
+         >> 1234 BINARY_OP                0 (+)
+            1238 CALL                     1
+            1246 POP_TOP
+
+2401        1248 LOAD_GLOBAL             51 (NULL + abs)
+            1258 LOAD_FAST               16 (target_pos)
+            1260 LOAD_FAST               19 (last_pos)
+            1262 BINARY_OP               10 (-)
+            1266 CALL                     1
+            1274 STORE_FAST              21 (distance)
+
+2402        1276 LOAD_FAST               21 (distance)
+            1278 LOAD_CONST              35 (20000)
+            1280 COMPARE_OP              68 (>)
+            1284 POP_JUMP_IF_FALSE        3 (to 1292)
+
+2403        1286 LOAD_CONST              36 (300.0)
+            1288 STORE_FAST              22 (move_timeout)
+            1290 JUMP_FORWARD            18 (to 1328)
+
+2404     >> 1292 LOAD_FAST               21 (distance)
+            1294 LOAD_CONST              37 (10000)
+            1296 COMPARE_OP              68 (>)
+            1300 POP_JUMP_IF_FALSE        3 (to 1308)
+
+2405        1302 LOAD_CONST              38 (180.0)
+            1304 STORE_FAST              22 (move_timeout)
+            1306 JUMP_FORWARD            10 (to 1328)
+
+2406     >> 1308 LOAD_FAST               21 (distance)
+            1310 LOAD_CONST              39 (5000)
+            1312 COMPARE_OP              68 (>)
+            1316 POP_JUMP_IF_FALSE        3 (to 1324)
+
+2407        1318 LOAD_CONST              40 (120.0)
+            1320 STORE_FAST              22 (move_timeout)
+            1322 JUMP_FORWARD             2 (to 1328)
+
+2409     >> 1324 LOAD_CONST              41 (60.0)
+            1326 STORE_FAST              22 (move_timeout)
+
+2412     >> 1328 LOAD_FAST                0 (self)
+            1330 LOAD_ATTR               23 (NULL|self + _run_async)
+            1350 LOAD_FAST                2 (slipway)
+            1352 LOAD_ATTR               53 (NULL|self + move_to)
+            1372 LOAD_FAST               16 (target_pos)
+            1374 CALL                     1
+            1382 LOAD_FAST               22 (move_timeout)
+            1384 KW_NAMES                42 (('timeout',))
+            1386 CALL                     2
+            1394 STORE_FAST              23 (move_result)
+
+2414        1396 LOAD_FAST               23 (move_result)
+            1398 POP_JUMP_IF_FALSE       62 (to 1524)
+
+2416        1400 LOAD_GLOBAL             55 (NULL + getattr)
+            1410 LOAD_FAST                2 (slipway)
+            1412 LOAD_CONST              28 ('current_position')
+            1414 LOAD_CONST              43 (None)
+            1416 CALL                     3
+            1424 COPY                     1
+            1426 POP_JUMP_IF_TRUE        13 (to 1454)
+            1428 POP_TOP
+            1430 LOAD_GLOBAL             55 (NULL + getattr)
+            1440 LOAD_FAST                2 (slipway)
+            1442 LOAD_CONST              44 ('_current_position')
+            1444 LOAD_FAST               16 (target_pos)
+            1446 CALL                     3
+         >> 1454 STORE_FAST              24 (actual_pos)
+
+2417        1456 LOAD_GLOBAL              3 (NULL + logger)
+            1466 LOAD_ATTR                4 (info)
+            1486 LOAD_CONST              45 ('[AccuracyTest] 移动完成, 目标: ')
+            1488 LOAD_FAST               16 (target_pos)
+            1490 FORMAT_VALUE             0
+            1492 LOAD_CONST              46 ('mm, 实际: ')
+            1494 LOAD_FAST               24 (actual_pos)
+            1496 FORMAT_VALUE             0
+            1498 LOAD_CONST              30 ('mm')
+            1500 BUILD_STRING             5
+            1502 CALL                     1
+            1510 POP_TOP
+
+2418        1512 LOAD_CONST              47 (True)
+            1514 STORE_FAST              17 (move_success)
+
+2419        1516 LOAD_FAST               24 (actual_pos)
+            1518 STORE_FAST              19 (last_pos)
+
+2420        1520 POP_TOP
+            1522 JUMP_FORWARD            52 (to 1628)
+
+2422     >> 1524 LOAD_GLOBAL              3 (NULL + logger)
+            1534 LOAD_ATTR               56 (warning)
+            1554 LOAD_CONST              48 ('[AccuracyTest] move_to返回失败')
+            1556 CALL                     1
+            1564 POP_TOP
+
+2424        1566 LOAD_FAST               20 (move_retry)
+            1568 LOAD_FAST               18 (move_max_retries)
+            1570 LOAD_CONST              12 (1)
+            1572 BINARY_OP               10 (-)
+            1576 COMPARE_OP               2 (<)
+            1580 POP_JUMP_IF_FALSE       21 (to 1624)
+
+2425        1582 LOAD_GLOBAL             59 (NULL + time)
+            1592 LOAD_ATTR               60 (sleep)
+            1612 LOAD_CONST              49 (1.0)
+            1614 CALL                     1
+            1622 POP_TOP
+         >> 1624 JUMP_BACKWARD          238 (to 1150)
+
+2396     >> 1626 END_FOR
+
+2436     >> 1628 LOAD_FAST               17 (move_success)
+            1630 POP_JUMP_IF_TRUE        66 (to 1764)
+
+2437        1632 LOAD_GLOBAL              3 (NULL + logger)
+            1642 LOAD_ATTR               64 (error)
+            1662 LOAD_CONST              54 ('[AccuracyTest] 滑台移动失败（已重试')
+            1664 LOAD_FAST               18 (move_max_retries)
+            1666 FORMAT_VALUE             0
+            1668 LOAD_CONST              55 ('次），记录失败点: ')
+            1670 LOAD_FAST               16 (target_pos)
+            1672 FORMAT_VALUE             0
+            1674 LOAD_CONST              30 ('mm')
+            1676 BUILD_STRING             5
+            1678 CALL                     1
+            1686 POP_TOP
+
+2438        1688 LOAD_FAST                0 (self)
+            1690 LOAD_ATTR                8 (_failed_points)
+            1710 LOAD_ATTR               31 (NULL|self + append)
+
+2439        1730 LOAD_CONST              56 ('move_failed')
+
+2440        1732 LOAD_FAST               16 (target_pos)
+
+2441        1734 LOAD_CONST              57 ('滑台移动失败')
+
+2438        1736 LOAD_CONST              58 (('type', 'target', 'reason'))
+            1738 BUILD_CONST_KEY_MAP      3
+            1740 CALL                     1
+            1748 POP_TOP
+
+2443        1750 LOAD_FAST               14 (current_step)
+            1752 LOAD_FAST               12 (per_pos_samples)
+            1754 BINARY_OP               13 (+=)
+            1758 STORE_FAST              14 (current_step)
+
+2444        1760 EXTENDED_ARG             1
+            1762 JUMP_BACKWARD          422 (to 920)
+
+2447     >> 1764 LOAD_GLOBAL             49 (NULL + range)
+            1774 LOAD_FAST               12 (per_pos_samples)
+            1776 CALL                     1
+            1784 GET_ITER
+         >> 1786 EXTENDED_ARG             1
+            1788 FOR_ITER               487 (to 2766)
+            1792 STORE_FAST              27 (sample_idx)
+
+2448        1794 LOAD_FAST                0 (self)
+            1796 LOAD_ATTR               40 (_test_running)
+            1816 POP_JUMP_IF_TRUE         3 (to 1824)
+
+2449        1818 POP_TOP
+            1820 EXTENDED_ARG             1
+            1822 JUMP_BACKWARD          452 (to 920)
+
+2452     >> 1824 LOAD_FAST                0 (self)
+            1826 LOAD_ATTR               71 (NULL|self + _do_measure_with_check)
+            1846 CALL                     0
+            1854 STORE_FAST              28 (measure_result)
+
+2454        1856 LOAD_FAST               28 (measure_result)
+            1858 LOAD_CONST              59 ('success')
+            1860 BINARY_SUBSCR
+            1864 POP_JUMP_IF_TRUE        75 (to 2016)
+
+2455        1866 LOAD_GLOBAL              3 (NULL + logger)
+            1876 LOAD_ATTR               64 (error)
+            1896 LOAD_CONST              60 ('[AccuracyTest] 测距失败: ')
+            1898 LOAD_FAST               28 (measure_result)
+            1900 LOAD_CONST              61 ('error')
+            1902 BINARY_SUBSCR
+            1906 FORMAT_VALUE             0
+            1908 LOAD_CONST              62 (' (target: ')
+            1910 LOAD_FAST               16 (target_pos)
+            1912 FORMAT_VALUE             0
+            1914 LOAD_CONST              63 ('mm)')
+            1916 BUILD_STRING             5
+            1918 CALL                     1
+            1926 POP_TOP
+
+2456        1928 LOAD_FAST                0 (self)
+            1930 LOAD_ATTR                8 (_failed_points)
+            1950 LOAD_ATTR               31 (NULL|self + append)
+
+2457        1970 LOAD_CONST              64 ('measure_failed')
+
+2458        1972 LOAD_FAST               16 (target_pos)
+
+2459        1974 LOAD_FAST               27 (sample_idx)
+            1976 LOAD_CONST              12 (1)
+            1978 BINARY_OP                0 (+)
+
+2460        1982 LOAD_FAST               28 (measure_result)
+            1984 LOAD_CONST              61 ('error')
+            1986 BINARY_SUBSCR
+
+2456        1990 LOAD_CONST              65 (('type', 'target', 'sample', 'reason'))
+            1992 BUILD_CONST_KEY_MAP      4
+            1994 CALL                     1
+            2002 POP_TOP
+
+2462        2004 LOAD_FAST               14 (current_step)
+            2006 LOAD_CONST              12 (1)
+            2008 BINARY_OP               13 (+=)
+            2012 STORE_FAST              14 (current_step)
+
+2463        2014 JUMP_BACKWARD          115 (to 1786)
+
+2465     >> 2016 LOAD_FAST               28 (measure_result)
+            2018 LOAD_CONST              66 ('distance')
+            2020 BINARY_SUBSCR
+            2024 STORE_FAST              24 (actual_pos)
+
+2466        2026 LOAD_FAST               28 (measure_result)
+            2028 LOAD_CONST              67 ('time_ms')
+            2030 BINARY_SUBSCR
+            2034 STORE_FAST              29 (time_ms)
+
+2467        2036 LOAD_FAST               24 (actual_pos)
+            2038 LOAD_FAST               16 (target_pos)
+            2040 BINARY_OP               10 (-)
+            2044 STORE_FAST              30 (error)
+
+2469        2046 BUILD_MAP                0
+
+2470        2048 LOAD_CONST               9 ('step')
+            2050 LOAD_FAST               14 (current_step)
+            2052 LOAD_CONST              12 (1)
+            2054 BINARY_OP                0 (+)
+
+2469        2058 MAP_ADD                  1
+
+2471        2060 LOAD_CONST              68 ('sample')
+            2062 LOAD_FAST               27 (sample_idx)
+            2064 LOAD_CONST              12 (1)
+            2066 BINARY_OP                0 (+)
+
+2469        2070 MAP_ADD                  1
+
+2472        2072 LOAD_CONST              69 ('samples')
+            2074 LOAD_FAST               12 (per_pos_samples)
+
+2469        2076 MAP_ADD                  1
+
+2473        2078 LOAD_CONST              70 ('target')
+            2080 LOAD_GLOBAL             73 (NULL + float)
+            2090 LOAD_FAST               16 (target_pos)
+            2092 CALL                     1
+
+2469        2100 MAP_ADD                  1
+
+2474        2102 LOAD_CONST              71 ('actual')
+            2104 LOAD_GLOBAL             73 (NULL + float)
+            2114 LOAD_FAST               24 (actual_pos)
+            2116 CALL                     1
+
+2469        2124 MAP_ADD                  1
+
+2475        2126 LOAD_CONST              61 ('error')
+            2128 LOAD_GLOBAL             73 (NULL + float)
+            2138 LOAD_FAST               30 (error)
+            2140 CALL                     1
+
+2469        2148 MAP_ADD                  1
+
+2476        2150 LOAD_CONST              13 ('reflectance')
+            2152 LOAD_FAST                8 (reflectance)
+
+2469        2154 MAP_ADD                  1
+
+2477        2156 LOAD_CONST              67 ('time_ms')
+            2158 LOAD_FAST               29 (time_ms)
+
+2469        2160 MAP_ADD                  1
+
+2478        2162 LOAD_CONST              72 ('fw_time_ms')
+            2164 LOAD_FAST               28 (measure_result)
+            2166 LOAD_ATTR               29 (NULL|self + get)
+            2186 LOAD_CONST              72 ('fw_time_ms')
+            2188 CALL                     1
+
+2469        2196 MAP_ADD                  1
+
+2479        2198 LOAD_CONST              73 ('amplitude')
+            2200 LOAD_FAST               28 (measure_result)
+            2202 LOAD_ATTR               29 (NULL|self + get)
+            2222 LOAD_CONST              73 ('amplitude')
+            2224 CALL                     1
+
+2469        2232 MAP_ADD                  1
+
+2480        2234 LOAD_CONST              74 ('range_mm')
+            2236 LOAD_FAST               28 (measure_result)
+            2238 LOAD_ATTR               29 (NULL|self + get)
+            2258 LOAD_CONST              74 ('range_mm')
+            2260 CALL                     1
+
+2469        2268 MAP_ADD                  1
+
+2481        2270 LOAD_CONST              75 ('quality')
+            2272 LOAD_FAST               28 (measure_result)
+            2274 LOAD_ATTR               29 (NULL|self + get)
+            2294 LOAD_CONST              75 ('quality')
+            2296 CALL                     1
+
+2469        2304 MAP_ADD                  1
+
+2482        2306 LOAD_CONST              76 ('quality_x1000')
+            2308 LOAD_FAST               28 (measure_result)
+            2310 LOAD_ATTR               29 (NULL|self + get)
+            2330 LOAD_CONST              76 ('quality_x1000')
+            2332 CALL                     1
+
+2469        2340 MAP_ADD                  1
+
+2483        2342 LOAD_CONST              77 ('apd_voltage')
+            2344 LOAD_FAST               28 (measure_result)
+            2346 LOAD_ATTR               29 (NULL|self + get)
+            2366 LOAD_CONST              77 ('apd_voltage')
+            2368 CALL                     1
+
+2469        2376 MAP_ADD                  1
+
+2484        2378 LOAD_CONST              78 ('good_shots')
+            2380 LOAD_FAST               28 (measure_result)
+            2382 LOAD_ATTR               29 (NULL|self + get)
+            2402 LOAD_CONST              78 ('good_shots')
+            2404 CALL                     1
+
+2469        2412 MAP_ADD                  1
+
+2485        2414 LOAD_CONST              79 ('total_shots')
+            2416 LOAD_FAST               28 (measure_result)
+            2418 LOAD_ATTR               29 (NULL|self + get)
+            2438 LOAD_CONST              79 ('total_shots')
+            2440 CALL                     1
+
+2469        2448 MAP_ADD                  1
+
+2486        2450 LOAD_CONST              80 ('retry_count')
+            2452 LOAD_FAST               28 (measure_result)
+            2454 LOAD_ATTR               29 (NULL|self + get)
+            2474 LOAD_CONST              80 ('retry_count')
+            2476 CALL                     1
+
+2469        2484 MAP_ADD                  1
+
+2487        2486 LOAD_FAST               28 (measure_result)
+            2488 LOAD_ATTR               29 (NULL|self + get)
+            2508 LOAD_CONST              81 ('power_mode')
+            2510 CALL                     1
+
+2488        2518 LOAD_CONST              82 ('ok')
+
+2489        2520 LOAD_GLOBAL             75 (NULL + datetime)
+            2530 LOAD_ATTR               76 (now)
+            2550 CALL                     0
+            2558 LOAD_ATTR               79 (NULL|self + isoformat)
+            2578 CALL                     0
+
+2469        2586 LOAD_CONST              83 (('power_mode', 'status', 'timestamp'))
+            2588 BUILD_CONST_KEY_MAP      3
+            2590 DICT_UPDATE              1
+            2592 STORE_FAST              31 (result)
+
+2491        2594 LOAD_FAST                0 (self)
+            2596 LOAD_ATTR               80 (_test_results)
+            2616 LOAD_ATTR               31 (NULL|self + append)
+            2636 LOAD_FAST               31 (result)
+            2638 CALL                     1
+            2646 POP_TOP
+
+2492        2648 LOAD_FAST               14 (current_step)
+            2650 LOAD_CONST              12 (1)
+            2652 BINARY_OP               13 (+=)
+            2656 STORE_FAST              14 (current_step)
+
+2494        2658 LOAD_GLOBAL             19 (NULL + hasattr)
+            2668 LOAD_FAST                0 (self)
+            2670 LOAD_CONST              84 ('push_to_frontend')
+            2672 CALL                     2
+            2680 POP_JUMP_IF_TRUE         2 (to 2686)
+            2682 EXTENDED_ARG             1
+            2684 JUMP_BACKWARD          450 (to 1786)
+
+2495     >> 2686 LOAD_FAST                0 (self)
+            2688 LOAD_ATTR               83 (NULL|self + push_to_frontend)
+            2708 LOAD_CONST              85 ('test_progress')
+
+2496        2710 LOAD_FAST               14 (current_step)
+
+2497        2712 LOAD_FAST               13 (total_steps)
+
+2498        2714 LOAD_GLOBAL             37 (NULL + int)
+            2724 LOAD_FAST               14 (current_step)
+            2726 LOAD_FAST               13 (total_steps)
+            2728 BINARY_OP               11 (/)
+            2732 LOAD_CONST              86 (100)
+            2734 BINARY_OP                5 (*)
+            2738 CALL                     1
+
+2499        2746 LOAD_FAST               31 (result)
+
+2495        2748 LOAD_CONST              87 (('step', 'total', 'percent', 'result'))
+            2750 BUILD_CONST_KEY_MAP      4
+            2752 CALL                     2
+            2760 POP_TOP
+            2762 EXTENDED_ARG             1
+            2764 JUMP_BACKWARD          490 (to 1786)
+
+2447     >> 2766 END_FOR
+            2768 EXTENDED_ARG             3
+            2770 JUMP_BACKWARD          926 (to 920)
+
+2377     >> 2772 END_FOR
+
+2503     >> 2774 LOAD_CONST              26 (False)
+            2776 LOAD_FAST                0 (self)
+            2778 STORE_ATTR              20 (_test_running)
+
+2504        2788 LOAD_CONST              43 (None)
+            2790 LOAD_FAST                0 (self)
+            2792 STORE_ATTR               3 (_test_mode)
+
+2505        2802 BUILD_MAP                0
+            2804 LOAD_FAST                0 (self)
+            2806 STORE_ATTR              22 (_test_progress)
+
+2506        2816 LOAD_GLOBAL              3 (NULL + logger)
+            2826 LOAD_ATTR                4 (info)
+            2846 LOAD_CONST              88 ('[AccuracyTest] 测试完成, 成功: ')
+            2848 LOAD_GLOBAL             33 (NULL + len)
+            2858 LOAD_FAST                0 (self)
+            2860 LOAD_ATTR               80 (_test_results)
+            2880 CALL                     1
+            2888 FORMAT_VALUE             0
+            2890 LOAD_CONST              89 ('点, 失败: ')
+            2892 LOAD_GLOBAL             33 (NULL + len)
+            2902 LOAD_FAST                0 (self)
+            2904 LOAD_ATTR                8 (_failed_points)
+            2924 CALL                     1
+            2932 FORMAT_VALUE             0
+            2934 LOAD_CONST              90 ('点')
+            2936 BUILD_STRING             5
+            2938 CALL                     1
+            2946 POP_TOP
+
+2509        2948 LOAD_FAST                0 (self)
+            2950 LOAD_ATTR               80 (_test_results)
+            2970 GET_ITER
+            2972 LOAD_FAST_AND_CLEAR     32 (r)
+            2974 SWAP                     2
+            2976 BUILD_LIST               0
+            2978 SWAP                     2
+         >> 2980 FOR_ITER                 7 (to 2998)
+            2984 STORE_FAST              32 (r)
+            2986 LOAD_FAST               32 (r)
+            2988 LOAD_CONST              61 ('error')
+            2990 BINARY_SUBSCR
+            2994 LIST_APPEND              2
+            2996 JUMP_BACKWARD            9 (to 2980)
+         >> 2998 END_FOR
+            3000 STORE_FAST              33 (errors)
+            3002 STORE_FAST              32 (r)
+
+2510        3004 LOAD_FAST               33 (errors)
+            3006 GET_ITER
+            3008 LOAD_FAST_AND_CLEAR     34 (e)
+            3010 SWAP                     2
+            3012 BUILD_LIST               0
+            3014 SWAP                     2
+         >> 3016 FOR_ITER                13 (to 3046)
+            3020 STORE_FAST              34 (e)
+            3022 LOAD_GLOBAL             51 (NULL + abs)
+            3032 LOAD_FAST               34 (e)
+            3034 CALL                     1
+            3042 LIST_APPEND              2
+            3044 JUMP_BACKWARD           15 (to 3016)
+         >> 3046 END_FOR
+            3048 STORE_FAST              35 (abs_errors)
+            3050 STORE_FAST              34 (e)
+
+2512        3052 LOAD_FAST               35 (abs_errors)
+            3054 POP_JUMP_IF_FALSE       11 (to 3078)
+            3056 LOAD_GLOBAL             35 (NULL + max)
+            3066 LOAD_FAST               35 (abs_errors)
+            3068 CALL                     1
+            3076 JUMP_FORWARD             1 (to 3080)
+         >> 3078 LOAD_CONST               6 (0)
+
+2513     >> 3080 LOAD_FAST               35 (abs_errors)
+            3082 POP_JUMP_IF_FALSE       11 (to 3106)
+            3084 LOAD_GLOBAL             85 (NULL + min)
+            3094 LOAD_FAST               35 (abs_errors)
+            3096 CALL                     1
+            3104 JUMP_FORWARD             1 (to 3108)
+         >> 3106 LOAD_CONST               6 (0)
+
+2514     >> 3108 LOAD_FAST               35 (abs_errors)
+            3110 POP_JUMP_IF_FALSE       23 (to 3158)
+            3112 LOAD_GLOBAL             87 (NULL + sum)
+            3122 LOAD_FAST               35 (abs_errors)
+            3124 CALL                     1
+            3132 LOAD_GLOBAL             33 (NULL + len)
+            3142 LOAD_FAST               35 (abs_errors)
+            3144 CALL                     1
+            3152 BINARY_OP               11 (/)
+            3156 JUMP_FORWARD             1 (to 3160)
+         >> 3158 LOAD_CONST               6 (0)
+
+2515     >> 3160 LOAD_GLOBAL             33 (NULL + len)
+            3170 LOAD_FAST                0 (self)
+            3172 LOAD_ATTR               80 (_test_results)
+            3192 CALL                     1
+
+2516        3200 LOAD_GLOBAL             33 (NULL + len)
+            3210 LOAD_FAST                0 (self)
+            3212 LOAD_ATTR                8 (_failed_points)
+            3232 CALL                     1
+
+2511        3240 LOAD_CONST              91 (('max_error', 'min_error', 'avg_error', 'count', 'failed_count'))
+            3242 BUILD_CONST_KEY_MAP      5
+            3244 STORE_FAST              36 (stats)
+
+2520        3246 LOAD_FAST                0 (self)
+            3248 LOAD_ATTR               89 (NULL|self + _save_test_report)
+            3268 LOAD_CONST               2 ('accuracy')
+            3270 LOAD_FAST                1 (params)
+            3272 LOAD_FAST                0 (self)
+            3274 LOAD_ATTR               80 (_test_results)
+            3294 LOAD_FAST               36 (stats)
+            3296 CALL                     4
+            3304 STORE_FAST              37 (session_id)
+
+2522        3306 LOAD_GLOBAL             19 (NULL + hasattr)
+            3316 LOAD_FAST                0 (self)
+            3318 LOAD_CONST              84 ('push_to_frontend')
+            3320 CALL                     2
+            3328 POP_JUMP_IF_FALSE       34 (to 3398)
+
+2523        3330 LOAD_FAST                0 (self)
+            3332 LOAD_ATTR               83 (NULL|self + push_to_frontend)
+
+2524        3352 LOAD_CONST              92 ('test_complete')
+
+2525        3354 LOAD_FAST                0 (self)
+            3356 LOAD_ATTR               91 (NULL|self + _build_test_complete_payload)
+            3376 LOAD_FAST               36 (stats)
+            3378 LOAD_FAST               37 (session_id)
+            3380 CALL                     2
+
+2523        3388 CALL                     2
+            3396 POP_TOP
+
+2527     >> 3398 LOAD_FAST                0 (self)
+            3400 LOAD_ATTR               93 (NULL|self + _trim_post_test_cache)
+            3420 CALL                     0
+            3428 POP_TOP
+
+2552     >> 3430 NOP
+
+2553        3432 LOAD_FAST                0 (self)
+            3434 LOAD_ATTR              103 (NULL|self + _start_position_refresh)
+            3454 CALL                     0
+            3462 POP_TOP
+            3464 RETURN_CONST            43 (None)
+         >> 3466 PUSH_EXC_INFO
+
+2351        3468 LOAD_GLOBAL             26 (Exception)
+            3478 CHECK_EXC_MATCH
+            3480 POP_JUMP_IF_FALSE        4 (to 3490)
+            3482 POP_TOP
+
+2352        3484 POP_EXCEPT
+            3486 EXTENDED_ARG             6
+            3488 JUMP_BACKWARD         1571 (to 348)
+
+2351     >> 3490 RERAISE                  0
+         >> 3492 COPY                     3
+            3494 POP_EXCEPT
+            3496 RERAISE                  1
+         >> 3498 PUSH_EXC_INFO
+
+2427        3500 LOAD_GLOBAL             62 (TimeoutError)
+            3510 CHECK_EXC_MATCH
+            3512 POP_JUMP_IF_FALSE       64 (to 3642)
+            3514 STORE_FAST              25 (te)
+
+2428        3516 LOAD_GLOBAL              3 (NULL + logger)
+            3526 LOAD_ATTR               64 (error)
+            3546 LOAD_CONST              50 ('[AccuracyTest] 滑台移动超时: ')
+            3548 LOAD_FAST               25 (te)
+            3550 FORMAT_VALUE             0
+            3552 BUILD_STRING             2
+            3554 CALL                     1
+            3562 POP_TOP
+
+2429        3564 LOAD_FAST               20 (move_retry)
+            3566 LOAD_FAST               18 (move_max_retries)
+            3568 LOAD_CONST              12 (1)
+            3570 BINARY_OP               10 (-)
+            3574 COMPARE_OP               2 (<)
+            3578 POP_JUMP_IF_FALSE       21 (to 3622)
+
+2430        3580 LOAD_GLOBAL             59 (NULL + time)
+            3590 LOAD_ATTR               60 (sleep)
+            3610 LOAD_CONST              51 (2.0)
+            3612 CALL                     1
+            3620 POP_TOP
+         >> 3622 POP_EXCEPT
+            3624 LOAD_CONST              43 (None)
+            3626 STORE_FAST              25 (te)
+            3628 DELETE_FAST             25 (te)
+            3630 EXTENDED_ARG             4
+            3632 JUMP_BACKWARD         1242 (to 1150)
+         >> 3634 LOAD_CONST              43 (None)
+            3636 STORE_FAST              25 (te)
+            3638 DELETE_FAST             25 (te)
+            3640 RERAISE                  1
+
+2431     >> 3642 LOAD_GLOBAL             26 (Exception)
+            3652 CHECK_EXC_MATCH
+            3654 POP_JUMP_IF_FALSE       86 (to 3828)
+            3656 STORE_FAST              26 (move_err)
+
+2432        3658 LOAD_GLOBAL              3 (NULL + logger)
+            3668 LOAD_ATTR               64 (error)
+            3688 LOAD_CONST              52 ('[AccuracyTest] 滑台移动失败: ')
+            3690 LOAD_GLOBAL             67 (NULL + type)
+            3700 LOAD_FAST               26 (move_err)
+            3702 CALL                     1
+            3710 LOAD_ATTR               68 (__name__)
+            3730 FORMAT_VALUE             0
+            3732 LOAD_CONST              53 (': ')
+            3734 LOAD_FAST               26 (move_err)
+            3736 FORMAT_VALUE             0
+            3738 BUILD_STRING             4
+            3740 CALL                     1
+            3748 POP_TOP
+
+2433        3750 LOAD_FAST               20 (move_retry)
+            3752 LOAD_FAST               18 (move_max_retries)
+            3754 LOAD_CONST              12 (1)
+            3756 BINARY_OP               10 (-)
+            3760 COMPARE_OP               2 (<)
+            3764 POP_JUMP_IF_FALSE       21 (to 3808)
+
+2434        3766 LOAD_GLOBAL             59 (NULL + time)
+            3776 LOAD_ATTR               60 (sleep)
+            3796 LOAD_CONST              51 (2.0)
+            3798 CALL                     1
+            3806 POP_TOP
+         >> 3808 POP_EXCEPT
+            3810 LOAD_CONST              43 (None)
+            3812 STORE_FAST              26 (move_err)
+            3814 DELETE_FAST             26 (move_err)
+            3816 EXTENDED_ARG             5
+            3818 JUMP_BACKWARD         1335 (to 1150)
+         >> 3820 LOAD_CONST              43 (None)
+            3822 STORE_FAST              26 (move_err)
+            3824 DELETE_FAST             26 (move_err)
+            3826 RERAISE                  1
+
+2431     >> 3828 RERAISE                  0
+         >> 3830 COPY                     3
+            3832 POP_EXCEPT
+            3834 RERAISE                  1
+         >> 3836 SWAP                     2
+            3838 POP_TOP
+
+2509        3840 SWAP                     2
+            3842 STORE_FAST              32 (r)
+            3844 RERAISE                  0
+         >> 3846 SWAP                     2
+            3848 POP_TOP
+
+2510        3850 SWAP                     2
+            3852 STORE_FAST              34 (e)
+            3854 RERAISE                  0
+         >> 3856 PUSH_EXC_INFO
+
+2529        3858 LOAD_GLOBAL             26 (Exception)
+            3868 CHECK_EXC_MATCH
+            3870 EXTENDED_ARG             1
+            3872 POP_JUMP_IF_FALSE      289 (to 4452)
+            3874 STORE_FAST              34 (e)
+
+2530        3876 LOAD_CONST               6 (0)
+            3878 LOAD_CONST              43 (None)
+            3880 IMPORT_NAME             47 (traceback)
+            3882 STORE_FAST              38 (traceback)
+
+2531        3884 LOAD_GLOBAL             97 (NULL + str)
+            3894 LOAD_FAST               34 (e)
+            3896 CALL                     1
+            3904 POP_JUMP_IF_FALSE       11 (to 3928)
+            3906 LOAD_GLOBAL             97 (NULL + str)
+            3916 LOAD_FAST               34 (e)
+            3918 CALL                     1
+            3926 JUMP_FORWARD            10 (to 3948)
+         >> 3928 LOAD_GLOBAL             99 (NULL + repr)
+            3938 LOAD_FAST               34 (e)
+            3940 CALL                     1
+         >> 3948 STORE_FAST              39 (error_msg)
+
+2532        3950 LOAD_GLOBAL              3 (NULL + logger)
+            3960 LOAD_ATTR               64 (error)
+            3980 LOAD_CONST              93 ('[Accuracy] 测试执行错误: ')
+            3982 LOAD_FAST               39 (error_msg)
+            3984 FORMAT_VALUE             0
+            3986 BUILD_STRING             2
+            3988 CALL                     1
+            3996 POP_TOP
+
+2533        3998 LOAD_GLOBAL              3 (NULL + logger)
+            4008 LOAD_ATTR               64 (error)
+            4028 LOAD_CONST              94 ('[Accuracy] 异常类型: ')
+            4030 LOAD_GLOBAL             67 (NULL + type)
+            4040 LOAD_FAST               34 (e)
+            4042 CALL                     1
+            4050 LOAD_ATTR               68 (__name__)
+            4070 FORMAT_VALUE             0
+            4072 BUILD_STRING             2
+            4074 CALL                     1
+            4082 POP_TOP
+
+2534        4084 LOAD_GLOBAL              3 (NULL + logger)
+            4094 LOAD_ATTR               64 (error)
+            4114 LOAD_CONST              95 ('[Accuracy] 堆栈跟踪:\n')
+            4116 LOAD_FAST               38 (traceback)
+            4118 LOAD_ATTR              101 (NULL|self + format_exc)
+            4138 CALL                     0
+            4146 FORMAT_VALUE             0
+            4148 BUILD_STRING             2
+            4150 CALL                     1
+            4158 POP_TOP
+
+2535        4160 LOAD_CONST              26 (False)
+            4162 LOAD_FAST                0 (self)
+            4164 STORE_ATTR              20 (_test_running)
+
+2536        4174 LOAD_CONST              43 (None)
+            4176 LOAD_FAST                0 (self)
+            4178 STORE_ATTR               3 (_test_mode)
+
+2538        4188 LOAD_FAST                0 (self)
+            4190 LOAD_ATTR               43 (NULL|self + _build_test_progress_state)
+
+2539        4210 LOAD_CONST               2 ('accuracy')
+
+2540        4212 LOAD_GLOBAL             33 (NULL + len)
+            4222 LOAD_FAST                0 (self)
+            4224 LOAD_ATTR               80 (_test_results)
+            4244 CALL                     1
+            4252 LOAD_GLOBAL             35 (NULL + max)
+            4262 LOAD_FAST                1 (params)
+            4264 LOAD_ATTR               29 (NULL|self + get)
+            4284 LOAD_CONST              11 ('repeats')
+            4286 LOAD_CONST              12 (1)
+            4288 CALL                     2
+            4296 LOAD_CONST              12 (1)
+            4298 CALL                     2
+            4306 BINARY_OP                2 (//)
+
+2541        4310 LOAD_FAST                1 (params)
+
+2542        4312 LOAD_FAST               39 (error_msg)
+
+2538        4314 KW_NAMES                96 (('params', 'error'))
+            4316 CALL                     4
+            4324 LOAD_FAST                0 (self)
+            4326 STORE_ATTR              22 (_test_progress)
+
+2544        4336 LOAD_GLOBAL             19 (NULL + hasattr)
+            4346 LOAD_FAST                0 (self)
+            4348 LOAD_CONST              84 ('push_to_frontend')
+            4350 CALL                     2
+            4358 POP_JUMP_IF_FALSE       36 (to 4432)
+
+2545        4360 LOAD_FAST                0 (self)
+            4362 LOAD_ATTR               83 (NULL|self + push_to_frontend)
+            4382 LOAD_CONST              97 ('test_error')
+
+2546        4384 LOAD_FAST               39 (error_msg)
+            4386 COPY                     1
+            4388 POP_JUMP_IF_TRUE         2 (to 4394)
+            4390 POP_TOP
+            4392 LOAD_CONST              98 ('未知错误')
+
+2547     >> 4394 LOAD_CONST              47 (True)
+
+2548        4396 LOAD_FAST                0 (self)
+            4398 LOAD_ATTR               44 (_test_progress)
+
+2545        4418 LOAD_CONST              99 (('message', 'can_resume', 'progress'))
+            4420 BUILD_CONST_KEY_MAP      3
+            4422 CALL                     2
+            4430 POP_TOP
+         >> 4432 POP_EXCEPT
+            4434 LOAD_CONST              43 (None)
+            4436 STORE_FAST              34 (e)
+            4438 DELETE_FAST             34 (e)
+            4440 EXTENDED_ARG             1
+            4442 JUMP_BACKWARD          507 (to 3430)
+         >> 4444 LOAD_CONST              43 (None)
+            4446 STORE_FAST              34 (e)
+            4448 DELETE_FAST             34 (e)
+            4450 RERAISE                  1
+
+2529     >> 4452 RERAISE                  0
+         >> 4454 COPY                     3
+            4456 POP_EXCEPT
+            4458 RERAISE                  1
+         >> 4460 PUSH_EXC_INFO
+
+2554        4462 LOAD_GLOBAL             26 (Exception)
+            4472 CHECK_EXC_MATCH
+            4474 POP_JUMP_IF_FALSE        3 (to 4482)
+            4476 POP_TOP
+
+2555        4478 POP_EXCEPT
+            4480 RETURN_CONST            43 (None)
+
+2554     >> 4482 RERAISE                  0
+         >> 4484 COPY                     3
+            4486 POP_EXCEPT
+            4488 RERAISE                  1
+         >> 4490 PUSH_EXC_INFO
+
+2552        4492 NOP
+
+2553        4494 LOAD_FAST                0 (self)
+            4496 LOAD_ATTR              103 (NULL|self + _start_position_refresh)
+            4516 CALL                     0
+            4524 POP_TOP
+            4526 RERAISE                  0
+         >> 4528 PUSH_EXC_INFO
+
+2554        4530 LOAD_GLOBAL             26 (Exception)
+            4540 CHECK_EXC_MATCH
+            4542 POP_JUMP_IF_FALSE        3 (to 4550)
+            4544 POP_TOP
+
+2555        4546 POP_EXCEPT
+            4548 RERAISE                  0
+
+2554     >> 4550 RERAISE                  0
+         >> 4552 COPY                     3
+            4554 POP_EXCEPT
+            4556 RERAISE                  1
+         >> 4558 COPY                     3
+            4560 POP_EXCEPT
+            4562 RERAISE                  1
+ExceptionTable:
+  36 to 282 -> 3856 [0]
+  286 to 346 -> 3466 [0]
+  348 to 732 -> 3856 [0]
+  736 to 1154 -> 3856 [0]
+  1158 to 1518 -> 3498 [2]
+  1520 to 1522 -> 3856 [0]
+  1524 to 1622 -> 3498 [2]
+  1624 to 2680 -> 3856 [0]
+  2686 to 2974 -> 3856 [0]
+  2976 to 2998 -> 3836 [2]
+  3000 to 3010 -> 3856 [0]
+  3012 to 3046 -> 3846 [2]
+  3048 to 3428 -> 3856 [0]
+  3432 to 3462 -> 4460 [0]
+  3466 to 3482 -> 3492 [1] lasti
+  3484 to 3488 -> 3856 [0]
+  3490 to 3490 -> 3492 [1] lasti
+  3492 to 3496 -> 3856 [0]
+  3498 to 3514 -> 3830 [3] lasti
+  3516 to 3620 -> 3634 [3] lasti
+  3622 to 3632 -> 3856 [0]
+  3634 to 3656 -> 3830 [3] lasti
+  3658 to 3806 -> 3820 [3] lasti
+  3808 to 3818 -> 3856 [0]
+  3820 to 3828 -> 3830 [3] lasti
+  3830 to 3854 -> 3856 [0]
+  3856 to 3874 -> 4454 [1] lasti
+  3876 to 4430 -> 4444 [1] lasti
+  4432 to 4442 -> 4490 [0]
+  4444 to 4452 -> 4454 [1] lasti
+  4454 to 4458 -> 4490 [0]
+  4460 to 4476 -> 4484 [1] lasti
+  4482 to 4482 -> 4484 [1] lasti
+  4490 to 4490 -> 4558 [1] lasti
+  4494 to 4524 -> 4528 [2]
+  4526 to 4526 -> 4558 [1] lasti
+  4528 to 4544 -> 4552 [3] lasti
+  4546 to 4548 -> 4558 [1] lasti
+  4550 to 4550 -> 4552 [3] lasti
+  4552 to 4556 -> 4558 [1] lasti
+dis_end
+
+## _run_plan_test <function SlipwayApiMixin._run_plan_test at 0x000001F1A8D9D120>
+sig (self, segments: List[Dict])
+file web_api\slipway_api.py firstlineno 2557
+vars ('self', 'segments', 'slipway', 'sim', 'flat_positions', 'seg_idx', 'seg', 'start_pos', 'end_pos', 'step', 'samples', 'reflectance', 'positions', 'pos', 'p', 'total_steps', 'current_step', 'first_item', 'first_pos', 'first_ref', 'first_seg_idx', 'rotary_result', 'e', 'wait_result', 'last_ref', 'last_seg_idx', 'last_pos', 'item_idx', 'item', 'target_pos', 'ref', 'move_success', 'move_max_retries', 'move_retry', 'distance', 'move_timeout', 'move_result', 'actual_pos', 'te', 'move_err', 'sample_idx', 'measure_result', 'time_ms', 'error', 'result', 'r', 'errors', 'abs_errors', 'stats', 'session_id', 'traceback', 'error_msg')
+names ('_stop_position_refresh', 'logger', 'info', 'len', '_test_mode', '_failed_points', '_get_slipway_controller', '_is_simulation_mode', 'SimulationManager', 'get_virtual_slipway', 'hasattr', 'is_connected', '_run_async', 'connect', 'Exception', 'enumerate', 'isinstance', 'dict', 'float', 'get', 'max', 'int', 'append', 'sum', 'rotary_move_to', '_wait_rotary_idle', 'warning', 'move_to', '_wait_slipway_idle', 'push_to_frontend', '_test_running', '_build_test_progress_state', '_test_progress', 'abs', 'range', 'getattr', 'time', 'sleep', 'TimeoutError', 'error', 'type', '__name__', '_do_measure_with_check', 'datetime', 'now', 'isoformat', '_test_results', 'min', '_save_test_report', '_build_test_complete_payload', '_trim_post_test_cache', 'traceback', 'str', 'repr', 'format_exc', '_start_position_refresh')
+consts ['执行高级测试（多段测试）- 闭环控制版本', '[Plan] 开始高级测试, segments=', 'plan', 'is_connected', '滑台未连接', 'start_pos', 0, 'end_pos', 'step', 10, 'samples', 'repeats', 1, 'reflectance', 1e-06, '没有有效的测试点', 'target', 'seg_idx', '[Plan] 初始化：切换反射率到 ', '%', 'success', '[Plan] 转靶切换可能未完成: ', 'error', '初始化转靶切换失败: ', '[Plan] 初始化：移动滑台到第一个测试点 ', 'mm', 120.0, '[Plan] 初始移动可能未完成: ', 'push_to_frontend', 'test_segment_change', '[Plan] 测试被用户停止，已保存进度', '[Plan] 段切换: ', ' -> ', '[Plan] 切换反射率: ', 'rotary_failed', '转靶切换失败: ', 0.01, False, 3, '[Plan] 移动滑台到: ', ' (重试 ', '/', ')', '', 20000, 300.0, 10000, 180.0, 5000, 60.0, 'current_position', '_current_position', '[Plan] 滑台移动完成, 目标: ', 'mm, 实际: ', True, '[Plan] move_to返回失败', 1.0, '[Plan] 滑台移动超时: ', 2.0, '[Plan] 滑台移动失败: ', ': ', '[Plan] 滑台移动失败（已重试', '次），记录失败点: ', 'move_failed', '滑台移动失败', '[Plan] 测距失败: ', ' (target: ', 'mm)', 'measure_failed', 'distance', 'time_ms', 'segment', 'segment_idx', 'sample', 'actual', 'fw_time_ms', 'amplitude', 'range_mm', 'quality', 'quality_x1000', 'apd_voltage', 'good_shots', 'total_shots', 'retry_count', 'power_mode', 'ok', 'test_progress', 100, '[Plan] 测试完成, 成功: ', '点, 失败: ', '点', 'segments', 'test_complete', '[Plan] 测试执行错误: ', '[Plan] 异常类型: ', '[Plan] 堆栈跟踪:\n', 'test_error', '未知错误']
+dis_start
+2557           0 RESUME                   0
+
+2560           2 LOAD_FAST                0 (self)
+               4 LOAD_ATTR                1 (NULL|self + _stop_position_refresh)
+              24 CALL                     0
+              32 POP_TOP
+
+2561          34 NOP
+
+2562          36 LOAD_GLOBAL              3 (NULL + logger)
+              46 LOAD_ATTR                4 (info)
+              66 LOAD_CONST               1 ('[Plan] 开始高级测试, segments=')
+              68 LOAD_GLOBAL              7 (NULL + len)
+              78 LOAD_FAST                1 (segments)
+              80 CALL                     1
+              88 FORMAT_VALUE             0
+              90 BUILD_STRING             2
+              92 CALL                     1
+             100 POP_TOP
+
+2563         102 LOAD_CONST               2 ('plan')
+             104 LOAD_FAST                0 (self)
+             106 STORE_ATTR               4 (_test_mode)
+
+2564         116 BUILD_LIST               0
+             118 LOAD_FAST                0 (self)
+             120 STORE_ATTR               5 (_failed_points)
+
+2567         130 LOAD_FAST                0 (self)
+             132 LOAD_ATTR               13 (NULL|self + _get_slipway_controller)
+             152 CALL                     0
+             160 STORE_FAST               2 (slipway)
+
+2568         162 LOAD_FAST                2 (slipway)
+             164 POP_JUMP_IF_TRUE       100 (to 366)
+             166 LOAD_FAST                0 (self)
+             168 LOAD_ATTR               15 (NULL|self + _is_simulation_mode)
+             188 CALL                     0
+             196 POP_JUMP_IF_FALSE       84 (to 366)
+
+2569         198 LOAD_GLOBAL             17 (NULL + SimulationManager)
+             208 CALL                     0
+             216 STORE_FAST               3 (sim)
+
+2570         218 LOAD_FAST                3 (sim)
+             220 LOAD_ATTR               19 (NULL|self + get_virtual_slipway)
+             240 CALL                     0
+             248 STORE_FAST               2 (slipway)
+
+2571         250 LOAD_FAST                2 (slipway)
+             252 POP_JUMP_IF_FALSE       56 (to 366)
+             254 LOAD_GLOBAL             21 (NULL + hasattr)
+             264 LOAD_FAST                2 (slipway)
+             266 LOAD_CONST               3 ('is_connected')
+             268 CALL                     2
+             276 POP_JUMP_IF_FALSE       44 (to 366)
+             278 LOAD_FAST                2 (slipway)
+             280 LOAD_ATTR               22 (is_connected)
+             300 POP_JUMP_IF_TRUE        32 (to 366)
+
+2572         302 NOP
+
+2573         304 LOAD_FAST                0 (self)
+             306 LOAD_ATTR               25 (NULL|self + _run_async)
+             326 LOAD_FAST                2 (slipway)
+             328 LOAD_ATTR               27 (NULL|self + connect)
+             348 CALL                     0
+             356 CALL                     1
+             364 POP_TOP
+
+2576     >>  366 LOAD_FAST                2 (slipway)
+             368 POP_JUMP_IF_TRUE        11 (to 392)
+
+2577         370 LOAD_GLOBAL             29 (NULL + Exception)
+             380 LOAD_CONST               4 ('滑台未连接')
+             382 CALL                     1
+             390 RAISE_VARARGS            1
+
+2579     >>  392 BUILD_LIST               0
+             394 STORE_FAST               4 (flat_positions)
+
+2580         396 LOAD_GLOBAL             31 (NULL + enumerate)
+             406 LOAD_FAST                1 (segments)
+             408 CALL                     1
+             416 GET_ITER
+         >>  418 EXTENDED_ARG             1
+             420 FOR_ITER               303 (to 1030)
+             424 UNPACK_SEQUENCE          2
+             428 STORE_FAST               5 (seg_idx)
+             430 STORE_FAST               6 (seg)
+
+2581         432 LOAD_GLOBAL             33 (NULL + isinstance)
+             442 LOAD_FAST                6 (seg)
+             444 LOAD_GLOBAL             34 (dict)
+             454 CALL                     2
+             462 POP_JUMP_IF_TRUE         1 (to 466)
+
+2582         464 JUMP_BACKWARD           24 (to 418)
+
+2583     >>  466 LOAD_GLOBAL             37 (NULL + float)
+             476 LOAD_FAST                6 (seg)
+             478 LOAD_ATTR               39 (NULL|self + get)
+             498 LOAD_CONST               5 ('start_pos')
+             500 LOAD_CONST               6 (0)
+             502 CALL                     2
+             510 CALL                     1
+             518 STORE_FAST               7 (start_pos)
+
+2584         520 LOAD_GLOBAL             37 (NULL + float)
+             530 LOAD_FAST                6 (seg)
+             532 LOAD_ATTR               39 (NULL|self + get)
+             552 LOAD_CONST               7 ('end_pos')
+             554 LOAD_CONST               6 (0)
+             556 CALL                     2
+             564 CALL                     1
+             572 STORE_FAST               8 (end_pos)
+
+2585         574 LOAD_GLOBAL             37 (NULL + float)
+             584 LOAD_FAST                6 (seg)
+             586 LOAD_ATTR               39 (NULL|self + get)
+             606 LOAD_CONST               8 ('step')
+             608 LOAD_CONST               9 (10)
+             610 CALL                     2
+             618 CALL                     1
+             626 STORE_FAST               9 (step)
+
+2586         628 LOAD_GLOBAL             41 (NULL + max)
+             638 LOAD_GLOBAL             43 (NULL + int)
+             648 LOAD_FAST                6 (seg)
+             650 LOAD_ATTR               39 (NULL|self + get)
+             670 LOAD_CONST              10 ('samples')
+             672 LOAD_FAST                6 (seg)
+             674 LOAD_ATTR               39 (NULL|self + get)
+             694 LOAD_CONST              11 ('repeats')
+             696 LOAD_CONST              12 (1)
+             698 CALL                     2
+             706 CALL                     2
+             714 COPY                     1
+             716 POP_JUMP_IF_TRUE         2 (to 722)
+             718 POP_TOP
+             720 LOAD_CONST              12 (1)
+         >>  722 CALL                     1
+             730 LOAD_CONST              12 (1)
+             732 CALL                     2
+             740 STORE_FAST              10 (samples)
+
+2587         742 LOAD_FAST                6 (seg)
+             744 LOAD_ATTR               39 (NULL|self + get)
+             764 LOAD_CONST              13 ('reflectance')
+             766 CALL                     1
+             774 STORE_FAST              11 (reflectance)
+
+2589         776 LOAD_FAST                9 (step)
+             778 LOAD_CONST               6 (0)
+             780 COMPARE_OP              26 (<=)
+             784 POP_JUMP_IF_FALSE        1 (to 788)
+
+2590         786 JUMP_BACKWARD          185 (to 418)
+
+2592     >>  788 BUILD_LIST               0
+             790 STORE_FAST              12 (positions)
+
+2593         792 LOAD_FAST                7 (start_pos)
+             794 LOAD_FAST                8 (end_pos)
+             796 COMPARE_OP              26 (<=)
+             800 POP_JUMP_IF_FALSE       42 (to 886)
+
+2594         802 LOAD_FAST                7 (start_pos)
+             804 STORE_FAST              13 (pos)
+
+2595         806 LOAD_FAST               13 (pos)
+             808 LOAD_FAST                8 (end_pos)
+             810 LOAD_CONST              14 (1e-06)
+             812 BINARY_OP                0 (+)
+             816 COMPARE_OP              26 (<=)
+             820 POP_JUMP_IF_FALSE       73 (to 968)
+
+2596     >>  822 LOAD_FAST               12 (positions)
+             824 LOAD_ATTR               45 (NULL|self + append)
+             844 LOAD_FAST               13 (pos)
+             846 CALL                     1
+             854 POP_TOP
+
+2597         856 LOAD_FAST               13 (pos)
+             858 LOAD_FAST                9 (step)
+             860 BINARY_OP               13 (+=)
+             864 STORE_FAST              13 (pos)
+
+2595         866 LOAD_FAST               13 (pos)
+             868 LOAD_FAST                8 (end_pos)
+             870 LOAD_CONST              14 (1e-06)
+             872 BINARY_OP                0 (+)
+             876 COMPARE_OP              26 (<=)
+             880 POP_JUMP_IF_FALSE        1 (to 884)
+             882 JUMP_BACKWARD           31 (to 822)
+         >>  884 JUMP_FORWARD            41 (to 968)
+
+2599     >>  886 LOAD_FAST                7 (start_pos)
+             888 STORE_FAST              13 (pos)
+
+2600         890 LOAD_FAST               13 (pos)
+             892 LOAD_FAST                8 (end_pos)
+             894 LOAD_CONST              14 (1e-06)
+             896 BINARY_OP               10 (-)
+             900 COMPARE_OP              92 (>=)
+             904 POP_JUMP_IF_FALSE       31 (to 968)
+
+2601     >>  906 LOAD_FAST               12 (positions)
+             908 LOAD_ATTR               45 (NULL|self + append)
+             928 LOAD_FAST               13 (pos)
+             930 CALL                     1
+             938 POP_TOP
+
+2602         940 LOAD_FAST               13 (pos)
+             942 LOAD_FAST                9 (step)
+             944 BINARY_OP               23 (-=)
+             948 STORE_FAST              13 (pos)
+
+2600         950 LOAD_FAST               13 (pos)
+             952 LOAD_FAST                8 (end_pos)
+             954 LOAD_CONST              14 (1e-06)
+             956 BINARY_OP               10 (-)
+             960 COMPARE_OP              92 (>=)
+             964 POP_JUMP_IF_FALSE        1 (to 968)
+             966 JUMP_BACKWARD           31 (to 906)
+
+2604     >>  968 LOAD_FAST               12 (positions)
+             970 GET_ITER
+         >>  972 FOR_ITER                24 (to 1024)
+             976 STORE_FAST              14 (p)
+
+2605         978 LOAD_FAST                4 (flat_positions)
+             980 LOAD_ATTR               45 (NULL|self + append)
+
+2606        1000 LOAD_FAST                5 (seg_idx)
+
+2607        1002 LOAD_FAST               11 (reflectance)
+
+2608        1004 LOAD_FAST               14 (p)
+
+2609        1006 LOAD_FAST               10 (samples)
+
+2605        1008 LOAD_CONST              15 (('seg_idx', 'reflectance', 'target', 'samples'))
+            1010 BUILD_CONST_KEY_MAP      4
+            1012 CALL                     1
+            1020 POP_TOP
+            1022 JUMP_BACKWARD           26 (to 972)
+
+2604     >> 1024 END_FOR
+            1026 EXTENDED_ARG             1
+            1028 JUMP_BACKWARD          306 (to 418)
+
+2580     >> 1030 END_FOR
+
+2612        1032 LOAD_GLOBAL             47 (NULL + sum)
+            1042 LOAD_CONST              16 (<code object <genexpr> at 0x000001F1A8C2C6F0, file "web_api\slipway_api.py", line 2612>)
+            1044 MAKE_FUNCTION            0
+            1046 LOAD_FAST                4 (flat_positions)
+            1048 GET_ITER
+            1050 CALL                     0
+            1058 CALL                     1
+            1066 STORE_FAST              15 (total_steps)
+
+2613        1068 LOAD_CONST               6 (0)
+            1070 STORE_FAST              16 (current_step)
+
+2615        1072 LOAD_FAST                4 (flat_positions)
+            1074 POP_JUMP_IF_TRUE        11 (to 1098)
+
+2616        1076 LOAD_GLOBAL             29 (NULL + Exception)
+            1086 LOAD_CONST              17 ('没有有效的测试点')
+            1088 CALL                     1
+            1096 RAISE_VARARGS            1
+
+2619     >> 1098 LOAD_FAST                4 (flat_positions)
+            1100 LOAD_CONST               6 (0)
+            1102 BINARY_SUBSCR
+            1106 STORE_FAST              17 (first_item)
+
+2620        1108 LOAD_GLOBAL             37 (NULL + float)
+            1118 LOAD_FAST               17 (first_item)
+            1120 LOAD_ATTR               39 (NULL|self + get)
+            1140 LOAD_CONST              18 ('target')
+            1142 CALL                     1
+            1150 COPY                     1
+            1152 POP_JUMP_IF_TRUE         2 (to 1158)
+            1154 POP_TOP
+            1156 LOAD_CONST               6 (0)
+         >> 1158 CALL                     1
+            1166 STORE_FAST              18 (first_pos)
+
+2621        1168 LOAD_FAST               17 (first_item)
+            1170 LOAD_ATTR               39 (NULL|self + get)
+            1190 LOAD_CONST              13 ('reflectance')
+            1192 CALL                     1
+            1200 STORE_FAST              19 (first_ref)
+
+2622        1202 LOAD_GLOBAL             43 (NULL + int)
+            1212 LOAD_FAST               17 (first_item)
+            1214 LOAD_ATTR               39 (NULL|self + get)
+            1234 LOAD_CONST              19 ('seg_idx')
+            1236 CALL                     1
+            1244 COPY                     1
+            1246 POP_JUMP_IF_TRUE         2 (to 1252)
+            1248 POP_TOP
+            1250 LOAD_CONST               6 (0)
+         >> 1252 CALL                     1
+            1260 STORE_FAST              20 (first_seg_idx)
+
+2625        1262 LOAD_FAST               19 (first_ref)
+            1264 POP_JUMP_IF_NONE       110 (to 1486)
+
+2626        1266 NOP
+
+2627        1268 LOAD_GLOBAL              3 (NULL + logger)
+            1278 LOAD_ATTR                4 (info)
+            1298 LOAD_CONST              21 ('[Plan] 初始化：切换反射率到 ')
+            1300 LOAD_FAST               19 (first_ref)
+            1302 FORMAT_VALUE             0
+            1304 LOAD_CONST              22 ('%')
+            1306 BUILD_STRING             3
+            1308 CALL                     1
+            1316 POP_TOP
+
+2628        1318 LOAD_FAST                0 (self)
+            1320 LOAD_ATTR               49 (NULL|self + rotary_move_to)
+            1340 LOAD_GLOBAL             37 (NULL + float)
+            1350 LOAD_FAST               19 (first_ref)
+            1352 CALL                     1
+            1360 CALL                     1
+            1368 POP_TOP
+
+2629        1370 LOAD_FAST                0 (self)
+            1372 LOAD_ATTR               51 (NULL|self + _wait_rotary_idle)
+            1392 LOAD_GLOBAL             37 (NULL + float)
+            1402 LOAD_FAST               19 (first_ref)
+            1404 CALL                     1
+            1412 CALL                     1
+            1420 STORE_FAST              21 (rotary_result)
+
+2630        1422 LOAD_FAST               21 (rotary_result)
+            1424 LOAD_CONST              23 ('success')
+            1426 BINARY_SUBSCR
+            1430 POP_JUMP_IF_TRUE        27 (to 1486)
+
+2631        1432 LOAD_GLOBAL              3 (NULL + logger)
+            1442 LOAD_ATTR               52 (warning)
+            1462 LOAD_CONST              24 ('[Plan] 转靶切换可能未完成: ')
+            1464 LOAD_FAST               21 (rotary_result)
+            1466 LOAD_CONST              25 ('error')
+            1468 BINARY_SUBSCR
+            1472 FORMAT_VALUE             0
+            1474 BUILD_STRING             2
+            1476 CALL                     1
+            1484 POP_TOP
+
+2636     >> 1486 LOAD_GLOBAL              3 (NULL + logger)
+            1496 LOAD_ATTR                4 (info)
+            1516 LOAD_CONST              27 ('[Plan] 初始化：移动滑台到第一个测试点 ')
+            1518 LOAD_FAST               18 (first_pos)
+            1520 FORMAT_VALUE             0
+            1522 LOAD_CONST              28 ('mm')
+            1524 BUILD_STRING             3
+            1526 CALL                     1
+            1534 POP_TOP
+
+2637        1536 LOAD_FAST                0 (self)
+            1538 LOAD_ATTR               25 (NULL|self + _run_async)
+            1558 LOAD_FAST                2 (slipway)
+            1560 LOAD_ATTR               55 (NULL|self + move_to)
+            1580 LOAD_FAST               18 (first_pos)
+            1582 CALL                     1
+            1590 CALL                     1
+            1598 POP_TOP
+
+2638        1600 LOAD_FAST                0 (self)
+            1602 LOAD_ATTR               57 (NULL|self + _wait_slipway_idle)
+            1622 LOAD_FAST                2 (slipway)
+            1624 LOAD_FAST               18 (first_pos)
+            1626 LOAD_CONST              29 (120.0)
+            1628 KW_NAMES                30 (('timeout',))
+            1630 CALL                     3
+            1638 STORE_FAST              23 (wait_result)
+
+2639        1640 LOAD_FAST               23 (wait_result)
+            1642 LOAD_CONST              23 ('success')
+            1644 BINARY_SUBSCR
+            1648 POP_JUMP_IF_TRUE        27 (to 1704)
+
+2640        1650 LOAD_GLOBAL              3 (NULL + logger)
+            1660 LOAD_ATTR               52 (warning)
+            1680 LOAD_CONST              31 ('[Plan] 初始移动可能未完成: ')
+            1682 LOAD_FAST               23 (wait_result)
+            1684 LOAD_CONST              25 ('error')
+            1686 BINARY_SUBSCR
+            1690 FORMAT_VALUE             0
+            1692 BUILD_STRING             2
+            1694 CALL                     1
+            1702 POP_TOP
+
+2643     >> 1704 LOAD_GLOBAL             21 (NULL + hasattr)
+            1714 LOAD_FAST                0 (self)
+            1716 LOAD_CONST              32 ('push_to_frontend')
+            1718 CALL                     2
+            1726 POP_JUMP_IF_FALSE       31 (to 1790)
+
+2644        1728 LOAD_FAST                0 (self)
+            1730 LOAD_ATTR               59 (NULL|self + push_to_frontend)
+            1750 LOAD_CONST              33 ('test_segment_change')
+
+2645        1752 LOAD_FAST               20 (first_seg_idx)
+
+2646        1754 LOAD_FAST               19 (first_ref)
+
+2647        1756 LOAD_GLOBAL              7 (NULL + len)
+            1766 LOAD_FAST                1 (segments)
+            1768 CALL                     1
+
+2644        1776 LOAD_CONST              34 (('segment_idx', 'reflectance', 'total_segments'))
+            1778 BUILD_CONST_KEY_MAP      3
+            1780 CALL                     2
+            1788 POP_TOP
+
+2650     >> 1790 LOAD_FAST               19 (first_ref)
+            1792 STORE_FAST              24 (last_ref)
+
+2651        1794 LOAD_FAST               20 (first_seg_idx)
+            1796 STORE_FAST              25 (last_seg_idx)
+
+2652        1798 LOAD_FAST               18 (first_pos)
+            1800 STORE_FAST              26 (last_pos)
+
+2655        1802 LOAD_GLOBAL             31 (NULL + enumerate)
+            1812 LOAD_FAST                4 (flat_positions)
+            1814 CALL                     1
+            1822 GET_ITER
+         >> 1824 EXTENDED_ARG             4
+            1826 FOR_ITER              1264 (to 4358)
+            1830 UNPACK_SEQUENCE          2
+            1834 STORE_FAST              27 (item_idx)
+            1836 STORE_FAST              28 (item)
+
+2656        1838 LOAD_FAST                0 (self)
+            1840 LOAD_ATTR               60 (_test_running)
+            1860 POP_JUMP_IF_TRUE        49 (to 1960)
+
+2658        1862 LOAD_FAST                0 (self)
+            1864 LOAD_ATTR               63 (NULL|self + _build_test_progress_state)
+
+2659        1884 LOAD_CONST               2 ('plan')
+
+2660        1886 LOAD_FAST               27 (item_idx)
+
+2661        1888 LOAD_FAST                1 (segments)
+
+2658        1890 KW_NAMES                35 (('segments',))
+            1892 CALL                     3
+            1900 LOAD_FAST                0 (self)
+            1902 STORE_ATTR              32 (_test_progress)
+
+2663        1912 LOAD_GLOBAL              3 (NULL + logger)
+            1922 LOAD_ATTR                4 (info)
+            1942 LOAD_CONST              36 ('[Plan] 测试被用户停止，已保存进度')
+            1944 CALL                     1
+            1952 POP_TOP
+
+2664        1954 POP_TOP
+            1956 EXTENDED_ARG             4
+            1958 JUMP_FORWARD          1200 (to 4360)
+
+2666     >> 1960 LOAD_GLOBAL             37 (NULL + float)
+            1970 LOAD_FAST               28 (item)
+            1972 LOAD_ATTR               39 (NULL|self + get)
+            1992 LOAD_CONST              18 ('target')
+            1994 CALL                     1
+            2002 COPY                     1
+            2004 POP_JUMP_IF_TRUE         2 (to 2010)
+            2006 POP_TOP
+            2008 LOAD_CONST               6 (0)
+         >> 2010 CALL                     1
+            2018 STORE_FAST              29 (target_pos)
+
+2667        2020 LOAD_FAST               28 (item)
+            2022 LOAD_ATTR               39 (NULL|self + get)
+            2042 LOAD_CONST              13 ('reflectance')
+            2044 CALL                     1
+            2052 STORE_FAST              30 (ref)
+
+2668        2054 LOAD_GLOBAL             43 (NULL + int)
+            2064 LOAD_FAST               28 (item)
+            2066 LOAD_ATTR               39 (NULL|self + get)
+            2086 LOAD_CONST              19 ('seg_idx')
+            2088 CALL                     1
+            2096 COPY                     1
+            2098 POP_JUMP_IF_TRUE         2 (to 2104)
+            2100 POP_TOP
+            2102 LOAD_CONST               6 (0)
+         >> 2104 CALL                     1
+            2112 STORE_FAST               5 (seg_idx)
+
+2671        2114 LOAD_FAST                5 (seg_idx)
+            2116 LOAD_FAST               25 (last_seg_idx)
+            2118 COMPARE_OP              55 (!=)
+            2122 POP_JUMP_IF_FALSE       72 (to 2268)
+
+2672        2124 LOAD_GLOBAL              3 (NULL + logger)
+            2134 LOAD_ATTR                4 (info)
+            2154 LOAD_CONST              37 ('[Plan] 段切换: ')
+            2156 LOAD_FAST               25 (last_seg_idx)
+            2158 FORMAT_VALUE             0
+            2160 LOAD_CONST              38 (' -> ')
+            2162 LOAD_FAST                5 (seg_idx)
+            2164 FORMAT_VALUE             0
+            2166 BUILD_STRING             4
+            2168 CALL                     1
+            2176 POP_TOP
+
+2673        2178 LOAD_GLOBAL             21 (NULL + hasattr)
+            2188 LOAD_FAST                0 (self)
+            2190 LOAD_CONST              32 ('push_to_frontend')
+            2192 CALL                     2
+            2200 POP_JUMP_IF_FALSE       31 (to 2264)
+
+2674        2202 LOAD_FAST                0 (self)
+            2204 LOAD_ATTR               59 (NULL|self + push_to_frontend)
+            2224 LOAD_CONST              33 ('test_segment_change')
+
+2675        2226 LOAD_FAST                5 (seg_idx)
+
+2676        2228 LOAD_FAST               30 (ref)
+
+2677        2230 LOAD_GLOBAL              7 (NULL + len)
+            2240 LOAD_FAST                1 (segments)
+            2242 CALL                     1
+
+2674        2250 LOAD_CONST              34 (('segment_idx', 'reflectance', 'total_segments'))
+            2252 BUILD_CONST_KEY_MAP      3
+            2254 CALL                     2
+            2262 POP_TOP
+
+2679     >> 2264 LOAD_FAST                5 (seg_idx)
+            2266 STORE_FAST              25 (last_seg_idx)
+
+2682     >> 2268 LOAD_FAST               30 (ref)
+            2270 POP_JUMP_IF_NONE       153 (to 2578)
+            2272 LOAD_FAST               30 (ref)
+            2274 LOAD_FAST               24 (last_ref)
+            2276 COMPARE_OP              55 (!=)
+            2280 POP_JUMP_IF_FALSE      148 (to 2578)
+
+2683        2282 NOP
+
+2684        2284 LOAD_GLOBAL              3 (NULL + logger)
+            2294 LOAD_ATTR                4 (info)
+            2314 LOAD_CONST              39 ('[Plan] 切换反射率: ')
+            2316 LOAD_FAST               30 (ref)
+            2318 FORMAT_VALUE             0
+            2320 LOAD_CONST              22 ('%')
+            2322 BUILD_STRING             3
+            2324 CALL                     1
+            2332 POP_TOP
+
+2685        2334 LOAD_FAST                0 (self)
+            2336 LOAD_ATTR               49 (NULL|self + rotary_move_to)
+            2356 LOAD_GLOBAL             37 (NULL + float)
+            2366 LOAD_FAST               30 (ref)
+            2368 CALL                     1
+            2376 CALL                     1
+            2384 POP_TOP
+
+2686        2386 LOAD_FAST                0 (self)
+            2388 LOAD_ATTR               51 (NULL|self + _wait_rotary_idle)
+            2408 LOAD_GLOBAL             37 (NULL + float)
+            2418 LOAD_FAST               30 (ref)
+            2420 CALL                     1
+            2428 CALL                     1
+            2436 STORE_FAST              21 (rotary_result)
+
+2687        2438 LOAD_FAST               21 (rotary_result)
+            2440 LOAD_CONST              23 ('success')
+            2442 BINARY_SUBSCR
+            2446 POP_JUMP_IF_FALSE        3 (to 2454)
+
+2688        2448 LOAD_FAST               30 (ref)
+            2450 STORE_FAST              24 (last_ref)
+            2452 JUMP_FORWARD            62 (to 2578)
+
+2690     >> 2454 LOAD_GLOBAL              3 (NULL + logger)
+            2464 LOAD_ATTR               52 (warning)
+            2484 LOAD_CONST              24 ('[Plan] 转靶切换可能未完成: ')
+            2486 LOAD_FAST               21 (rotary_result)
+            2488 LOAD_CONST              25 ('error')
+            2490 BINARY_SUBSCR
+            2494 FORMAT_VALUE             0
+            2496 BUILD_STRING             2
+            2498 CALL                     1
+            2506 POP_TOP
+
+2691        2508 LOAD_FAST                0 (self)
+            2510 LOAD_ATTR               10 (_failed_points)
+            2530 LOAD_ATTR               45 (NULL|self + append)
+
+2692        2550 LOAD_CONST              40 ('rotary_failed')
+
+2693        2552 LOAD_FAST               29 (target_pos)
+
+2694        2554 LOAD_FAST               30 (ref)
+
+2695        2556 LOAD_FAST               21 (rotary_result)
+            2558 LOAD_CONST              25 ('error')
+            2560 BINARY_SUBSCR
+
+2691        2564 LOAD_CONST              41 (('type', 'target', 'reflectance', 'reason'))
+            2566 BUILD_CONST_KEY_MAP      4
+            2568 CALL                     1
+            2576 POP_TOP
+
+2701     >> 2578 LOAD_GLOBAL             67 (NULL + abs)
+            2588 LOAD_FAST               29 (target_pos)
+            2590 LOAD_FAST               26 (last_pos)
+            2592 BINARY_OP               10 (-)
+            2596 CALL                     1
+            2604 LOAD_CONST              43 (0.01)
+            2606 COMPARE_OP              68 (>)
+            2610 EXTENDED_ARG             1
+            2612 POP_JUMP_IF_FALSE      318 (to 3250)
+
+2702        2614 LOAD_CONST              44 (False)
+            2616 STORE_FAST              31 (move_success)
+
+2703        2618 LOAD_CONST              45 (3)
+            2620 STORE_FAST              32 (move_max_retries)
+
+2705        2622 LOAD_GLOBAL             69 (NULL + range)
+            2632 LOAD_FAST               32 (move_max_retries)
+            2634 CALL                     1
+            2642 GET_ITER
+         >> 2644 FOR_ITER               236 (to 3120)
+            2648 STORE_FAST              33 (move_retry)
+
+2706        2650 NOP
+
+2707        2652 LOAD_GLOBAL              3 (NULL + logger)
+            2662 LOAD_ATTR                4 (info)
+            2682 LOAD_CONST              46 ('[Plan] 移动滑台到: ')
+            2684 LOAD_FAST               29 (target_pos)
+            2686 FORMAT_VALUE             0
+            2688 LOAD_CONST              28 ('mm')
+            2690 BUILD_STRING             3
+            2692 LOAD_FAST               33 (move_retry)
+            2694 LOAD_CONST               6 (0)
+            2696 COMPARE_OP              68 (>)
+            2700 POP_JUMP_IF_FALSE       12 (to 2726)
+            2702 LOAD_CONST              47 (' (重试 ')
+            2704 LOAD_FAST               33 (move_retry)
+            2706 LOAD_CONST              12 (1)
+            2708 BINARY_OP                0 (+)
+            2712 FORMAT_VALUE             0
+            2714 LOAD_CONST              48 ('/')
+            2716 LOAD_FAST               32 (move_max_retries)
+            2718 FORMAT_VALUE             0
+            2720 LOAD_CONST              49 (')')
+            2722 BUILD_STRING             5
+            2724 JUMP_FORWARD             1 (to 2728)
+         >> 2726 LOAD_CONST              50 ('')
+         >> 2728 BINARY_OP                0 (+)
+            2732 CALL                     1
+            2740 POP_TOP
+
+2710        2742 LOAD_GLOBAL             67 (NULL + abs)
+            2752 LOAD_FAST               29 (target_pos)
+            2754 LOAD_FAST               26 (last_pos)
+            2756 BINARY_OP               10 (-)
+            2760 CALL                     1
+            2768 STORE_FAST              34 (distance)
+
+2711        2770 LOAD_FAST               34 (distance)
+            2772 LOAD_CONST              51 (20000)
+            2774 COMPARE_OP              68 (>)
+            2778 POP_JUMP_IF_FALSE        3 (to 2786)
+
+2712        2780 LOAD_CONST              52 (300.0)
+            2782 STORE_FAST              35 (move_timeout)
+            2784 JUMP_FORWARD            18 (to 2822)
+
+2713     >> 2786 LOAD_FAST               34 (distance)
+            2788 LOAD_CONST              53 (10000)
+            2790 COMPARE_OP              68 (>)
+            2794 POP_JUMP_IF_FALSE        3 (to 2802)
+
+2714        2796 LOAD_CONST              54 (180.0)
+            2798 STORE_FAST              35 (move_timeout)
+            2800 JUMP_FORWARD            10 (to 2822)
+
+2715     >> 2802 LOAD_FAST               34 (distance)
+            2804 LOAD_CONST              55 (5000)
+            2806 COMPARE_OP              68 (>)
+            2810 POP_JUMP_IF_FALSE        3 (to 2818)
+
+2716        2812 LOAD_CONST              29 (120.0)
+            2814 STORE_FAST              35 (move_timeout)
+            2816 JUMP_FORWARD             2 (to 2822)
+
+2718     >> 2818 LOAD_CONST              56 (60.0)
+            2820 STORE_FAST              35 (move_timeout)
+
+2721     >> 2822 LOAD_FAST                0 (self)
+            2824 LOAD_ATTR               25 (NULL|self + _run_async)
+            2844 LOAD_FAST                2 (slipway)
+            2846 LOAD_ATTR               55 (NULL|self + move_to)
+            2866 LOAD_FAST               29 (target_pos)
+            2868 CALL                     1
+            2876 LOAD_FAST               35 (move_timeout)
+            2878 KW_NAMES                30 (('timeout',))
+            2880 CALL                     2
+            2888 STORE_FAST              36 (move_result)
+
+2723        2890 LOAD_FAST               36 (move_result)
+            2892 POP_JUMP_IF_FALSE       62 (to 3018)
+
+2725        2894 LOAD_GLOBAL             71 (NULL + getattr)
+            2904 LOAD_FAST                2 (slipway)
+            2906 LOAD_CONST              57 ('current_position')
+            2908 LOAD_CONST              20 (None)
+            2910 CALL                     3
+            2918 COPY                     1
+            2920 POP_JUMP_IF_TRUE        13 (to 2948)
+            2922 POP_TOP
+            2924 LOAD_GLOBAL             71 (NULL + getattr)
+            2934 LOAD_FAST                2 (slipway)
+            2936 LOAD_CONST              58 ('_current_position')
+            2938 LOAD_FAST               29 (target_pos)
+            2940 CALL                     3
+         >> 2948 STORE_FAST              37 (actual_pos)
+
+2726        2950 LOAD_GLOBAL              3 (NULL + logger)
+            2960 LOAD_ATTR                4 (info)
+            2980 LOAD_CONST              59 ('[Plan] 滑台移动完成, 目标: ')
+            2982 LOAD_FAST               29 (target_pos)
+            2984 FORMAT_VALUE             0
+            2986 LOAD_CONST              60 ('mm, 实际: ')
+            2988 LOAD_FAST               37 (actual_pos)
+            2990 FORMAT_VALUE             0
+            2992 LOAD_CONST              28 ('mm')
+            2994 BUILD_STRING             5
+            2996 CALL                     1
+            3004 POP_TOP
+
+2727        3006 LOAD_CONST              61 (True)
+            3008 STORE_FAST              31 (move_success)
+
+2728        3010 LOAD_FAST               37 (actual_pos)
+            3012 STORE_FAST              26 (last_pos)
+
+2729        3014 POP_TOP
+            3016 JUMP_FORWARD            52 (to 3122)
+
+2731     >> 3018 LOAD_GLOBAL              3 (NULL + logger)
+            3028 LOAD_ATTR               52 (warning)
+            3048 LOAD_CONST              62 ('[Plan] move_to返回失败')
+            3050 CALL                     1
+            3058 POP_TOP
+
+2733        3060 LOAD_FAST               33 (move_retry)
+            3062 LOAD_FAST               32 (move_max_retries)
+            3064 LOAD_CONST              12 (1)
+            3066 BINARY_OP               10 (-)
+            3070 COMPARE_OP               2 (<)
+            3074 POP_JUMP_IF_FALSE       21 (to 3118)
+
+2734        3076 LOAD_GLOBAL             73 (NULL + time)
+            3086 LOAD_ATTR               74 (sleep)
+            3106 LOAD_CONST              63 (1.0)
+            3108 CALL                     1
+            3116 POP_TOP
+         >> 3118 JUMP_BACKWARD          238 (to 2644)
+
+2705     >> 3120 END_FOR
+
+2745     >> 3122 LOAD_FAST               31 (move_success)
+            3124 POP_JUMP_IF_TRUE        62 (to 3250)
+
+2746        3126 LOAD_GLOBAL              3 (NULL + logger)
+            3136 LOAD_ATTR               78 (error)
+            3156 LOAD_CONST              68 ('[Plan] 滑台移动失败（已重试')
+            3158 LOAD_FAST               32 (move_max_retries)
+            3160 FORMAT_VALUE             0
+            3162 LOAD_CONST              69 ('次），记录失败点: ')
+            3164 LOAD_FAST               29 (target_pos)
+            3166 FORMAT_VALUE             0
+            3168 LOAD_CONST              28 ('mm')
+            3170 BUILD_STRING             5
+            3172 CALL                     1
+            3180 POP_TOP
+
+2747        3182 LOAD_FAST                0 (self)
+            3184 LOAD_ATTR               10 (_failed_points)
+            3204 LOAD_ATTR               45 (NULL|self + append)
+
+2748        3224 LOAD_CONST              70 ('move_failed')
+
+2749        3226 LOAD_FAST               29 (target_pos)
+
+2750        3228 LOAD_FAST               30 (ref)
+
+2751        3230 LOAD_CONST              71 ('滑台移动失败')
+
+2747        3232 LOAD_CONST              41 (('type', 'target', 'reflectance', 'reason'))
+            3234 BUILD_CONST_KEY_MAP      4
+            3236 CALL                     1
+            3244 POP_TOP
+
+2753        3246 EXTENDED_ARG             2
+            3248 JUMP_BACKWARD          713 (to 1824)
+
+2756     >> 3250 LOAD_GLOBAL             41 (NULL + max)
+            3260 LOAD_GLOBAL             43 (NULL + int)
+            3270 LOAD_FAST               28 (item)
+            3272 LOAD_ATTR               39 (NULL|self + get)
+            3292 LOAD_CONST              10 ('samples')
+            3294 CALL                     1
+            3302 COPY                     1
+            3304 POP_JUMP_IF_TRUE         2 (to 3310)
+            3306 POP_TOP
+            3308 LOAD_CONST              12 (1)
+         >> 3310 CALL                     1
+            3318 LOAD_CONST              12 (1)
+            3320 CALL                     2
+            3328 STORE_FAST              10 (samples)
+
+2757        3330 LOAD_GLOBAL             69 (NULL + range)
+            3340 LOAD_FAST               10 (samples)
+            3342 CALL                     1
+            3350 GET_ITER
+         >> 3352 EXTENDED_ARG             1
+            3354 FOR_ITER               497 (to 4352)
+            3358 STORE_FAST              40 (sample_idx)
+
+2758        3360 LOAD_FAST                0 (self)
+            3362 LOAD_ATTR               60 (_test_running)
+            3382 POP_JUMP_IF_TRUE         3 (to 3390)
+
+2759        3384 POP_TOP
+            3386 EXTENDED_ARG             3
+            3388 JUMP_BACKWARD          783 (to 1824)
+
+2762     >> 3390 LOAD_FAST                0 (self)
+            3392 LOAD_ATTR               85 (NULL|self + _do_measure_with_check)
+            3412 CALL                     0
+            3420 STORE_FAST              41 (measure_result)
+
+2764        3422 LOAD_FAST               41 (measure_result)
+            3424 LOAD_CONST              23 ('success')
+            3426 BINARY_SUBSCR
+            3430 POP_JUMP_IF_TRUE        76 (to 3584)
+
+2765        3432 LOAD_GLOBAL              3 (NULL + logger)
+            3442 LOAD_ATTR               78 (error)
+            3462 LOAD_CONST              72 ('[Plan] 测距失败: ')
+            3464 LOAD_FAST               41 (measure_result)
+            3466 LOAD_CONST              25 ('error')
+            3468 BINARY_SUBSCR
+            3472 FORMAT_VALUE             0
+            3474 LOAD_CONST              73 (' (target: ')
+            3476 LOAD_FAST               29 (target_pos)
+            3478 FORMAT_VALUE             0
+            3480 LOAD_CONST              74 ('mm)')
+            3482 BUILD_STRING             5
+            3484 CALL                     1
+            3492 POP_TOP
+
+2766        3494 LOAD_FAST                0 (self)
+            3496 LOAD_ATTR               10 (_failed_points)
+            3516 LOAD_ATTR               45 (NULL|self + append)
+
+2767        3536 LOAD_CONST              75 ('measure_failed')
+
+2768        3538 LOAD_FAST               29 (target_pos)
+
+2769        3540 LOAD_FAST               30 (ref)
+
+2770        3542 LOAD_FAST               40 (sample_idx)
+            3544 LOAD_CONST              12 (1)
+            3546 BINARY_OP                0 (+)
+
+2771        3550 LOAD_FAST               41 (measure_result)
+            3552 LOAD_CONST              25 ('error')
+            3554 BINARY_SUBSCR
+
+2766        3558 LOAD_CONST              76 (('type', 'target', 'reflectance', 'sample', 'reason'))
+            3560 BUILD_CONST_KEY_MAP      5
+            3562 CALL                     1
+            3570 POP_TOP
+
+2773        3572 LOAD_FAST               16 (current_step)
+            3574 LOAD_CONST              12 (1)
+            3576 BINARY_OP               13 (+=)
+            3580 STORE_FAST              16 (current_step)
+
+2774        3582 JUMP_BACKWARD          116 (to 3352)
+
+2776     >> 3584 LOAD_FAST               41 (measure_result)
+            3586 LOAD_CONST              77 ('distance')
+            3588 BINARY_SUBSCR
+            3592 STORE_FAST              37 (actual_pos)
+
+2777        3594 LOAD_FAST               41 (measure_result)
+            3596 LOAD_CONST              78 ('time_ms')
+            3598 BINARY_SUBSCR
+            3602 STORE_FAST              42 (time_ms)
+
+2778        3604 LOAD_FAST               37 (actual_pos)
+            3606 LOAD_FAST               29 (target_pos)
+            3608 BINARY_OP               10 (-)
+            3612 STORE_FAST              43 (error)
+
+2780        3614 BUILD_MAP                0
+
+2781        3616 LOAD_CONST               8 ('step')
+            3618 LOAD_FAST               16 (current_step)
+            3620 LOAD_CONST              12 (1)
+            3622 BINARY_OP                0 (+)
+
+2780        3626 MAP_ADD                  1
+
+2782        3628 LOAD_CONST              79 ('segment')
+            3630 LOAD_FAST                5 (seg_idx)
+            3632 LOAD_CONST              12 (1)
+            3634 BINARY_OP                0 (+)
+
+2780        3638 MAP_ADD                  1
+
+2783        3640 LOAD_CONST              80 ('segment_idx')
+            3642 LOAD_FAST                5 (seg_idx)
+
+2780        3644 MAP_ADD                  1
+
+2784        3646 LOAD_CONST              13 ('reflectance')
+            3648 LOAD_FAST               30 (ref)
+
+2780        3650 MAP_ADD                  1
+
+2785        3652 LOAD_CONST              81 ('sample')
+            3654 LOAD_FAST               40 (sample_idx)
+            3656 LOAD_CONST              12 (1)
+            3658 BINARY_OP                0 (+)
+
+2780        3662 MAP_ADD                  1
+
+2786        3664 LOAD_CONST              10 ('samples')
+            3666 LOAD_FAST               10 (samples)
+
+2780        3668 MAP_ADD                  1
+
+2787        3670 LOAD_CONST              18 ('target')
+            3672 LOAD_GLOBAL             37 (NULL + float)
+            3682 LOAD_FAST               29 (target_pos)
+            3684 CALL                     1
+
+2780        3692 MAP_ADD                  1
+
+2788        3694 LOAD_CONST              82 ('actual')
+            3696 LOAD_GLOBAL             37 (NULL + float)
+            3706 LOAD_FAST               37 (actual_pos)
+            3708 CALL                     1
+
+2780        3716 MAP_ADD                  1
+
+2789        3718 LOAD_CONST              25 ('error')
+            3720 LOAD_GLOBAL             37 (NULL + float)
+            3730 LOAD_FAST               43 (error)
+            3732 CALL                     1
+
+2780        3740 MAP_ADD                  1
+
+2790        3742 LOAD_CONST              78 ('time_ms')
+            3744 LOAD_FAST               42 (time_ms)
+
+2780        3746 MAP_ADD                  1
+
+2791        3748 LOAD_CONST              83 ('fw_time_ms')
+            3750 LOAD_FAST               41 (measure_result)
+            3752 LOAD_ATTR               39 (NULL|self + get)
+            3772 LOAD_CONST              83 ('fw_time_ms')
+            3774 CALL                     1
+
+2780        3782 MAP_ADD                  1
+
+2792        3784 LOAD_CONST              84 ('amplitude')
+            3786 LOAD_FAST               41 (measure_result)
+            3788 LOAD_ATTR               39 (NULL|self + get)
+            3808 LOAD_CONST              84 ('amplitude')
+            3810 CALL                     1
+
+2780        3818 MAP_ADD                  1
+
+2793        3820 LOAD_CONST              85 ('range_mm')
+            3822 LOAD_FAST               41 (measure_result)
+            3824 LOAD_ATTR               39 (NULL|self + get)
+            3844 LOAD_CONST              85 ('range_mm')
+            3846 CALL                     1
+
+2780        3854 MAP_ADD                  1
+
+2794        3856 LOAD_CONST              86 ('quality')
+            3858 LOAD_FAST               41 (measure_result)
+            3860 LOAD_ATTR               39 (NULL|self + get)
+            3880 LOAD_CONST              86 ('quality')
+            3882 CALL                     1
+
+2780        3890 MAP_ADD                  1
+
+2795        3892 LOAD_CONST              87 ('quality_x1000')
+            3894 LOAD_FAST               41 (measure_result)
+            3896 LOAD_ATTR               39 (NULL|self + get)
+            3916 LOAD_CONST              87 ('quality_x1000')
+            3918 CALL                     1
+
+2780        3926 MAP_ADD                  1
+
+2796        3928 LOAD_CONST              88 ('apd_voltage')
+            3930 LOAD_FAST               41 (measure_result)
+            3932 LOAD_ATTR               39 (NULL|self + get)
+            3952 LOAD_CONST              88 ('apd_voltage')
+            3954 CALL                     1
+
+2780        3962 MAP_ADD                  1
+
+2797        3964 LOAD_CONST              89 ('good_shots')
+            3966 LOAD_FAST               41 (measure_result)
+            3968 LOAD_ATTR               39 (NULL|self + get)
+            3988 LOAD_CONST              89 ('good_shots')
+            3990 CALL                     1
+
+2780        3998 MAP_ADD                  1
+
+2798        4000 LOAD_FAST               41 (measure_result)
+            4002 LOAD_ATTR               39 (NULL|self + get)
+            4022 LOAD_CONST              90 ('total_shots')
+            4024 CALL                     1
+
+2799        4032 LOAD_FAST               41 (measure_result)
+            4034 LOAD_ATTR               39 (NULL|self + get)
+            4054 LOAD_CONST              91 ('retry_count')
+            4056 CALL                     1
+
+2800        4064 LOAD_FAST               41 (measure_result)
+            4066 LOAD_ATTR               39 (NULL|self + get)
+            4086 LOAD_CONST              92 ('power_mode')
+            4088 CALL                     1
+
+2801        4096 LOAD_CONST              93 ('ok')
+
+2802        4098 LOAD_GLOBAL             87 (NULL + datetime)
+            4108 LOAD_ATTR               88 (now)
+            4128 CALL                     0
+            4136 LOAD_ATTR               91 (NULL|self + isoformat)
+            4156 CALL                     0
+
+2780        4164 LOAD_CONST              94 (('total_shots', 'retry_count', 'power_mode', 'status', 'timestamp'))
+            4166 BUILD_CONST_KEY_MAP      5
+            4168 DICT_UPDATE              1
+            4170 STORE_FAST              44 (result)
+
+2804        4172 LOAD_FAST                0 (self)
+            4174 LOAD_ATTR               92 (_test_results)
+            4194 LOAD_ATTR               45 (NULL|self + append)
+            4214 LOAD_FAST               44 (result)
+            4216 CALL                     1
+            4224 POP_TOP
+
+2805        4226 LOAD_FAST               16 (current_step)
+            4228 LOAD_CONST              12 (1)
+            4230 BINARY_OP               13 (+=)
+            4234 STORE_FAST              16 (current_step)
+
+2807        4236 LOAD_GLOBAL             21 (NULL + hasattr)
+            4246 LOAD_FAST                0 (self)
+            4248 LOAD_CONST              32 ('push_to_frontend')
+            4250 CALL                     2
+            4258 POP_JUMP_IF_TRUE         2 (to 4264)
+            4260 EXTENDED_ARG             1
+            4262 JUMP_BACKWARD          456 (to 3352)
+
+2808     >> 4264 LOAD_FAST                0 (self)
+            4266 LOAD_ATTR               59 (NULL|self + push_to_frontend)
+            4286 LOAD_CONST              95 ('test_progress')
+
+2809        4288 LOAD_FAST               16 (current_step)
+
+2810        4290 LOAD_FAST               15 (total_steps)
+
+2811        4292 LOAD_FAST               15 (total_steps)
+            4294 POP_JUMP_IF_FALSE       17 (to 4330)
+            4296 LOAD_GLOBAL             43 (NULL + int)
+            4306 LOAD_FAST               16 (current_step)
+            4308 LOAD_FAST               15 (total_steps)
+            4310 BINARY_OP               11 (/)
+            4314 LOAD_CONST              96 (100)
+            4316 BINARY_OP                5 (*)
+            4320 CALL                     1
+            4328 JUMP_FORWARD             1 (to 4332)
+         >> 4330 LOAD_CONST               6 (0)
+
+2812     >> 4332 LOAD_FAST               44 (result)
+
+2808        4334 LOAD_CONST              97 (('step', 'total', 'percent', 'result'))
+            4336 BUILD_CONST_KEY_MAP      4
+            4338 CALL                     2
+            4346 POP_TOP
+            4348 EXTENDED_ARG             1
+            4350 JUMP_BACKWARD          500 (to 3352)
+
+2757     >> 4352 END_FOR
+            4354 EXTENDED_ARG             4
+            4356 JUMP_BACKWARD         1267 (to 1824)
+
+2655     >> 4358 END_FOR
+
+2816     >> 4360 LOAD_CONST              44 (False)
+            4362 LOAD_FAST                0 (self)
+            4364 STORE_ATTR              30 (_test_running)
+
+2817        4374 LOAD_CONST              20 (None)
+            4376 LOAD_FAST                0 (self)
+            4378 STORE_ATTR               4 (_test_mode)
+
+2818        4388 BUILD_MAP                0
+            4390 LOAD_FAST                0 (self)
+            4392 STORE_ATTR              32 (_test_progress)
+
+2819        4402 LOAD_GLOBAL              3 (NULL + logger)
+            4412 LOAD_ATTR                4 (info)
+            4432 LOAD_CONST              98 ('[Plan] 测试完成, 成功: ')
+            4434 LOAD_GLOBAL              7 (NULL + len)
+            4444 LOAD_FAST                0 (self)
+            4446 LOAD_ATTR               92 (_test_results)
+            4466 CALL                     1
+            4474 FORMAT_VALUE             0
+            4476 LOAD_CONST              99 ('点, 失败: ')
+            4478 LOAD_GLOBAL              7 (NULL + len)
+            4488 LOAD_FAST                0 (self)
+            4490 LOAD_ATTR               10 (_failed_points)
+            4510 CALL                     1
+            4518 FORMAT_VALUE             0
+            4520 LOAD_CONST             100 ('点')
+            4522 BUILD_STRING             5
+            4524 CALL                     1
+            4532 POP_TOP
+
+2821        4534 LOAD_FAST                0 (self)
+            4536 LOAD_ATTR               92 (_test_results)
+            4556 GET_ITER
+            4558 LOAD_FAST_AND_CLEAR     45 (r)
+            4560 SWAP                     2
+            4562 BUILD_LIST               0
+            4564 SWAP                     2
+         >> 4566 FOR_ITER                37 (to 4644)
+            4570 STORE_FAST              45 (r)
+            4572 LOAD_GLOBAL             33 (NULL + isinstance)
+            4582 LOAD_FAST               45 (r)
+            4584 LOAD_GLOBAL             34 (dict)
+            4594 CALL                     2
+            4602 POP_JUMP_IF_TRUE         1 (to 4606)
+            4604 JUMP_BACKWARD           20 (to 4566)
+         >> 4606 LOAD_FAST               45 (r)
+            4608 LOAD_ATTR               39 (NULL|self + get)
+            4628 LOAD_CONST              25 ('error')
+            4630 LOAD_CONST               6 (0)
+            4632 CALL                     2
+            4640 LIST_APPEND              2
+            4642 JUMP_BACKWARD           39 (to 4566)
+         >> 4644 END_FOR
+            4646 STORE_FAST              46 (errors)
+            4648 STORE_FAST              45 (r)
+
+2822        4650 LOAD_FAST               46 (errors)
+            4652 GET_ITER
+            4654 LOAD_FAST_AND_CLEAR     22 (e)
+            4656 SWAP                     2
+            4658 BUILD_LIST               0
+            4660 SWAP                     2
+         >> 4662 FOR_ITER                13 (to 4692)
+            4666 STORE_FAST              22 (e)
+            4668 LOAD_GLOBAL             67 (NULL + abs)
+            4678 LOAD_FAST               22 (e)
+            4680 CALL                     1
+            4688 LIST_APPEND              2
+            4690 JUMP_BACKWARD           15 (to 4662)
+         >> 4692 END_FOR
+            4694 STORE_FAST              47 (abs_errors)
+            4696 STORE_FAST              22 (e)
+
+2824        4698 LOAD_FAST               47 (abs_errors)
+            4700 POP_JUMP_IF_FALSE       11 (to 4724)
+            4702 LOAD_GLOBAL             41 (NULL + max)
+            4712 LOAD_FAST               47 (abs_errors)
+            4714 CALL                     1
+            4722 JUMP_FORWARD             1 (to 4726)
+         >> 4724 LOAD_CONST               6 (0)
+
+2825     >> 4726 LOAD_FAST               47 (abs_errors)
+            4728 POP_JUMP_IF_FALSE       11 (to 4752)
+            4730 LOAD_GLOBAL             95 (NULL + min)
+            4740 LOAD_FAST               47 (abs_errors)
+            4742 CALL                     1
+            4750 JUMP_FORWARD             1 (to 4754)
+         >> 4752 LOAD_CONST               6 (0)
+
+2826     >> 4754 LOAD_FAST               47 (abs_errors)
+            4756 POP_JUMP_IF_FALSE       23 (to 4804)
+            4758 LOAD_GLOBAL             47 (NULL + sum)
+            4768 LOAD_FAST               47 (abs_errors)
+            4770 CALL                     1
+            4778 LOAD_GLOBAL              7 (NULL + len)
+            4788 LOAD_FAST               47 (abs_errors)
+            4790 CALL                     1
+            4798 BINARY_OP               11 (/)
+            4802 JUMP_FORWARD             1 (to 4806)
+         >> 4804 LOAD_CONST               6 (0)
+
+2827     >> 4806 LOAD_GLOBAL              7 (NULL + len)
+            4816 LOAD_FAST                0 (self)
+            4818 LOAD_ATTR               92 (_test_results)
+            4838 CALL                     1
+
+2828        4846 LOAD_GLOBAL              7 (NULL + len)
+            4856 LOAD_FAST                0 (self)
+            4858 LOAD_ATTR               10 (_failed_points)
+            4878 CALL                     1
+
+2823        4886 LOAD_CONST             101 (('max_error', 'min_error', 'avg_error', 'count', 'failed_count'))
+            4888 BUILD_CONST_KEY_MAP      5
+            4890 STORE_FAST              48 (stats)
+
+2832        4892 LOAD_FAST                0 (self)
+            4894 LOAD_ATTR               97 (NULL|self + _save_test_report)
+            4914 LOAD_CONST               2 ('plan')
+            4916 LOAD_CONST             102 ('segments')
+            4918 LOAD_FAST                1 (segments)
+            4920 BUILD_MAP                1
+            4922 LOAD_FAST                0 (self)
+            4924 LOAD_ATTR               92 (_test_results)
+            4944 LOAD_FAST               48 (stats)
+            4946 CALL                     4
+            4954 STORE_FAST              49 (session_id)
+
+2834        4956 LOAD_GLOBAL             21 (NULL + hasattr)
+            4966 LOAD_FAST                0 (self)
+            4968 LOAD_CONST              32 ('push_to_frontend')
+            4970 CALL                     2
+            4978 POP_JUMP_IF_FALSE       34 (to 5048)
+
+2835        4980 LOAD_FAST                0 (self)
+            4982 LOAD_ATTR               59 (NULL|self + push_to_frontend)
+
+2836        5002 LOAD_CONST             103 ('test_complete')
+
+2837        5004 LOAD_FAST                0 (self)
+            5006 LOAD_ATTR               99 (NULL|self + _build_test_complete_payload)
+            5026 LOAD_FAST               48 (stats)
+            5028 LOAD_FAST               49 (session_id)
+            5030 CALL                     2
+
+2835        5038 CALL                     2
+            5046 POP_TOP
+
+2839     >> 5048 LOAD_FAST                0 (self)
+            5050 LOAD_ATTR              101 (NULL|self + _trim_post_test_cache)
+            5070 CALL                     0
+            5078 POP_TOP
+
+2863     >> 5080 NOP
+
+2864        5082 LOAD_FAST                0 (self)
+            5084 LOAD_ATTR              111 (NULL|self + _start_position_refresh)
+            5104 CALL                     0
+            5112 POP_TOP
+            5114 RETURN_CONST            20 (None)
+         >> 5116 PUSH_EXC_INFO
+
+2574        5118 LOAD_GLOBAL             28 (Exception)
+            5128 CHECK_EXC_MATCH
+            5130 POP_JUMP_IF_FALSE        4 (to 5140)
+            5132 POP_TOP
+
+2575        5134 POP_EXCEPT
+            5136 EXTENDED_ARG             9
+            5138 JUMP_BACKWARD         2387 (to 366)
+
+2574     >> 5140 RERAISE                  0
+         >> 5142 COPY                     3
+            5144 POP_EXCEPT
+            5146 RERAISE                  1
+         >> 5148 PUSH_EXC_INFO
+
+2632        5150 LOAD_GLOBAL             28 (Exception)
+            5160 CHECK_EXC_MATCH
+            5162 POP_JUMP_IF_FALSE       35 (to 5234)
+            5164 STORE_FAST              22 (e)
+
+2633        5166 LOAD_GLOBAL              3 (NULL + logger)
+            5176 LOAD_ATTR               52 (warning)
+            5196 LOAD_CONST              26 ('初始化转靶切换失败: ')
+            5198 LOAD_FAST               22 (e)
+            5200 FORMAT_VALUE             0
+            5202 BUILD_STRING             2
+            5204 CALL                     1
+            5212 POP_TOP
+            5214 POP_EXCEPT
+            5216 LOAD_CONST              20 (None)
+            5218 STORE_FAST              22 (e)
+            5220 DELETE_FAST             22 (e)
+            5222 EXTENDED_ARG             7
+            5224 JUMP_BACKWARD         1870 (to 1486)
+         >> 5226 LOAD_CONST              20 (None)
+            5228 STORE_FAST              22 (e)
+            5230 DELETE_FAST             22 (e)
+            5232 RERAISE                  1
+
+2632     >> 5234 RERAISE                  0
+         >> 5236 COPY                     3
+            5238 POP_EXCEPT
+            5240 RERAISE                  1
+         >> 5242 PUSH_EXC_INFO
+
+2697        5244 LOAD_GLOBAL             28 (Exception)
+            5254 CHECK_EXC_MATCH
+            5256 POP_JUMP_IF_FALSE       35 (to 5328)
+            5258 STORE_FAST              22 (e)
+
+2698        5260 LOAD_GLOBAL              3 (NULL + logger)
+            5270 LOAD_ATTR               52 (warning)
+            5290 LOAD_CONST              42 ('转靶切换失败: ')
+            5292 LOAD_FAST               22 (e)
+            5294 FORMAT_VALUE             0
+            5296 BUILD_STRING             2
+            5298 CALL                     1
+            5306 POP_TOP
+            5308 POP_EXCEPT
+            5310 LOAD_CONST              20 (None)
+            5312 STORE_FAST              22 (e)
+            5314 DELETE_FAST             22 (e)
+            5316 EXTENDED_ARG             5
+            5318 JUMP_BACKWARD         1371 (to 2578)
+         >> 5320 LOAD_CONST              20 (None)
+            5322 STORE_FAST              22 (e)
+            5324 DELETE_FAST             22 (e)
+            5326 RERAISE                  1
+
+2697     >> 5328 RERAISE                  0
+         >> 5330 COPY                     3
+            5332 POP_EXCEPT
+            5334 RERAISE                  1
+         >> 5336 PUSH_EXC_INFO
+
+2736        5338 LOAD_GLOBAL             76 (TimeoutError)
+            5348 CHECK_EXC_MATCH
+            5350 POP_JUMP_IF_FALSE       64 (to 5480)
+            5352 STORE_FAST              38 (te)
+
+2737        5354 LOAD_GLOBAL              3 (NULL + logger)
+            5364 LOAD_ATTR               78 (error)
+            5384 LOAD_CONST              64 ('[Plan] 滑台移动超时: ')
+            5386 LOAD_FAST               38 (te)
+            5388 FORMAT_VALUE             0
+            5390 BUILD_STRING             2
+            5392 CALL                     1
+            5400 POP_TOP
+
+2738        5402 LOAD_FAST               33 (move_retry)
+            5404 LOAD_FAST               32 (move_max_retries)
+            5406 LOAD_CONST              12 (1)
+            5408 BINARY_OP               10 (-)
+            5412 COMPARE_OP               2 (<)
+            5416 POP_JUMP_IF_FALSE       21 (to 5460)
+
+2739        5418 LOAD_GLOBAL             73 (NULL + time)
+            5428 LOAD_ATTR               74 (sleep)
+            5448 LOAD_CONST              65 (2.0)
+            5450 CALL                     1
+            5458 POP_TOP
+         >> 5460 POP_EXCEPT
+            5462 LOAD_CONST              20 (None)
+            5464 STORE_FAST              38 (te)
+            5466 DELETE_FAST             38 (te)
+            5468 EXTENDED_ARG             5
+            5470 JUMP_BACKWARD         1414 (to 2644)
+         >> 5472 LOAD_CONST              20 (None)
+            5474 STORE_FAST              38 (te)
+            5476 DELETE_FAST             38 (te)
+            5478 RERAISE                  1
+
+2740     >> 5480 LOAD_GLOBAL             28 (Exception)
+            5490 CHECK_EXC_MATCH
+            5492 POP_JUMP_IF_FALSE       86 (to 5666)
+            5494 STORE_FAST              39 (move_err)
+
+2741        5496 LOAD_GLOBAL              3 (NULL + logger)
+            5506 LOAD_ATTR               78 (error)
+            5526 LOAD_CONST              66 ('[Plan] 滑台移动失败: ')
+            5528 LOAD_GLOBAL             81 (NULL + type)
+            5538 LOAD_FAST               39 (move_err)
+            5540 CALL                     1
+            5548 LOAD_ATTR               82 (__name__)
+            5568 FORMAT_VALUE             0
+            5570 LOAD_CONST              67 (': ')
+            5572 LOAD_FAST               39 (move_err)
+            5574 FORMAT_VALUE             0
+            5576 BUILD_STRING             4
+            5578 CALL                     1
+            5586 POP_TOP
+
+2742        5588 LOAD_FAST               33 (move_retry)
+            5590 LOAD_FAST               32 (move_max_retries)
+            5592 LOAD_CONST              12 (1)
+            5594 BINARY_OP               10 (-)
+            5598 COMPARE_OP               2 (<)
+            5602 POP_JUMP_IF_FALSE       21 (to 5646)
+
+2743        5604 LOAD_GLOBAL             73 (NULL + time)
+            5614 LOAD_ATTR               74 (sleep)
+            5634 LOAD_CONST              65 (2.0)
+            5636 CALL                     1
+            5644 POP_TOP
+         >> 5646 POP_EXCEPT
+            5648 LOAD_CONST              20 (None)
+            5650 STORE_FAST              39 (move_err)
+            5652 DELETE_FAST             39 (move_err)
+            5654 EXTENDED_ARG             5
+            5656 JUMP_BACKWARD         1507 (to 2644)
+         >> 5658 LOAD_CONST              20 (None)
+            5660 STORE_FAST              39 (move_err)
+            5662 DELETE_FAST             39 (move_err)
+            5664 RERAISE                  1
+
+2740     >> 5666 RERAISE                  0
+         >> 5668 COPY                     3
+            5670 POP_EXCEPT
+            5672 RERAISE                  1
+         >> 5674 SWAP                     2
+            5676 POP_TOP
+
+2821        5678 SWAP                     2
+            5680 STORE_FAST              45 (r)
+            5682 RERAISE                  0
+         >> 5684 SWAP                     2
+            5686 POP_TOP
+
+2822        5688 SWAP                     2
+            5690 STORE_FAST              22 (e)
+            5692 RERAISE                  0
+         >> 5694 PUSH_EXC_INFO
+
+2840        5696 LOAD_GLOBAL             28 (Exception)
+            5706 CHECK_EXC_MATCH
+            5708 EXTENDED_ARG             1
+            5710 POP_JUMP_IF_FALSE      260 (to 6232)
+            5712 STORE_FAST              22 (e)
+
+2841        5714 LOAD_CONST               6 (0)
+            5716 LOAD_CONST              20 (None)
+            5718 IMPORT_NAME             51 (traceback)
+            5720 STORE_FAST              50 (traceback)
+
+2842        5722 LOAD_GLOBAL            105 (NULL + str)
+            5732 LOAD_FAST               22 (e)
+            5734 CALL                     1
+            5742 POP_JUMP_IF_FALSE       11 (to 5766)
+            5744 LOAD_GLOBAL            105 (NULL + str)
+            5754 LOAD_FAST               22 (e)
+            5756 CALL                     1
+            5764 JUMP_FORWARD            10 (to 5786)
+         >> 5766 LOAD_GLOBAL            107 (NULL + repr)
+            5776 LOAD_FAST               22 (e)
+            5778 CALL                     1
+         >> 5786 STORE_FAST              51 (error_msg)
+
+2843        5788 LOAD_GLOBAL              3 (NULL + logger)
+            5798 LOAD_ATTR               78 (error)
+            5818 LOAD_CONST             104 ('[Plan] 测试执行错误: ')
+            5820 LOAD_FAST               51 (error_msg)
+            5822 FORMAT_VALUE             0
+            5824 BUILD_STRING             2
+            5826 CALL                     1
+            5834 POP_TOP
+
+2844        5836 LOAD_GLOBAL              3 (NULL + logger)
+            5846 LOAD_ATTR               78 (error)
+            5866 LOAD_CONST             105 ('[Plan] 异常类型: ')
+            5868 LOAD_GLOBAL             81 (NULL + type)
+            5878 LOAD_FAST               22 (e)
+            5880 CALL                     1
+            5888 LOAD_ATTR               82 (__name__)
+            5908 FORMAT_VALUE             0
+            5910 BUILD_STRING             2
+            5912 CALL                     1
+            5920 POP_TOP
+
+2845        5922 LOAD_GLOBAL              3 (NULL + logger)
+            5932 LOAD_ATTR               78 (error)
+            5952 LOAD_CONST             106 ('[Plan] 堆栈跟踪:\n')
+            5954 LOAD_FAST               50 (traceback)
+            5956 LOAD_ATTR              109 (NULL|self + format_exc)
+            5976 CALL                     0
+            5984 FORMAT_VALUE             0
+            5986 BUILD_STRING             2
+            5988 CALL                     1
+            5996 POP_TOP
+
+2846        5998 LOAD_CONST              44 (False)
+            6000 LOAD_FAST                0 (self)
+            6002 STORE_ATTR              30 (_test_running)
+
+2847        6012 LOAD_CONST              20 (None)
+            6014 LOAD_FAST                0 (self)
+            6016 STORE_ATTR               4 (_test_mode)
+
+2849        6026 LOAD_FAST                0 (self)
+            6028 LOAD_ATTR               63 (NULL|self + _build_test_progress_state)
+
+2850        6048 LOAD_CONST               2 ('plan')
+
+2851        6050 LOAD_GLOBAL              7 (NULL + len)
+            6060 LOAD_FAST                0 (self)
+            6062 LOAD_ATTR               92 (_test_results)
+            6082 CALL                     1
+
+2852        6090 LOAD_FAST                1 (segments)
+
+2853        6092 LOAD_FAST               51 (error_msg)
+
+2849        6094 KW_NAMES               107 (('segments', 'error'))
+            6096 CALL                     4
+            6104 LOAD_FAST                0 (self)
+            6106 STORE_ATTR              32 (_test_progress)
+
+2855        6116 LOAD_GLOBAL             21 (NULL + hasattr)
+            6126 LOAD_FAST                0 (self)
+            6128 LOAD_CONST              32 ('push_to_frontend')
+            6130 CALL                     2
+            6138 POP_JUMP_IF_FALSE       36 (to 6212)
+
+2856        6140 LOAD_FAST                0 (self)
+            6142 LOAD_ATTR               59 (NULL|self + push_to_frontend)
+            6162 LOAD_CONST             108 ('test_error')
+
+2857        6164 LOAD_FAST               51 (error_msg)
+            6166 COPY                     1
+            6168 POP_JUMP_IF_TRUE         2 (to 6174)
+            6170 POP_TOP
+            6172 LOAD_CONST             109 ('未知错误')
+
+2858     >> 6174 LOAD_CONST              61 (True)
+
+2859        6176 LOAD_FAST                0 (self)
+            6178 LOAD_ATTR               64 (_test_progress)
+
+2856        6198 LOAD_CONST             110 (('message', 'can_resume', 'progress'))
+            6200 BUILD_CONST_KEY_MAP      3
+            6202 CALL                     2
+            6210 POP_TOP
+         >> 6212 POP_EXCEPT
+            6214 LOAD_CONST              20 (None)
+            6216 STORE_FAST              22 (e)
+            6218 DELETE_FAST             22 (e)
+            6220 EXTENDED_ARG             2
+            6222 JUMP_BACKWARD          572 (to 5080)
+         >> 6224 LOAD_CONST              20 (None)
+            6226 STORE_FAST              22 (e)
+            6228 DELETE_FAST             22 (e)
+            6230 RERAISE                  1
+
+2840     >> 6232 RERAISE                  0
+         >> 6234 COPY                     3
+            6236 POP_EXCEPT
+            6238 RERAISE                  1
+         >> 6240 PUSH_EXC_INFO
+
+2865        6242 LOAD_GLOBAL             28 (Exception)
+            6252 CHECK_EXC_MATCH
+            6254 POP_JUMP_IF_FALSE        3 (to 6262)
+            6256 POP_TOP
+
+2866        6258 POP_EXCEPT
+            6260 RETURN_CONST            20 (None)
+
+2865     >> 6262 RERAISE                  0
+         >> 6264 COPY                     3
+            6266 POP_EXCEPT
+            6268 RERAISE                  1
+         >> 6270 PUSH_EXC_INFO
+
+2863        6272 NOP
+
+2864        6274 LOAD_FAST                0 (self)
+            6276 LOAD_ATTR              111 (NULL|self + _start_position_refresh)
+            6296 CALL                     0
+            6304 POP_TOP
+            6306 RERAISE                  0
+         >> 6308 PUSH_EXC_INFO
+
+2865        6310 LOAD_GLOBAL             28 (Exception)
+            6320 CHECK_EXC_MATCH
+            6322 POP_JUMP_IF_FALSE        3 (to 6330)
+            6324 POP_TOP
+
+2866        6326 POP_EXCEPT
+            6328 RERAISE                  0
+
+2865     >> 6330 RERAISE                  0
+         >> 6332 COPY                     3
+            6334 POP_EXCEPT
+            6336 RERAISE                  1
+         >> 6338 COPY                     3
+            6340 POP_EXCEPT
+            6342 RERAISE                  1
+ExceptionTable:
+  36 to 300 -> 5694 [0]
+  304 to 364 -> 5116 [0]
+  366 to 880 -> 5694 [0]
+  884 to 964 -> 5694 [0]
+  968 to 1264 -> 5694 [0]
+  1268 to 1484 -> 5148 [0]
+  1486 to 2280 -> 5694 [0]
+  2284 to 2576 -> 5242 [1]
+  2578 to 2648 -> 5694 [0]
+  2652 to 3012 -> 5336 [2]
+  3014 to 3016 -> 5694 [0]
+  3018 to 3116 -> 5336 [2]
+  3118 to 4258 -> 5694 [0]
+  4264 to 4560 -> 5694 [0]
+  4562 to 4602 -> 5674 [2]
+  4606 to 4644 -> 5674 [2]
+  4646 to 4656 -> 5694 [0]
+  4658 to 4692 -> 5684 [2]
+  4694 to 5078 -> 5694 [0]
+  5082 to 5112 -> 6240 [0]
+  5116 to 5132 -> 5142 [1] lasti
+  5134 to 5138 -> 5694 [0]
+  5140 to 5140 -> 5142 [1] lasti
+  5142 to 5146 -> 5694 [0]
+  5148 to 5164 -> 5236 [1] lasti
+  5166 to 5212 -> 5226 [1] lasti
+  5214 to 5224 -> 5694 [0]
+  5226 to 5234 -> 5236 [1] lasti
+  5236 to 5240 -> 5694 [0]
+  5242 to 5258 -> 5330 [2] lasti
+  5260 to 5306 -> 5320 [2] lasti
+  5308 to 5318 -> 5694 [0]
+  5320 to 5328 -> 5330 [2] lasti
+  5330 to 5334 -> 5694 [0]
+  5336 to 5352 -> 5668 [3] lasti
+  5354 to 5458 -> 5472 [3] lasti
+  5460 to 5470 -> 5694 [0]
+  5472 to 5494 -> 5668 [3] lasti
+  5496 to 5644 -> 5658 [3] lasti
+  5646 to 5656 -> 5694 [0]
+  5658 to 5666 -> 5668 [3] lasti
+  5668 to 5692 -> 5694 [0]
+  5694 to 5712 -> 6234 [1] lasti
+  5714 to 6210 -> 6224 [1] lasti
+  6212 to 6222 -> 6270 [0]
+  6224 to 6232 -> 6234 [1] lasti
+  6234 to 6238 -> 6270 [0]
+  6240 to 6256 -> 6264 [1] lasti
+  6262 to 6262 -> 6264 [1] lasti
+  6270 to 6270 -> 6338 [1] lasti
+  6274 to 6304 -> 6308 [2]
+  6306 to 6306 -> 6338 [1] lasti
+  6308 to 6324 -> 6332 [3] lasti
+  6326 to 6328 -> 6338 [1] lasti
+  6330 to 6330 -> 6332 [3] lasti
+  6332 to 6336 -> 6338 [1] lasti
+
+Disassembly of <code object <genexpr> at 0x000001F1A8C2C6F0, file "web_api\slipway_api.py", line 2612>:
+2612           0 RETURN_GENERATOR
+               2 POP_TOP
+               4 RESUME                   0
+               6 LOAD_FAST                0 (.0)
+         >>    8 FOR_ITER                34 (to 80)
+              12 STORE_FAST               1 (p)
+              14 LOAD_GLOBAL              1 (NULL + int)
+              24 LOAD_FAST                1 (p)
+              26 LOAD_ATTR                3 (NULL|self + get)
+              46 LOAD_CONST               0 ('samples')
+              48 CALL                     1
+              56 COPY                     1
+              58 POP_JUMP_IF_TRUE         2 (to 64)
+              60 POP_TOP
+              62 LOAD_CONST               1 (1)
+         >>   64 CALL                     1
+              72 YIELD_VALUE              1
+              74 RESUME                   1
+              76 POP_TOP
+              78 JUMP_BACKWARD           36 (to 8)
+         >>   80 END_FOR
+              82 RETURN_CONST             2 (None)
+         >>   84 CALL_INTRINSIC_1         3 (INTRINSIC_STOPITERATION_ERROR)
+              86 RERAISE                  1
+ExceptionTable:
+  4 to 82 -> 84 [0] lasti
+dis_end
+
+## _run_plan_test_from_segment <function SlipwayApiMixin._run_plan_test_from_segment at 0x000001F1A8D9D260>
+sig (self, segments: List[Dict], from_segment: int)
+file web_api\slipway_api.py firstlineno 2940
+vars ('self', 'segments', 'from_segment', 'slipway', 'sim', 'flat_positions', 'seg_idx', 'seg', 'start_pos', 'end_pos', 'step', 'samples', 'reflectance', 'positions', 'pos', 'p', 'e', 'traceback')
+names ('logger', 'info', '_test_mode', '_get_slipway_controller', '_is_simulation_mode', 'SimulationManager', 'get_virtual_slipway', 'hasattr', 'is_connected', '_run_async', 'connect', 'Exception', 'enumerate', 'isinstance', 'dict', 'float', 'get', 'max', 'int', 'append', '_test_running', '_execute_plan_test_points', 'len', '_test_results', 'traceback', 'error', 'format_exc', 'push_to_frontend', 'str')
+consts ['从指定段开始重测', '[Plan FromSeg] 从段', 1, '开始重测', 'plan', 'is_connected', '滑台未连接', 'start_pos', 0, 'end_pos', 'step', 10, 'samples', 'repeats', 'reflectance', 1e-06, '[Plan FromSeg] 没有测试点', False, '[Plan FromSeg] 测试执行错误: ', 'push_to_frontend', 'test_error', 'message']
+dis_start
+2940           0 RESUME                   0
+
+2942           2 NOP
+
+2943           4 LOAD_GLOBAL              1 (NULL + logger)
+              14 LOAD_ATTR                2 (info)
+              34 LOAD_CONST               1 ('[Plan FromSeg] 从段')
+              36 LOAD_FAST                2 (from_segment)
+              38 LOAD_CONST               2 (1)
+              40 BINARY_OP                0 (+)
+              44 FORMAT_VALUE             0
+              46 LOAD_CONST               3 ('开始重测')
+              48 BUILD_STRING             3
+              50 CALL                     1
+              58 POP_TOP
+
+2944          60 LOAD_CONST               4 ('plan')
+              62 LOAD_FAST                0 (self)
+              64 STORE_ATTR               2 (_test_mode)
+
+2947          74 LOAD_FAST                0 (self)
+              76 LOAD_ATTR                7 (NULL|self + _get_slipway_controller)
+              96 CALL                     0
+             104 STORE_FAST               3 (slipway)
+
+2948         106 LOAD_FAST                3 (slipway)
+             108 POP_JUMP_IF_TRUE       100 (to 310)
+             110 LOAD_FAST                0 (self)
+             112 LOAD_ATTR                9 (NULL|self + _is_simulation_mode)
+             132 CALL                     0
+             140 POP_JUMP_IF_FALSE       84 (to 310)
+
+2949         142 LOAD_GLOBAL             11 (NULL + SimulationManager)
+             152 CALL                     0
+             160 STORE_FAST               4 (sim)
+
+2950         162 LOAD_FAST                4 (sim)
+             164 LOAD_ATTR               13 (NULL|self + get_virtual_slipway)
+             184 CALL                     0
+             192 STORE_FAST               3 (slipway)
+
+2951         194 LOAD_FAST                3 (slipway)
+             196 POP_JUMP_IF_FALSE       56 (to 310)
+             198 LOAD_GLOBAL             15 (NULL + hasattr)
+             208 LOAD_FAST                3 (slipway)
+             210 LOAD_CONST               5 ('is_connected')
+             212 CALL                     2
+             220 POP_JUMP_IF_FALSE       44 (to 310)
+             222 LOAD_FAST                3 (slipway)
+             224 LOAD_ATTR               16 (is_connected)
+             244 POP_JUMP_IF_TRUE        32 (to 310)
+
+2952         246 NOP
+
+2953         248 LOAD_FAST                0 (self)
+             250 LOAD_ATTR               19 (NULL|self + _run_async)
+             270 LOAD_FAST                3 (slipway)
+             272 LOAD_ATTR               21 (NULL|self + connect)
+             292 CALL                     0
+             300 CALL                     1
+             308 POP_TOP
+
+2956     >>  310 LOAD_FAST                3 (slipway)
+             312 POP_JUMP_IF_TRUE        11 (to 336)
+
+2957         314 LOAD_GLOBAL             23 (NULL + Exception)
+             324 LOAD_CONST               6 ('滑台未连接')
+             326 CALL                     1
+             334 RAISE_VARARGS            1
+
+2960     >>  336 BUILD_LIST               0
+             338 STORE_FAST               5 (flat_positions)
+
+2961         340 LOAD_GLOBAL             25 (NULL + enumerate)
+             350 LOAD_FAST                1 (segments)
+             352 CALL                     1
+             360 GET_ITER
+         >>  362 EXTENDED_ARG             1
+             364 FOR_ITER               309 (to 986)
+             368 UNPACK_SEQUENCE          2
+             372 STORE_FAST               6 (seg_idx)
+             374 STORE_FAST               7 (seg)
+
+2962         376 LOAD_FAST                6 (seg_idx)
+             378 LOAD_FAST                2 (from_segment)
+             380 COMPARE_OP               2 (<)
+             384 POP_JUMP_IF_FALSE        1 (to 388)
+
+2963         386 JUMP_BACKWARD           13 (to 362)
+
+2965     >>  388 LOAD_GLOBAL             27 (NULL + isinstance)
+             398 LOAD_FAST                7 (seg)
+             400 LOAD_GLOBAL             28 (dict)
+             410 CALL                     2
+             418 POP_JUMP_IF_TRUE         1 (to 422)
+
+2966         420 JUMP_BACKWARD           30 (to 362)
+
+2967     >>  422 LOAD_GLOBAL             31 (NULL + float)
+             432 LOAD_FAST                7 (seg)
+             434 LOAD_ATTR               33 (NULL|self + get)
+             454 LOAD_CONST               7 ('start_pos')
+             456 LOAD_CONST               8 (0)
+             458 CALL                     2
+             466 CALL                     1
+             474 STORE_FAST               8 (start_pos)
+
+2968         476 LOAD_GLOBAL             31 (NULL + float)
+             486 LOAD_FAST                7 (seg)
+             488 LOAD_ATTR               33 (NULL|self + get)
+             508 LOAD_CONST               9 ('end_pos')
+             510 LOAD_CONST               8 (0)
+             512 CALL                     2
+             520 CALL                     1
+             528 STORE_FAST               9 (end_pos)
+
+2969         530 LOAD_GLOBAL             31 (NULL + float)
+             540 LOAD_FAST                7 (seg)
+             542 LOAD_ATTR               33 (NULL|self + get)
+             562 LOAD_CONST              10 ('step')
+             564 LOAD_CONST              11 (10)
+             566 CALL                     2
+             574 CALL                     1
+             582 STORE_FAST              10 (step)
+
+2970         584 LOAD_GLOBAL             35 (NULL + max)
+             594 LOAD_GLOBAL             37 (NULL + int)
+             604 LOAD_FAST                7 (seg)
+             606 LOAD_ATTR               33 (NULL|self + get)
+             626 LOAD_CONST              12 ('samples')
+             628 LOAD_FAST                7 (seg)
+             630 LOAD_ATTR               33 (NULL|self + get)
+             650 LOAD_CONST              13 ('repeats')
+             652 LOAD_CONST               2 (1)
+             654 CALL                     2
+             662 CALL                     2
+             670 COPY                     1
+             672 POP_JUMP_IF_TRUE         2 (to 678)
+             674 POP_TOP
+             676 LOAD_CONST               2 (1)
+         >>  678 CALL                     1
+             686 LOAD_CONST               2 (1)
+             688 CALL                     2
+             696 STORE_FAST              11 (samples)
+
+2971         698 LOAD_FAST                7 (seg)
+             700 LOAD_ATTR               33 (NULL|self + get)
+             720 LOAD_CONST              14 ('reflectance')
+             722 CALL                     1
+             730 STORE_FAST              12 (reflectance)
+
+2973         732 LOAD_FAST               10 (step)
+             734 LOAD_CONST               8 (0)
+             736 COMPARE_OP              26 (<=)
+             740 POP_JUMP_IF_FALSE        1 (to 744)
+
+2974         742 JUMP_BACKWARD          191 (to 362)
+
+2976     >>  744 BUILD_LIST               0
+             746 STORE_FAST              13 (positions)
+
+2977         748 LOAD_FAST                8 (start_pos)
+             750 LOAD_FAST                9 (end_pos)
+             752 COMPARE_OP              26 (<=)
+             756 POP_JUMP_IF_FALSE       42 (to 842)
+
+2978         758 LOAD_FAST                8 (start_pos)
+             760 STORE_FAST              14 (pos)
+
+2979         762 LOAD_FAST               14 (pos)
+             764 LOAD_FAST                9 (end_pos)
+             766 LOAD_CONST              15 (1e-06)
+             768 BINARY_OP                0 (+)
+             772 COMPARE_OP              26 (<=)
+             776 POP_JUMP_IF_FALSE       73 (to 924)
+
+2980     >>  778 LOAD_FAST               13 (positions)
+             780 LOAD_ATTR               39 (NULL|self + append)
+             800 LOAD_FAST               14 (pos)
+             802 CALL                     1
+             810 POP_TOP
+
+2981         812 LOAD_FAST               14 (pos)
+             814 LOAD_FAST               10 (step)
+             816 BINARY_OP               13 (+=)
+             820 STORE_FAST              14 (pos)
+
+2979         822 LOAD_FAST               14 (pos)
+             824 LOAD_FAST                9 (end_pos)
+             826 LOAD_CONST              15 (1e-06)
+             828 BINARY_OP                0 (+)
+             832 COMPARE_OP              26 (<=)
+             836 POP_JUMP_IF_FALSE        1 (to 840)
+             838 JUMP_BACKWARD           31 (to 778)
+         >>  840 JUMP_FORWARD            41 (to 924)
+
+2983     >>  842 LOAD_FAST                8 (start_pos)
+             844 STORE_FAST              14 (pos)
+
+2984         846 LOAD_FAST               14 (pos)
+             848 LOAD_FAST                9 (end_pos)
+             850 LOAD_CONST              15 (1e-06)
+             852 BINARY_OP               10 (-)
+             856 COMPARE_OP              92 (>=)
+             860 POP_JUMP_IF_FALSE       31 (to 924)
+
+2985     >>  862 LOAD_FAST               13 (positions)
+             864 LOAD_ATTR               39 (NULL|self + append)
+             884 LOAD_FAST               14 (pos)
+             886 CALL                     1
+             894 POP_TOP
+
+2986         896 LOAD_FAST               14 (pos)
+             898 LOAD_FAST               10 (step)
+             900 BINARY_OP               23 (-=)
+             904 STORE_FAST              14 (pos)
+
+2984         906 LOAD_FAST               14 (pos)
+             908 LOAD_FAST                9 (end_pos)
+             910 LOAD_CONST              15 (1e-06)
+             912 BINARY_OP               10 (-)
+             916 COMPARE_OP              92 (>=)
+             920 POP_JUMP_IF_FALSE        1 (to 924)
+             922 JUMP_BACKWARD           31 (to 862)
+
+2988     >>  924 LOAD_FAST               13 (positions)
+             926 GET_ITER
+         >>  928 FOR_ITER                24 (to 980)
+             932 STORE_FAST              15 (p)
+
+2989         934 LOAD_FAST                5 (flat_positions)
+             936 LOAD_ATTR               39 (NULL|self + append)
+
+2990         956 LOAD_FAST                6 (seg_idx)
+
+2991         958 LOAD_FAST               12 (reflectance)
+
+2992         960 LOAD_FAST               15 (p)
+
+2993         962 LOAD_FAST               11 (samples)
+
+2989         964 LOAD_CONST              16 (('seg_idx', 'reflectance', 'target', 'samples'))
+             966 BUILD_CONST_KEY_MAP      4
+             968 CALL                     1
+             976 POP_TOP
+             978 JUMP_BACKWARD           26 (to 928)
+
+2988     >>  980 END_FOR
+             982 EXTENDED_ARG             1
+             984 JUMP_BACKWARD          312 (to 362)
+
+2961     >>  986 END_FOR
+
+2996         988 LOAD_FAST                5 (flat_positions)
+             990 POP_JUMP_IF_TRUE        29 (to 1050)
+
+2997         992 LOAD_GLOBAL              1 (NULL + logger)
+            1002 LOAD_ATTR                2 (info)
+            1022 LOAD_CONST              17 ('[Plan FromSeg] 没有测试点')
+            1024 CALL                     1
+            1032 POP_TOP
+
+2998        1034 LOAD_CONST              18 (False)
+            1036 LOAD_FAST                0 (self)
+            1038 STORE_ATTR              20 (_test_running)
+
+2999        1048 RETURN_CONST            19 (None)
+
+3002     >> 1050 LOAD_FAST                0 (self)
+            1052 LOAD_ATTR               43 (NULL|self + _execute_plan_test_points)
+            1072 LOAD_FAST                1 (segments)
+            1074 LOAD_FAST                5 (flat_positions)
+            1076 LOAD_GLOBAL             45 (NULL + len)
+            1086 LOAD_FAST                0 (self)
+            1088 LOAD_ATTR               46 (_test_results)
+            1108 CALL                     1
+            1116 LOAD_CONST              18 (False)
+            1118 KW_NAMES                20 (('is_resume',))
+            1120 CALL                     4
+            1128 POP_TOP
+            1130 RETURN_CONST            19 (None)
+         >> 1132 PUSH_EXC_INFO
+
+2954        1134 LOAD_GLOBAL             22 (Exception)
+            1144 CHECK_EXC_MATCH
+            1146 POP_JUMP_IF_FALSE        4 (to 1156)
+            1148 POP_TOP
+
+2955        1150 POP_EXCEPT
+            1152 EXTENDED_ARG             1
+            1154 JUMP_BACKWARD          423 (to 310)
+
+2954     >> 1156 RERAISE                  0
+         >> 1158 COPY                     3
+            1160 POP_EXCEPT
+            1162 RERAISE                  1
+         >> 1164 PUSH_EXC_INFO
+
+3004        1166 LOAD_GLOBAL             22 (Exception)
+            1176 CHECK_EXC_MATCH
+            1178 POP_JUMP_IF_FALSE      126 (to 1432)
+            1180 STORE_FAST              16 (e)
+
+3005        1182 LOAD_CONST               8 (0)
+            1184 LOAD_CONST              19 (None)
+            1186 IMPORT_NAME             24 (traceback)
+            1188 STORE_FAST              17 (traceback)
+
+3006        1190 LOAD_GLOBAL              1 (NULL + logger)
+            1200 LOAD_ATTR               50 (error)
+            1220 LOAD_CONST              21 ('[Plan FromSeg] 测试执行错误: ')
+            1222 LOAD_FAST               16 (e)
+            1224 FORMAT_VALUE             0
+            1226 BUILD_STRING             2
+            1228 CALL                     1
+            1236 POP_TOP
+
+3007        1238 LOAD_GLOBAL              1 (NULL + logger)
+            1248 LOAD_ATTR               50 (error)
+            1268 LOAD_FAST               17 (traceback)
+            1270 LOAD_ATTR               53 (NULL|self + format_exc)
+            1290 CALL                     0
+            1298 CALL                     1
+            1306 POP_TOP
+
+3008        1308 LOAD_CONST              18 (False)
+            1310 LOAD_FAST                0 (self)
+            1312 STORE_ATTR              20 (_test_running)
+
+3009        1322 LOAD_GLOBAL             15 (NULL + hasattr)
+            1332 LOAD_FAST                0 (self)
+            1334 LOAD_CONST              22 ('push_to_frontend')
+            1336 CALL                     2
+            1344 POP_JUMP_IF_FALSE       34 (to 1414)
+
+3010        1346 LOAD_FAST                0 (self)
+            1348 LOAD_ATTR               55 (NULL|self + push_to_frontend)
+            1368 LOAD_CONST              23 ('test_error')
+            1370 LOAD_CONST              24 ('message')
+            1372 LOAD_GLOBAL             57 (NULL + str)
+            1382 LOAD_FAST               16 (e)
+            1384 CALL                     1
+            1392 BUILD_MAP                1
+            1394 CALL                     2
+            1402 POP_TOP
+            1404 POP_EXCEPT
+            1406 LOAD_CONST              19 (None)
+            1408 STORE_FAST              16 (e)
+            1410 DELETE_FAST             16 (e)
+            1412 RETURN_CONST            19 (None)
+
+3009     >> 1414 POP_EXCEPT
+            1416 LOAD_CONST              19 (None)
+            1418 STORE_FAST              16 (e)
+            1420 DELETE_FAST             16 (e)
+            1422 RETURN_CONST            19 (None)
+         >> 1424 LOAD_CONST              19 (None)
+            1426 STORE_FAST              16 (e)
+            1428 DELETE_FAST             16 (e)
+            1430 RERAISE                  1
+
+3004     >> 1432 RERAISE                  0
+         >> 1434 COPY                     3
+            1436 POP_EXCEPT
+            1438 RERAISE                  1
+ExceptionTable:
+  4 to 244 -> 1164 [0]
+  248 to 308 -> 1132 [0]
+  310 to 836 -> 1164 [0]
+  840 to 920 -> 1164 [0]
+  924 to 1046 -> 1164 [0]
+  1050 to 1128 -> 1164 [0]
+  1132 to 1148 -> 1158 [1] lasti
+  1150 to 1154 -> 1164 [0]
+  1156 to 1156 -> 1158 [1] lasti
+  1158 to 1162 -> 1164 [0]
+  1164 to 1180 -> 1434 [1] lasti
+  1182 to 1402 -> 1424 [1] lasti
+  1424 to 1432 -> 1434 [1] lasti
+dis_end
+
+## _run_plan_test_resume <function SlipwayApiMixin._run_plan_test_resume at 0x000001F1A8D9D1C0>
+sig (self, segments: List[Dict], resume_from: int)
+file web_api\slipway_api.py firstlineno 2868
+vars ('self', 'segments', 'resume_from', 'slipway', 'sim', 'flat_positions', 'seg_idx', 'seg', 'start_pos', 'end_pos', 'step', 'samples', 'reflectance', 'positions', 'pos', 'p', 'e', 'traceback')
+names ('logger', 'info', '_test_mode', '_get_slipway_controller', '_is_simulation_mode', 'SimulationManager', 'get_virtual_slipway', 'hasattr', 'is_connected', '_run_async', 'connect', 'Exception', 'enumerate', 'isinstance', 'dict', 'float', 'get', 'max', 'int', 'append', '_test_running', '_execute_plan_test_points', 'len', '_test_results', 'traceback', 'error', 'format_exc', 'push_to_frontend', 'str')
+consts ['从断点继续高级测试', '[Plan Resume] 从第', '点继续测试', 'plan', 'is_connected', '滑台未连接', 'start_pos', 0, 'end_pos', 'step', 10, 'samples', 'repeats', 1, 'reflectance', 1e-06, '[Plan Resume] 没有剩余测试点', False, True, '[Plan Resume] 测试执行错误: ', 'push_to_frontend', 'test_error', 'message']
+dis_start
+2868           0 RESUME                   0
+
+2870           2 NOP
+
+2871           4 LOAD_GLOBAL              1 (NULL + logger)
+              14 LOAD_ATTR                2 (info)
+              34 LOAD_CONST               1 ('[Plan Resume] 从第')
+              36 LOAD_FAST                2 (resume_from)
+              38 FORMAT_VALUE             0
+              40 LOAD_CONST               2 ('点继续测试')
+              42 BUILD_STRING             3
+              44 CALL                     1
+              52 POP_TOP
+
+2872          54 LOAD_CONST               3 ('plan')
+              56 LOAD_FAST                0 (self)
+              58 STORE_ATTR               2 (_test_mode)
+
+2875          68 LOAD_FAST                0 (self)
+              70 LOAD_ATTR                7 (NULL|self + _get_slipway_controller)
+              90 CALL                     0
+              98 STORE_FAST               3 (slipway)
+
+2876         100 LOAD_FAST                3 (slipway)
+             102 POP_JUMP_IF_TRUE       100 (to 304)
+             104 LOAD_FAST                0 (self)
+             106 LOAD_ATTR                9 (NULL|self + _is_simulation_mode)
+             126 CALL                     0
+             134 POP_JUMP_IF_FALSE       84 (to 304)
+
+2877         136 LOAD_GLOBAL             11 (NULL + SimulationManager)
+             146 CALL                     0
+             154 STORE_FAST               4 (sim)
+
+2878         156 LOAD_FAST                4 (sim)
+             158 LOAD_ATTR               13 (NULL|self + get_virtual_slipway)
+             178 CALL                     0
+             186 STORE_FAST               3 (slipway)
+
+2879         188 LOAD_FAST                3 (slipway)
+             190 POP_JUMP_IF_FALSE       56 (to 304)
+             192 LOAD_GLOBAL             15 (NULL + hasattr)
+             202 LOAD_FAST                3 (slipway)
+             204 LOAD_CONST               4 ('is_connected')
+             206 CALL                     2
+             214 POP_JUMP_IF_FALSE       44 (to 304)
+             216 LOAD_FAST                3 (slipway)
+             218 LOAD_ATTR               16 (is_connected)
+             238 POP_JUMP_IF_TRUE        32 (to 304)
+
+2880         240 NOP
+
+2881         242 LOAD_FAST                0 (self)
+             244 LOAD_ATTR               19 (NULL|self + _run_async)
+             264 LOAD_FAST                3 (slipway)
+             266 LOAD_ATTR               21 (NULL|self + connect)
+             286 CALL                     0
+             294 CALL                     1
+             302 POP_TOP
+
+2884     >>  304 LOAD_FAST                3 (slipway)
+             306 POP_JUMP_IF_TRUE        11 (to 330)
+
+2885         308 LOAD_GLOBAL             23 (NULL + Exception)
+             318 LOAD_CONST               5 ('滑台未连接')
+             320 CALL                     1
+             328 RAISE_VARARGS            1
+
+2888     >>  330 BUILD_LIST               0
+             332 STORE_FAST               5 (flat_positions)
+
+2889         334 LOAD_GLOBAL             25 (NULL + enumerate)
+             344 LOAD_FAST                1 (segments)
+             346 CALL                     1
+             354 GET_ITER
+         >>  356 EXTENDED_ARG             1
+             358 FOR_ITER               303 (to 968)
+             362 UNPACK_SEQUENCE          2
+             366 STORE_FAST               6 (seg_idx)
+             368 STORE_FAST               7 (seg)
+
+2890         370 LOAD_GLOBAL             27 (NULL + isinstance)
+             380 LOAD_FAST                7 (seg)
+             382 LOAD_GLOBAL             28 (dict)
+             392 CALL                     2
+             400 POP_JUMP_IF_TRUE         1 (to 404)
+
+2891         402 JUMP_BACKWARD           24 (to 356)
+
+2892     >>  404 LOAD_GLOBAL             31 (NULL + float)
+             414 LOAD_FAST                7 (seg)
+             416 LOAD_ATTR               33 (NULL|self + get)
+             436 LOAD_CONST               6 ('start_pos')
+             438 LOAD_CONST               7 (0)
+             440 CALL                     2
+             448 CALL                     1
+             456 STORE_FAST               8 (start_pos)
+
+2893         458 LOAD_GLOBAL             31 (NULL + float)
+             468 LOAD_FAST                7 (seg)
+             470 LOAD_ATTR               33 (NULL|self + get)
+             490 LOAD_CONST               8 ('end_pos')
+             492 LOAD_CONST               7 (0)
+             494 CALL                     2
+             502 CALL                     1
+             510 STORE_FAST               9 (end_pos)
+
+2894         512 LOAD_GLOBAL             31 (NULL + float)
+             522 LOAD_FAST                7 (seg)
+             524 LOAD_ATTR               33 (NULL|self + get)
+             544 LOAD_CONST               9 ('step')
+             546 LOAD_CONST              10 (10)
+             548 CALL                     2
+             556 CALL                     1
+             564 STORE_FAST              10 (step)
+
+2895         566 LOAD_GLOBAL             35 (NULL + max)
+             576 LOAD_GLOBAL             37 (NULL + int)
+             586 LOAD_FAST                7 (seg)
+             588 LOAD_ATTR               33 (NULL|self + get)
+             608 LOAD_CONST              11 ('samples')
+             610 LOAD_FAST                7 (seg)
+             612 LOAD_ATTR               33 (NULL|self + get)
+             632 LOAD_CONST              12 ('repeats')
+             634 LOAD_CONST              13 (1)
+             636 CALL                     2
+             644 CALL                     2
+             652 COPY                     1
+             654 POP_JUMP_IF_TRUE         2 (to 660)
+             656 POP_TOP
+             658 LOAD_CONST              13 (1)
+         >>  660 CALL                     1
+             668 LOAD_CONST              13 (1)
+             670 CALL                     2
+             678 STORE_FAST              11 (samples)
+
+2896         680 LOAD_FAST                7 (seg)
+             682 LOAD_ATTR               33 (NULL|self + get)
+             702 LOAD_CONST              14 ('reflectance')
+             704 CALL                     1
+             712 STORE_FAST              12 (reflectance)
+
+2898         714 LOAD_FAST               10 (step)
+             716 LOAD_CONST               7 (0)
+             718 COMPARE_OP              26 (<=)
+             722 POP_JUMP_IF_FALSE        1 (to 726)
+
+2899         724 JUMP_BACKWARD          185 (to 356)
+
+2901     >>  726 BUILD_LIST               0
+             728 STORE_FAST              13 (positions)
+
+2902         730 LOAD_FAST                8 (start_pos)
+             732 LOAD_FAST                9 (end_pos)
+             734 COMPARE_OP              26 (<=)
+             738 POP_JUMP_IF_FALSE       42 (to 824)
+
+2903         740 LOAD_FAST                8 (start_pos)
+             742 STORE_FAST              14 (pos)
+
+2904         744 LOAD_FAST               14 (pos)
+             746 LOAD_FAST                9 (end_pos)
+             748 LOAD_CONST              15 (1e-06)
+             750 BINARY_OP                0 (+)
+             754 COMPARE_OP              26 (<=)
+             758 POP_JUMP_IF_FALSE       73 (to 906)
+
+2905     >>  760 LOAD_FAST               13 (positions)
+             762 LOAD_ATTR               39 (NULL|self + append)
+             782 LOAD_FAST               14 (pos)
+             784 CALL                     1
+             792 POP_TOP
+
+2906         794 LOAD_FAST               14 (pos)
+             796 LOAD_FAST               10 (step)
+             798 BINARY_OP               13 (+=)
+             802 STORE_FAST              14 (pos)
+
+2904         804 LOAD_FAST               14 (pos)
+             806 LOAD_FAST                9 (end_pos)
+             808 LOAD_CONST              15 (1e-06)
+             810 BINARY_OP                0 (+)
+             814 COMPARE_OP              26 (<=)
+             818 POP_JUMP_IF_FALSE        1 (to 822)
+             820 JUMP_BACKWARD           31 (to 760)
+         >>  822 JUMP_FORWARD            41 (to 906)
+
+2908     >>  824 LOAD_FAST                8 (start_pos)
+             826 STORE_FAST              14 (pos)
+
+2909         828 LOAD_FAST               14 (pos)
+             830 LOAD_FAST                9 (end_pos)
+             832 LOAD_CONST              15 (1e-06)
+             834 BINARY_OP               10 (-)
+             838 COMPARE_OP              92 (>=)
+             842 POP_JUMP_IF_FALSE       31 (to 906)
+
+2910     >>  844 LOAD_FAST               13 (positions)
+             846 LOAD_ATTR               39 (NULL|self + append)
+             866 LOAD_FAST               14 (pos)
+             868 CALL                     1
+             876 POP_TOP
+
+2911         878 LOAD_FAST               14 (pos)
+             880 LOAD_FAST               10 (step)
+             882 BINARY_OP               23 (-=)
+             886 STORE_FAST              14 (pos)
+
+2909         888 LOAD_FAST               14 (pos)
+             890 LOAD_FAST                9 (end_pos)
+             892 LOAD_CONST              15 (1e-06)
+             894 BINARY_OP               10 (-)
+             898 COMPARE_OP              92 (>=)
+             902 POP_JUMP_IF_FALSE        1 (to 906)
+             904 JUMP_BACKWARD           31 (to 844)
+
+2913     >>  906 LOAD_FAST               13 (positions)
+             908 GET_ITER
+         >>  910 FOR_ITER                24 (to 962)
+             914 STORE_FAST              15 (p)
+
+2914         916 LOAD_FAST                5 (flat_positions)
+             918 LOAD_ATTR               39 (NULL|self + append)
+
+2915         938 LOAD_FAST                6 (seg_idx)
+
+2916         940 LOAD_FAST               12 (reflectance)
+
+2917         942 LOAD_FAST               15 (p)
+
+2918         944 LOAD_FAST               11 (samples)
+
+2914         946 LOAD_CONST              16 (('seg_idx', 'reflectance', 'target', 'samples'))
+             948 BUILD_CONST_KEY_MAP      4
+             950 CALL                     1
+             958 POP_TOP
+             960 JUMP_BACKWARD           26 (to 910)
+
+2913     >>  962 END_FOR
+             964 EXTENDED_ARG             1
+             966 JUMP_BACKWARD          306 (to 356)
+
+2889     >>  968 END_FOR
+
+2922         970 LOAD_FAST                5 (flat_positions)
+             972 LOAD_FAST                2 (resume_from)
+             974 LOAD_CONST              17 (None)
+             976 BINARY_SLICE
+             978 STORE_FAST               5 (flat_positions)
+
+2924         980 LOAD_FAST                5 (flat_positions)
+             982 POP_JUMP_IF_TRUE        29 (to 1042)
+
+2925         984 LOAD_GLOBAL              1 (NULL + logger)
+             994 LOAD_ATTR                2 (info)
+            1014 LOAD_CONST              18 ('[Plan Resume] 没有剩余测试点')
+            1016 CALL                     1
+            1024 POP_TOP
+
+2926        1026 LOAD_CONST              19 (False)
+            1028 LOAD_FAST                0 (self)
+            1030 STORE_ATTR              20 (_test_running)
+
+2927        1040 RETURN_CONST            17 (None)
+
+2930     >> 1042 LOAD_FAST                0 (self)
+            1044 LOAD_ATTR               43 (NULL|self + _execute_plan_test_points)
+            1064 LOAD_FAST                1 (segments)
+            1066 LOAD_FAST                5 (flat_positions)
+            1068 LOAD_GLOBAL             45 (NULL + len)
+            1078 LOAD_FAST                0 (self)
+            1080 LOAD_ATTR               46 (_test_results)
+            1100 CALL                     1
+            1108 LOAD_CONST              20 (True)
+            1110 KW_NAMES                21 (('is_resume',))
+            1112 CALL                     4
+            1120 POP_TOP
+            1122 RETURN_CONST            17 (None)
+         >> 1124 PUSH_EXC_INFO
+
+2882        1126 LOAD_GLOBAL             22 (Exception)
+            1136 CHECK_EXC_MATCH
+            1138 POP_JUMP_IF_FALSE        4 (to 1148)
+            1140 POP_TOP
+
+2883        1142 POP_EXCEPT
+            1144 EXTENDED_ARG             1
+            1146 JUMP_BACKWARD          422 (to 304)
+
+2882     >> 1148 RERAISE                  0
+         >> 1150 COPY                     3
+            1152 POP_EXCEPT
+            1154 RERAISE                  1
+         >> 1156 PUSH_EXC_INFO
+
+2932        1158 LOAD_GLOBAL             22 (Exception)
+            1168 CHECK_EXC_MATCH
+            1170 POP_JUMP_IF_FALSE      126 (to 1424)
+            1172 STORE_FAST              16 (e)
+
+2933        1174 LOAD_CONST               7 (0)
+            1176 LOAD_CONST              17 (None)
+            1178 IMPORT_NAME             24 (traceback)
+            1180 STORE_FAST              17 (traceback)
+
+2934        1182 LOAD_GLOBAL              1 (NULL + logger)
+            1192 LOAD_ATTR               50 (error)
+            1212 LOAD_CONST              22 ('[Plan Resume] 测试执行错误: ')
+            1214 LOAD_FAST               16 (e)
+            1216 FORMAT_VALUE             0
+            1218 BUILD_STRING             2
+            1220 CALL                     1
+            1228 POP_TOP
+
+2935        1230 LOAD_GLOBAL              1 (NULL + logger)
+            1240 LOAD_ATTR               50 (error)
+            1260 LOAD_FAST               17 (traceback)
+            1262 LOAD_ATTR               53 (NULL|self + format_exc)
+            1282 CALL                     0
+            1290 CALL                     1
+            1298 POP_TOP
+
+2936        1300 LOAD_CONST              19 (False)
+            1302 LOAD_FAST                0 (self)
+            1304 STORE_ATTR              20 (_test_running)
+
+2937        1314 LOAD_GLOBAL             15 (NULL + hasattr)
+            1324 LOAD_FAST                0 (self)
+            1326 LOAD_CONST              23 ('push_to_frontend')
+            1328 CALL                     2
+            1336 POP_JUMP_IF_FALSE       34 (to 1406)
+
+2938        1338 LOAD_FAST                0 (self)
+            1340 LOAD_ATTR               55 (NULL|self + push_to_frontend)
+            1360 LOAD_CONST              24 ('test_error')
+            1362 LOAD_CONST              25 ('message')
+            1364 LOAD_GLOBAL             57 (NULL + str)
+            1374 LOAD_FAST               16 (e)
+            1376 CALL                     1
+            1384 BUILD_MAP                1
+            1386 CALL                     2
+            1394 POP_TOP
+            1396 POP_EXCEPT
+            1398 LOAD_CONST              17 (None)
+            1400 STORE_FAST              16 (e)
+            1402 DELETE_FAST             16 (e)
+            1404 RETURN_CONST            17 (None)
+
+2937     >> 1406 POP_EXCEPT
+            1408 LOAD_CONST              17 (None)
+            1410 STORE_FAST              16 (e)
+            1412 DELETE_FAST             16 (e)
+            1414 RETURN_CONST            17 (None)
+         >> 1416 LOAD_CONST              17 (None)
+            1418 STORE_FAST              16 (e)
+            1420 DELETE_FAST             16 (e)
+            1422 RERAISE                  1
+
+2932     >> 1424 RERAISE                  0
+         >> 1426 COPY                     3
+            1428 POP_EXCEPT
+            1430 RERAISE                  1
+ExceptionTable:
+  4 to 238 -> 1156 [0]
+  242 to 302 -> 1124 [0]
+  304 to 818 -> 1156 [0]
+  822 to 902 -> 1156 [0]
+  906 to 1038 -> 1156 [0]
+  1042 to 1120 -> 1156 [0]
+  1124 to 1140 -> 1150 [1] lasti
+  1142 to 1146 -> 1156 [0]
+  1148 to 1148 -> 1150 [1] lasti
+  1150 to 1154 -> 1156 [0]
+  1156 to 1172 -> 1426 [1] lasti
+  1174 to 1394 -> 1416 [1] lasti
+  1416 to 1424 -> 1426 [1] lasti
+dis_end

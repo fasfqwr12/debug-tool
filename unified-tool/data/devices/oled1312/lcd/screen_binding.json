@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "deviceId": "oled1312",
+  "description": "OLED1312 项目屏绑定",
+  "slots": {
+    "main": {
+      "screenId": "oled1312",
+      "version": "1.0.0",
+      "driverProfile": null
+    }
+  }
+}

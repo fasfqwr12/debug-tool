@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "deviceId": "j51kx_1500j",
+  "name": "J51KX-1500J（3代）高透屏",
+  "description": "JG02374-01 HTN 高透屏 / UC7701 / STATIC 1/1 DUTY / 1 COM × 76 SEG",
+  "createdAt": "2026-12-04T18:45:00",
+  "updatedAt": "2026-12-04T18:45:00",
+  "lcdType": "segment",
+  "bufferSize": 20,
+  "comCount": 1,
+  "frameFormat": {
+    "header": "AA",
+    "direction": {
+      "send": "EE",
+      "recv": "FE"
+    },
+    "footer": "BB FF",
+    "checksum": "XOR"
+  }
+}

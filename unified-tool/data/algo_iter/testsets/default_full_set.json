@@ -1,0 +1,32 @@
+{
+  "id": "default_full_set",
+  "name": "🌍 全集 (run 139)",
+  "description": "16 套全集 (老基线 + air + 弱目标), 对应 skill 中 run 139",
+  "sessions": [
+    64,
+    65,
+    66,
+    67,
+    68,
+    129,
+    150,
+    152,
+    153,
+    154,
+    158,
+    159,
+    161,
+    162,
+    173,
+    175
+  ],
+  "trials": 100,
+  "max_accum": 14,
+  "seed": 20260527,
+  "random_mode": "sample",
+  "filter_mode": 0,
+  "top_n": 5,
+  "freq_split": true,
+  "preset": true,
+  "created_at": "2026-05-27 20:06:09"
+}

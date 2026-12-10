@@ -1,0 +1,35 @@
+﻿#ifndef __KDE_H__
+#define __KDE_H__
+
+#include "osconfig.h"
+
+#ifdef USING_KDE_ALG
+
+#include "os_def.h"
+#include "os_mem.h"
+
+#ifdef __cplusplus
+extern "C"{
+#endif
+
+//#define KDE_DEBUG_EN
+
+#define KDE_MAXNUM 300 //x �������������
+
+/**
+ *  �� �� �� : KDEͳ�������ܶȷֲ�
+ *  ��    �� : (in) x     Ϊ��ͳ�Ƶ�����
+ *           : (in) width Ϊͳ�ƴ��ڴ�С
+ *           : (in) size  Ϊ��������
+ *           : (in) hold  Ϊ��Ҫ��͸�������
+ *  �� �� ֵ : �����ܶȷֲ�������
+ */
+float KDE(float *x, float width, os_uint16_t size, float hold);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* end of USING_KDE_ALG */
+
+#endif /* end of __KDE_H__ */

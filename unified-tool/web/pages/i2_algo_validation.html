@@ -1,0 +1,837 @@
+<div class="i2-av-page">
+  <style>
+    .i2-av-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+      position: relative;
+    }
+    .i2-av-page * { box-sizing: border-box; }
+    .i2-av-toolbar,
+    .i2-av-main > section {
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      background: var(--card-bg, rgba(15, 25, 40, 0.88));
+      border-radius: 6px;
+    }
+    .i2-av-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      min-height: 44px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .i2-av-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-right: 8px;
+      white-space: nowrap;
+      color: var(--accent, #38d996);
+    }
+    .i2-av-algo-badge {
+      display: inline-flex;
+      align-items: center;
+      min-width: 260px;
+      max-width: min(760px, 42vw);
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid rgba(56, 217, 150, .45);
+      border-radius: 4px;
+      background: rgba(56, 217, 150, .08);
+      color: #d9fff0;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .i2-av-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-av-field input {
+      height: 26px;
+      width: 74px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-av-field select {
+      height: 26px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-av-btn {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--card-bg, rgba(20, 35, 50, .92));
+      color: var(--text-color, #e5edf5);
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .i2-av-btn.primary {
+      border-color: var(--accent, #38d996);
+      background: var(--accent, #38d996);
+      color: #06110c;
+      font-weight: 700;
+    }
+    .i2-av-btn:disabled { opacity: .55; cursor: default; }
+    .i2-av-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: var(--text-muted, rgba(255,255,255,.72));
+    }
+    .i2-av-main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(320px, 24vw) minmax(900px, 1fr);
+      grid-template-rows: minmax(120px, 18vh) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .i2-av-main > section {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* section 1: 左上 - 会话选择/摘要 */
+    .i2-av-main > section:nth-of-type(1) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    /* section 2: 左下 - 验证结果紧凑列表 */
+    .i2-av-main > section:nth-of-type(2) {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    /* section 3: 右大区 - 样本详情 (tab 切换 概览/波形/详情) */
+    .i2-av-main > section:nth-of-type(3) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      display: flex;
+      flex-direction: column;
+    }
+    .i2-av-main > section:nth-of-type(3) .i2-av-detail {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .i2-av-tab-btn {
+      background: rgba(0, 0, 0, .25);
+      color: rgba(255, 255, 255, .65);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .i2-av-tab-btn:hover {
+      color: #f0e0ff;
+      border-color: rgba(192, 132, 252, .55);
+    }
+    .i2-av-tab-btn.active {
+      background: rgba(192, 132, 252, .25);
+      color: #f0e0ff;
+      border-color: rgba(192, 132, 252, .80);
+      font-weight: 700;
+    }
+    .i2-av-tab-pane.active {
+      display: flex !important;
+    }
+    /* 左上 section 1 内部已选清单限高滚动 (避免一长就把验证结果挤掉) */
+    .i2-av-main > section:nth-of-type(1) #i2-av-sessions {
+      max-height: 10vh;
+      overflow-y: auto;
+    }
+    /* section 2 紧凑模式: 隐藏长场景列, 只显示会话/通过率/失败 */
+    .i2-av-main > section:nth-of-type(2) .i2-av-summary-table th:nth-child(3),
+    .i2-av-main > section:nth-of-type(2) .i2-av-summary-table td:nth-child(3) {
+      display: none;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-table-scroll {
+      overflow-x: hidden;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-summary-table {
+      min-width: 0 !important;
+      width: 100%;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-summary-table td,
+    .i2-av-main > section:nth-of-type(2) .i2-av-summary-table th {
+      padding: 4px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 样本明细 - 紧凑显示, 隐藏 "场景" 长列 */
+    .i2-av-main > section:nth-of-type(2) .i2-av-sample-table {
+      min-width: 0 !important;
+      width: 100%;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-sample-table td,
+    .i2-av-main > section:nth-of-type(2) .i2-av-sample-table th {
+      padding: 4px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* 让 section 2 内部上下分: 上验证总表 (固定高), 下样本明细 (滚动) */
+    .i2-av-main > section:nth-of-type(2) .i2-av-scroll {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-scroll > .i2-av-table-scroll:first-child {
+      flex: 0 0 auto;
+      max-height: 22vh;
+      overflow-y: auto;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-subbar {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .i2-av-main > section:nth-of-type(2) .i2-av-failure-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .i2-av-section-head {
+      min-height: 36px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .i2-av-toolbar-spacer { flex: 1 1 12px; min-width: 0; }
+    .i2-av-field.i2-av-field-strong {
+      padding: 0 8px;
+      border: 1px solid rgba(56, 217, 150, .55);
+      border-radius: 4px;
+      background: rgba(56, 217, 150, .08);
+      color: #d9fff0;
+      font-weight: 700;
+    }
+    .i2-av-field.i2-av-field-strong input {
+      width: 60px;
+      font-weight: 700;
+      border-color: rgba(56, 217, 150, .35);
+      background: rgba(0,0,0,.45);
+      color: #d9fff0;
+    }
+    .i2-av-history-bar.i2-av-history-collapsed { display: none; }
+    .i2-av-subbar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 5px 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      background: rgba(255,255,255,.025);
+    }
+    .i2-av-subbar strong {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-av-segments {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      flex: 0 0 auto;
+    }
+    .i2-av-segments .i2-av-btn {
+      height: 24px;
+      padding: 0 8px;
+    }
+    .i2-av-segments .i2-av-btn.active {
+      border-color: var(--accent, #38d996);
+      color: var(--accent, #38d996);
+      background: rgba(56,217,150,.10);
+    }
+    .i2-av-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+    }
+    .i2-av-session {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 6px 7px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      border-left: 4px solid transparent;
+      cursor: pointer;
+      transition: background-color .15s, border-color .15s;
+    }
+    .i2-av-session > span {
+      min-width: 0;
+    }
+    .i2-av-session strong,
+    .i2-av-session small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-av-session:hover { background: rgba(255,255,255,.04); }
+    /* 选中态: 整行染色 + 左侧绿条 + 字加亮 */
+    .i2-av-session:has(input[type="checkbox"]:checked) {
+      background: rgba(56, 217, 150, .14);
+      border-left-color: #38d996;
+    }
+    .i2-av-session:has(input[type="checkbox"]:checked):hover {
+      background: rgba(56, 217, 150, .20);
+    }
+    .i2-av-session:has(input[type="checkbox"]:checked) strong {
+      color: #c9fce5;
+      font-weight: 700;
+    }
+    .i2-av-session input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #38d996;
+      flex-shrink: 0;
+    }
+    .i2-av-session small {
+      display: block;
+      color: var(--text-muted, rgba(255,255,255,.64));
+      margin-top: 2px;
+    }
+    .i2-av-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.15);
+      color: var(--text-muted, rgba(255,255,255,.72));
+      font-size: 12px;
+    }
+    .i2-av-status {
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .i2-av-table {
+      width: 100%;
+      min-width: max-content;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .i2-av-table.i2-av-compact-table {
+      min-width: 760px;
+      table-layout: fixed;
+    }
+    .i2-av-table-scroll,
+    .i2-av-failure-scroll {
+      min-width: 0;
+      overflow: auto;
+      cursor: grab;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56,217,150,.55) rgba(255,255,255,.08);
+    }
+    .i2-av-table-scroll.dragging,
+    .i2-av-failure-scroll.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .i2-av-table th,
+    .i2-av-table td {
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .i2-av-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--card-bg, rgba(15, 25, 40, .98));
+      color: var(--text-muted, rgba(255,255,255,.72));
+      font-weight: 700;
+    }
+    .i2-av-table.i2-av-compact-table th,
+    .i2-av-table.i2-av-compact-table td {
+      padding: 5px 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .i2-av-summary-table .sid { width: 46px; }
+    .i2-av-summary-table .raw,
+    .i2-av-summary-table .trial { width: 52px; }
+    .i2-av-summary-table { min-width: 780px !important; }
+    .i2-av-summary-table .rate { width: 145px; }
+    .i2-av-summary-table .issue { width: 118px; }
+    .i2-av-sample-table { min-width: 560px !important; }
+    .i2-av-sample-table .start { width: 104px; }
+    .i2-av-sample-table .kind { width: 64px; }
+    .i2-av-sample-table .steps { width: 44px; }
+    .i2-av-sample-table .decision { width: 128px; }
+    .i2-av-sample-table .reason { width: 170px; }
+    .i2-av-sample-table .metric { width: 92px; }
+    .i2-av-step-table { min-width: 1180px !important; }
+    .i2-av-step-table td.i2-av-cand {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: pre;
+      padding: 4px 7px;
+      color: rgba(255,255,255,.78);
+    }
+    .i2-av-step-table td.i2-av-cand.empty {
+      color: rgba(255,255,255,.35);
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .i2-av-step-table td.i2-av-cand.selected {
+      background: rgba(56, 217, 150, .10);
+      color: #cfe8ff;
+      font-weight: 600;
+    }
+    .i2-av-history-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      overflow: hidden;
+      position: absolute;
+      top: 56px;
+      left: 8px;
+      right: 8px;
+      z-index: 50;
+      background: rgba(8, 16, 26, .98);
+      box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .i2-av-history-bar .label {
+      color: var(--text-muted, rgba(255,255,255,.60));
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .i2-av-history-bar .chips {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      overflow-x: auto;
+      flex: 1 1 auto;
+      padding: 2px 0;
+    }
+    .i2-av-history-bar .chips::-webkit-scrollbar { height: 6px; }
+    .i2-av-history-bar .chips::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 3px; }
+    .i2-av-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px;
+      background: rgba(20, 32, 50, .85);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 1.4;
+      transition: background .15s, border-color .15s;
+    }
+    .i2-av-chip:hover { background: rgba(36, 54, 80, .95); border-color: rgba(120, 200, 255, .35); }
+    .i2-av-chip.active {
+      background: rgba(56, 217, 150, .14);
+      border-color: rgba(56, 217, 150, .55);
+      color: #d1fce0;
+      font-weight: 600;
+    }
+    .i2-av-chip .pin,
+    .i2-av-chip .close {
+      opacity: .55;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 11px;
+    }
+    .i2-av-chip .pin:hover,
+    .i2-av-chip .close:hover { opacity: 1; }
+    .i2-av-chip.pinned .pin { opacity: 1; color: #ffd166; }
+    .i2-av-chip .rate { color: var(--text-muted, rgba(255,255,255,.55)); }
+    .i2-av-chip.active .rate { color: rgba(255,255,255,.78); }
+    .i2-av-chip .rate.primary {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .3px;
+      color: #68e6a4;
+    }
+    .i2-av-chip .rate.primary small {
+      font-weight: 400;
+      font-size: 11px;
+      color: rgba(255,255,255,.55);
+      margin-left: 2px;
+    }
+    .i2-av-chip .rate.primary.rate-good { color: #68e6a4; }
+    .i2-av-chip .rate.primary.rate-warn { color: #ffd166; }
+    .i2-av-chip .rate.primary.rate-bad  { color: #ff7d7d; }
+    .i2-av-history-bar .empty {
+      color: var(--text-muted, rgba(255,255,255,.45));
+      font-size: 12px;
+    }
+    .i2-av-history-bar .actions {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: pre;
+      padding: 4px 7px;
+      color: rgba(255,255,255,.78);
+    }
+    .i2-av-step-table td.i2-av-cand.empty {
+      color: rgba(255,255,255,.35);
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .i2-av-step-table td.i2-av-cand.selected {
+      background: rgba(56, 217, 150, .10);
+      color: #cfe8ff;
+      font-weight: 600;
+    }
+    .i2-av-table tr.clickable { cursor: pointer; }
+    .i2-av-table tr.clickable:hover td { background: rgba(255,255,255,.045); }
+    .i2-av-table tr.active td { background: rgba(56, 217, 150, .10); }
+    .i2-av-ok { color: #68e6a4; font-weight: 700; }
+    .i2-av-warn { color: #ffd166; font-weight: 700; }
+    .i2-av-bad { color: #ff7d7d; font-weight: 700; }
+    .i2-av-detail {
+      display: grid;
+      grid-template-rows: auto auto minmax(280px, 1fr) auto minmax(240px, .85fr);
+      gap: 8px;
+      min-height: 0;
+      padding: 8px;
+    }
+    .i2-av-kv {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      max-height: none;
+      overflow: visible;
+    }
+    .i2-av-kv .seg-log {
+      max-height: 28vh;
+      overflow: auto;
+      white-space: pre;
+      font-family: ui-monospace, Consolas, "Microsoft YaHei Mono", monospace;
+      font-size: 11px;
+      line-height: 1.4;
+      tab-size: 2;
+      background: rgba(0, 0, 0, .25);
+      border-radius: 3px;
+      padding: 6px;
+    }
+    .i2-av-kv div {
+      min-height: 30px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 4px;
+      padding: 5px 7px;
+      overflow: hidden; /* 避免内部 pre 溢出到旁边 cell */
+      min-width: 0;
+    }
+    .i2-av-kv div.wide {
+      grid-column: span 2;
+    }
+    .i2-av-kv div.full {
+      grid-column: 1 / -1;
+    }
+    .i2-av-kv label {
+      display: block;
+      color: var(--text-muted, rgba(255,255,255,.62));
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .i2-av-kv span {
+      display: block;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .i2-av-table .clip {
+      max-width: 360px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-av-wave-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 30px;
+    }
+    .i2-av-wave-tools input {
+      width: 70px;
+      height: 26px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    #i2-av-wave {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 4px;
+      background: rgba(0,0,0,.24);
+      cursor: crosshair;
+    }
+    .i2-av-empty {
+      color: var(--text-muted, rgba(255,255,255,.62));
+      padding: 14px;
+      text-align: center;
+    }
+    @media (max-width: 1220px) {
+      .i2-av-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(120px, 18vh) minmax(120px, 22vh) minmax(0, 1fr);
+        gap: 6px;
+      }
+      .i2-av-main > section:nth-of-type(1) { grid-column: 1; grid-row: 1; max-height: none; }
+      .i2-av-main > section:nth-of-type(2) { grid-column: 1; grid-row: 2; max-height: none; margin-top: 0; align-self: stretch; }
+      .i2-av-main > section:nth-of-type(3) { grid-column: 1; grid-row: 3; }
+      .i2-av-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <div class="i2-av-toolbar">
+    <div class="i2-av-title">i2 算法验证台</div>
+    <div id="i2-av-algo-badge" class="i2-av-algo-badge" title="正在读取算法版本">算法版本: 读取中...</div>
+    <label class="i2-av-field">随机试验 <input id="i2-av-random" type="number" min="0" max="1000" value="200" title="API 上限 1000；推荐 100-500 之间; 5×100=500 trial 约 5-10 秒, 5×1000=5000 trial 约 1 分钟"></label>
+    <label class="i2-av-field">随机模式
+      <select id="i2-av-random-mode">
+        <option value="firmware">固件顺序(1:1复刻单次测距)</option>
+        <option value="mixed" selected>随机组合</option>
+        <option value="sweep">滑窗+随机组合</option>
+        <option value="start">随机起点</option>
+        <option value="window">随机窗口</option>
+        <option value="sample">随机抽样</option>
+      </select>
+    </label>
+    <label class="i2-av-field">随机种子 <input id="i2-av-seed" type="number" value="20260515"></label>
+    <label class="i2-av-toggle" title="按 MCU 固件外壳判定 (含 flowmax/ovf_guard/accept_defer/reject_defer)"><input id="i2-av-mcu-shell" type="checkbox" checked> MCU等价(对齐固件)</label>
+    <label class="i2-av-toggle"><input id="i2-av-auto-trace" type="checkbox" checked> 自动推送算法跟踪</label>
+    <button id="i2-av-build" class="i2-av-btn">编译最新算法</button>
+    <span class="i2-av-toolbar-spacer"></span>
+    <label class="i2-av-field i2-av-field-strong" title="请求上限；API 会按会话频率自动裁剪：2k=10，3k=14">最多累加 <input id="i2-av-max" type="number" min="1" max="200" value="14"></label>
+    <button id="i2-av-run" class="i2-av-btn primary">运行验证</button>
+    <button id="i2-av-refresh" class="i2-av-btn">刷新会话</button>
+    <button id="i2-av-history-toggle" class="i2-av-btn" title="展开/收起运行快照">📂 历史</button>
+    <div id="i2-av-status" class="i2-av-status">准备就绪</div>
+  </div>
+
+  <!-- 验证进度条 (跑验证时才显示) -->
+  <div id="i2-av-progress-wrap" style="display:none; margin:0 12px 8px 12px; padding:8px 12px; background:rgba(192,132,252,.10); border:1px solid rgba(192,132,252,.40); border-radius:6px;">
+    <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:rgba(255,255,255,.85); margin-bottom:6px;">
+      <strong style="color:#f0e0ff;">⏳ 验证进度</strong>
+      <span id="i2-av-progress-msg" style="flex:1;">--</span>
+      <span id="i2-av-progress-elapsed" style="color:rgba(255,255,255,.6);">0s</span>
+    </div>
+    <div style="height:6px; background:rgba(0,0,0,.4); border-radius:3px; overflow:hidden;">
+      <div id="i2-av-progress-bar" style="height:100%; background:linear-gradient(90deg, #c084fc, #79b8ff); width:0%; transition:width .3s;"></div>
+    </div>
+  </div>
+
+  <div id="i2-av-history-bar" class="i2-av-history-bar i2-av-history-collapsed">
+    <span class="label">运行快照</span>
+    <div id="i2-av-history-chips" class="chips"></div>
+    <div class="actions">
+      <button id="i2-av-history-save-current" class="i2-av-btn" title="把当前结果再存一份并标注备注">📌 标注</button>
+      <button id="i2-av-history-refresh" class="i2-av-btn" title="刷新运行快照列表">↻</button>
+    </div>
+  </div>
+
+  <div class="i2-av-main">
+    <section>
+      <div class="i2-av-section-head">
+        <span>会话 <small id="i2-av-selected-count" class="i2-av-status"></small></span>
+        <div style="display:flex; gap:6px;">
+          <button id="i2-av-pick-open" class="i2-av-btn primary">📑 选会话...</button>
+          <button id="i2-av-select-recent" class="i2-av-btn">最近5个</button>
+        </div>
+      </div>
+      <div id="i2-av-selected-summary" style="padding:8px 10px; font-size:12px; color:rgba(255,255,255,.78); background:rgba(0,0,0,.28); border-radius:4px; margin:4px 6px; min-height:36px;">
+        <span style="color:rgba(255,255,255,.45);">还没选会话, 点 "📑 选会话..." 打开大窗口挑数据</span>
+      </div>
+      <div id="i2-av-sessions" class="i2-av-scroll"></div>
+    </section>
+
+    <!-- 会话选择大弹窗 -->
+    <div id="i2-av-picker-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+      <div id="i2-av-picker-modal" style="background:rgba(15,25,40,.98); border:1px solid rgba(192,132,252,.55); border-radius:8px; min-width:1100px; max-width:96vw; height:84vh; display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,.6);">
+        <div style="display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.10);">
+          <h3 style="margin:0; color:#c084fc; font-size:15px;">📑 选验证会话</h3>
+          <span style="flex:1;"></span>
+          <small id="i2-av-picker-stats" style="color:rgba(255,255,255,.6); font-size:11px;"></small>
+          <button id="i2-av-picker-close" class="i2-av-btn" style="font-size:12px;">✕ 关闭</button>
+        </div>
+        <div style="display:flex; gap:8px; padding:8px 16px; border-bottom:1px solid rgba(255,255,255,.06); flex-wrap:wrap; align-items:center;">
+          <input id="i2-av-picker-search" type="text" placeholder="🔍 搜索 项目名/id/note" style="flex:1 1 240px; min-width:200px; background:rgba(0,0,0,.4); color:#e6f0ff; border:1px solid rgba(255,255,255,.18); border-radius:4px; padding:5px 10px; font-size:12px;">
+          <select id="i2-av-picker-cat" style="background:rgba(0,0,0,.4); color:#e6f0ff; border:1px solid rgba(255,255,255,.18); border-radius:4px; padding:5px 8px; font-size:12px;">
+            <option value="">全部类别</option>
+            <option value="air">🔴 对空</option>
+            <option value="cover">🟠 倒扣</option>
+            <option value="target">🟢 目标</option>
+            <option value="slipway">🔵 滑台</option>
+            <option value="mixed">🟣 混合</option>
+            <option value="unknown">未标</option>
+          </select>
+          <select id="i2-av-picker-trial-mode" style="background:rgba(0,0,0,.4); color:#e6f0ff; border:1px solid rgba(255,255,255,.18); border-radius:4px; padding:5px 8px; font-size:12px;">
+            <option value="">全部 trial 模式</option>
+            <option value="single_shot">single_shot 单段</option>
+            <option value="accum_mixed">accum_mixed 累加</option>
+            <option value="accum_sweep">accum_sweep 滑窗</option>
+            <option value="auto">auto 自动</option>
+          </select>
+          <select id="i2-av-picker-must" style="background:rgba(0,0,0,.4); color:#e6f0ff; border:1px solid rgba(255,255,255,.18); border-radius:4px; padding:5px 8px; font-size:12px;">
+            <option value="">必过/普通 不限</option>
+            <option value="1">🔒 仅必过基线</option>
+            <option value="0">仅普通 (非必过)</option>
+          </select>
+          <button id="i2-av-picker-select-filtered" class="i2-av-btn" style="font-size:11px;">✓ 全选当前筛选</button>
+          <button id="i2-av-picker-clear-all" class="i2-av-btn" style="font-size:11px;">✕ 清空</button>
+          <button id="i2-av-picker-invert" class="i2-av-btn" style="font-size:11px;">⇄ 反选</button>
+        </div>
+        <div id="i2-av-picker-list" style="flex:1 1 auto; overflow:auto; padding:8px;"></div>
+        <div style="display:flex; gap:8px; padding:10px 16px; border-top:1px solid rgba(255,255,255,.10); align-items:center;">
+          <small id="i2-av-picker-selected" style="color:rgba(255,255,255,.78);">已选 0 条</small>
+          <span style="flex:1;"></span>
+          <button id="i2-av-picker-cancel" class="i2-av-btn" style="font-size:12px;">取消</button>
+          <button id="i2-av-picker-confirm" class="i2-av-btn primary" style="font-size:12px;">✓ 确认选择</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="i2-av-section-head">
+        <span>验证结果</span>
+        <span id="i2-av-result-meta" class="i2-av-status"></span>
+      </div>
+      <div class="i2-av-scroll">
+        <div class="i2-av-table-scroll i2-av-hscroll">
+          <table class="i2-av-table i2-av-compact-table i2-av-summary-table">
+            <colgroup>
+              <col class="sid"><col class="rate"><col><col class="raw"><col class="trial"><col class="issue">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>会话</th><th>成功率</th><th>场景</th><th>原始</th><th>验证</th><th>失败/不足</th>
+              </tr>
+            </thead>
+            <tbody id="i2-av-summary-body">
+              <tr><td colspan="6" class="i2-av-empty">请选择会话后运行验证</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div></div>
+        <div class="i2-av-subbar">
+          <strong>样本明细 <span id="i2-av-active-session" class="i2-av-status"></span> <span id="i2-av-sample-count" class="i2-av-status"></span></strong>
+          <span class="i2-av-segments">
+            <button class="i2-av-btn active" data-sample-filter="fail">失败</button>
+            <button class="i2-av-btn" data-sample-filter="insufficient">累加不足</button>
+            <button class="i2-av-btn" data-sample-filter="success">成功</button>
+            <button class="i2-av-btn" data-sample-filter="all">全部</button>
+          </span>
+        </div>
+        <div class="i2-av-failure-scroll i2-av-hscroll" style="min-height:0;">
+          <table class="i2-av-table i2-av-compact-table i2-av-sample-table">
+            <colgroup>
+              <col class="start"><col class="kind"><col class="steps"><col class="decision"><col class="reason"><col class="metric">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>数据ID</th><th>类型</th><th>次</th><th>期望/实际</th><th>原因</th><th>峰/分</th>
+              </tr>
+            </thead>
+            <tbody id="i2-av-failure-body">
+              <tr><td colspan="6" class="i2-av-empty">暂无样本</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="i2-av-section-head">
+        <span>样本详情</span>
+        <div class="i2-av-detail-tabs" style="display:flex; gap:4px; margin-left:auto; margin-right:8px;">
+          <button class="i2-av-btn i2-av-tab-btn active" data-tab="overview" style="font-size:11px; padding:3px 10px;">📊 概览</button>
+          <button class="i2-av-btn i2-av-tab-btn" data-tab="wave" style="font-size:11px; padding:3px 10px;">📈 波形</button>
+          <button class="i2-av-btn i2-av-tab-btn" data-tab="steps" style="font-size:11px; padding:3px 10px;">📋 详情</button>
+        </div>
+        <button id="i2-av-push-trace" class="i2-av-btn" disabled>推送到算法跟踪</button>
+      </div>
+      <div class="i2-av-detail">
+        <div class="i2-av-tab-pane active" data-tab-pane="overview" style="flex:1 1 auto; min-height:0; overflow:auto; padding:10px;">
+          <div id="i2-av-detail-kv" class="i2-av-kv"></div>
+        </div>
+        <div class="i2-av-tab-pane" data-tab-pane="wave" style="flex:1 1 auto; min-height:0; display:none; flex-direction:column;">
+          <div class="i2-av-wave-tools">
+            <span>起点</span><input id="i2-av-wave-start" type="number" min="0" value="0">
+            <span>终点</span><input id="i2-av-wave-end" type="number" min="1" value="1200">
+            <button class="i2-av-btn" id="i2-av-zoom-peak">放大峰值</button>
+            <button class="i2-av-btn" id="i2-av-zoom-target">放大目标</button>
+            <button class="i2-av-btn" id="i2-av-zoom-best">最好累加</button>
+            <button class="i2-av-btn" id="i2-av-zoom-reset">重置</button>
+            <span class="i2-av-status">滚轮缩放 · 拖动平移 · Shift+拖框 · 双击复位</span>
+          </div>
+          <canvas id="i2-av-wave" style="flex:1 1 auto; min-height:0; width:100%;"></canvas>
+          <div id="i2-av-wave-meta" class="i2-av-status" style="padding:6px 10px;">点击样本查看累加波形</div>
+        </div>
+        <div class="i2-av-tab-pane" data-tab-pane="steps" style="flex:1 1 auto; min-height:0; display:none; overflow:auto;">
+          <table class="i2-av-table i2-av-step-table">
+            <thead>
+              <tr><th>次序</th><th>ID</th><th>结果</th><th>原因</th><th>距离</th><th>峰位</th><th>分数</th><th>z</th><th>稳定</th><th>目标峰z</th><th>top1</th><th>top2</th><th>top3</th><th>top4</th></tr>
+            </thead>
+            <tbody id="i2-av-step-body">
+              <tr><td colspan="14" class="i2-av-empty">暂无详情</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

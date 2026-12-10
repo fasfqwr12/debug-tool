@@ -1,0 +1,430 @@
+<div class="i2-ss-page">
+  <style>
+    .i2-ss-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .i2-ss-page * { box-sizing: border-box; }
+    .i2-ss-toolbar,
+    .i2-ss-panel {
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      background: var(--card-bg, rgba(15, 25, 40, 0.88));
+      border-radius: 6px;
+    }
+    .i2-ss-toolbar {
+      min-height: 46px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .i2-ss-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent, #38d996);
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+    .i2-ss-field,
+    .i2-ss-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted, rgba(255,255,255,.72));
+      white-space: nowrap;
+    }
+    .i2-ss-field input,
+    .i2-ss-field select {
+      height: 26px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: var(--input-bg, rgba(0,0,0,.35));
+      color: var(--text-color, #e5edf5);
+      padding: 0 6px;
+    }
+    .i2-ss-field input { width: 84px; }
+    .i2-ss-field input.wide { width: 156px; }
+    .i2-ss-btn {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: rgba(255,255,255,.06);
+      color: var(--text-color, #e5edf5);
+      padding: 0 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .i2-ss-btn.primary {
+      border-color: var(--accent, #38d996);
+      background: var(--accent, #38d996);
+      color: #06110c;
+      font-weight: 700;
+    }
+    .i2-ss-btn:disabled { opacity: .55; cursor: default; }
+    .i2-ss-status {
+      min-width: 260px;
+      color: var(--text-muted, rgba(255,255,255,.68));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-ss-status.good { color: #68e6a4; font-weight: 700; }
+    .i2-ss-status.bad { color: #ff7d7d; font-weight: 700; }
+    .i2-ss-main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 320px minmax(780px, 1fr);
+      gap: 8px;
+    }
+    .i2-ss-panel {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .i2-ss-head {
+      min-height: 36px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .i2-ss-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+    }
+    .i2-ss-session-list {
+      display: grid;
+      gap: 6px;
+    }
+    .i2-ss-session {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 8px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      background: rgba(255,255,255,.035);
+    }
+    .i2-ss-session.active {
+      border-color: rgba(56,217,150,.6);
+      background: rgba(56,217,150,.08);
+    }
+    .i2-ss-session strong,
+    .i2-ss-session small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-ss-session strong { color: #dffdf2; font-size: 12px; }
+    .i2-ss-session small { color: rgba(255,255,255,.58); margin-top: 2px; }
+    .i2-ss-badge {
+      min-width: 36px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.76);
+      text-align: center;
+      font-size: 11px;
+    }
+    .i2-ss-work {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 82px minmax(150px, .18fr) minmax(170px, .20fr) minmax(300px, .36fr) minmax(220px, .25fr) minmax(230px, .28fr) minmax(220px, .26fr) minmax(220px, .26fr) minmax(220px, .26fr);
+      gap: 8px;
+    }
+    .i2-ss-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .i2-ss-kpi {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+      background: rgba(255,255,255,.035);
+    }
+    .i2-ss-kpi label {
+      display: block;
+      color: rgba(255,255,255,.52);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .i2-ss-kpi strong {
+      display: block;
+      color: #dffdf2;
+      font-size: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .i2-ss-grid2 {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+    .i2-ss-grid3 {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .i2-ss-wide { grid-column: 1 / -1; }
+    .i2-ss-chart-body {
+      min-height: 0;
+      flex: 1 1 auto;
+      padding: 8px;
+      position: relative;
+      background: rgba(0,0,0,.12);
+    }
+    .i2-ss-chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 238px;
+    }
+    .i2-ss-table-wrap {
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 5px;
+    }
+    .i2-ss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 760px;
+    }
+    .i2-ss-table th,
+    .i2-ss-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      text-align: right;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    .i2-ss-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(18, 30, 46, .96);
+      color: rgba(255,255,255,.72);
+      font-weight: 700;
+    }
+    .i2-ss-table th:first-child,
+    .i2-ss-table td:first-child { text-align: left; }
+    .i2-ss-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.76);
+    }
+    .i2-ss-pill.ok { background: rgba(104,230,164,.16); color: #68e6a4; }
+    .i2-ss-pill.warn { background: rgba(255,209,102,.16); color: #ffd166; }
+    .i2-ss-pill.bad { background: rgba(255,125,125,.16); color: #ff9f9f; }
+    .i2-ss-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      color: rgba(255,255,255,.54);
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: 5px;
+      background: rgba(0,0,0,.12);
+    }
+    .i2-ss-code {
+      width: 100%;
+      height: 100%;
+      min-height: 150px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: rgba(0,0,0,.28);
+      color: #dffdf2;
+      padding: 8px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .i2-ss-send {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      padding: 8px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .i2-ss-send input {
+      height: 28px;
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      background: rgba(0,0,0,.32);
+      color: var(--text-color, #e5edf5);
+      padding: 0 7px;
+    }
+    @media (max-width: 1180px) {
+      .i2-ss-main { grid-template-columns: 280px minmax(560px, 1fr); }
+      .i2-ss-grid3 { grid-template-columns: 1fr; }
+      .i2-ss-grid2 { grid-template-columns: 1fr; }
+      .i2-ss-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <div class="i2-ss-toolbar">
+    <span class="i2-ss-title">i2 阶段策略闭环</span>
+    <label class="i2-ss-field">会话
+      <input id="i2-ss-session-ids" class="wide" value="" placeholder="强制S0/S1/S2会话">
+    </label>
+    <label class="i2-ss-field">每会话
+      <input id="i2-ss-limit" type="number" min="0" step="50" value="0">
+    </label>
+    <label class="i2-ss-field">目标±mm
+      <input id="i2-ss-target" type="number" min="1" step="50" value="500">
+    </label>
+    <label class="i2-ss-field">覆盖m
+      <input id="i2-ss-cover" type="number" min="1" step="1" value="20">
+    </label>
+    <label class="i2-ss-field">幅值桶
+      <input id="i2-ss-amp-bin" type="number" min="50" step="50" value="500">
+    </label>
+    <label class="i2-ss-field">最小n
+      <input id="i2-ss-min-n" type="number" min="1" step="1" value="2">
+    </label>
+    <label class="i2-ss-field">误差
+      <select id="i2-ss-error-key">
+        <option value="base_error_mm">DLL物理误差</option>
+        <option value="dll_cal_error_mm">补偿误差</option>
+        <option value="firmware_error_mm">固件误差</option>
+        <option value="residual_mm">残差</option>
+      </select>
+    </label>
+    <label class="i2-ss-check"><input id="i2-ss-include-blind" type="checkbox" checked> 包含盲区</label>
+    <button id="i2-ss-run" class="i2-ss-btn primary" type="button">分析闭环</button>
+    <button id="i2-ss-export" class="i2-ss-btn" type="button">导出策略包</button>
+    <span id="i2-ss-status" class="i2-ss-status">选择强制 S0/S1/S2 采集会话后分析</span>
+  </div>
+
+  <div class="i2-ss-main">
+    <section class="i2-ss-panel">
+      <div class="i2-ss-head">
+        <span>会话</span>
+        <button id="i2-ss-latest" class="i2-ss-btn" type="button">最近滑台</button>
+      </div>
+      <div class="i2-ss-scroll">
+        <div id="i2-ss-session-list" class="i2-ss-session-list">
+          <div class="i2-ss-empty">正在读取会话</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="i2-ss-work">
+      <div id="i2-ss-kpis" class="i2-ss-kpis"></div>
+
+      <div class="i2-ss-grid2">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>数据闭环检查</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-quality-table"></table></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>反射率 / 同点三段</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-refl-table"></table></div>
+        </section>
+      </div>
+
+      <div class="i2-ss-grid2">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>每段总览</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-stage-table"></table></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>闭环状态</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-loop-table"></table></div>
+        </section>
+      </div>
+
+      <div class="i2-ss-grid3">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>三段覆盖热图</span></div>
+          <div class="i2-ss-chart-body"><canvas id="i2-ss-chart-coverage" class="i2-ss-chart"></canvas></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>频率 / 误差散点</span></div>
+          <div class="i2-ss-chart-body"><canvas id="i2-ss-chart-frequency" class="i2-ss-chart"></canvas></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>同点跳段图</span></div>
+          <div class="i2-ss-chart-body"><canvas id="i2-ss-chart-handoff" class="i2-ss-chart"></canvas></div>
+        </section>
+      </div>
+
+      <div class="i2-ss-grid2">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>S0/S1直算覆盖 / 偏差</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-direct-table"></table></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>S0->S1 接管候选</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-handoff-table"></table></div>
+        </section>
+      </div>
+
+      <section class="i2-ss-panel i2-ss-wide">
+        <div class="i2-ss-head"><span>频率窗口 / 补偿残差</span></div>
+        <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-freq-table"></table></div>
+      </section>
+
+      <div class="i2-ss-grid2">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>20m覆盖 / 候选跳段</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-coverage-table"></table></div>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>S0/S1 坏信号窗口</span></div>
+          <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-bad-table"></table></div>
+        </section>
+      </div>
+
+      <section class="i2-ss-panel i2-ss-wide">
+        <div class="i2-ss-head"><span>同点阶段明细（DLL回放）</span></div>
+        <div class="i2-ss-table-wrap"><table class="i2-ss-table" id="i2-ss-point-table"></table></div>
+      </section>
+
+      <div class="i2-ss-grid2">
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>候选策略草案（未下发）</span></div>
+          <textarea id="i2-ss-c-block" class="i2-ss-code" readonly></textarea>
+        </section>
+        <section class="i2-ss-panel">
+          <div class="i2-ss-head"><span>导出 / 原始下发</span></div>
+          <textarea id="i2-ss-json" class="i2-ss-code" readonly></textarea>
+          <div class="i2-ss-send">
+            <input id="i2-ss-raw-hex" placeholder="策略写入协议未定时, 可手动填 raw hex 测试">
+            <button id="i2-ss-send-raw" class="i2-ss-btn" type="button">原始下发</button>
+            <button id="i2-ss-copy-json" class="i2-ss-btn" type="button">复制JSON</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>

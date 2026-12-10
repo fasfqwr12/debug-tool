@@ -1,0 +1,17 @@
+{
+  "success": false,
+  "passed": 0,
+  "loops": 1,
+  "firmware": "E:\\tof\\qiangmiao\\data\\J57AACode_20260507\\J57AACode_20260507\\MCU_Slave\\Keil_project\\output\\SP56622-mMod-N32G430_v01p2.hex",
+  "firmware_bytes": 30572,
+  "loops_detail": [
+    {
+      "loop": 1,
+      "success": false,
+      "failed_stage": "proxy_start_boot_probe",
+      "error": "代理响应超时"
+    }
+  ],
+  "jsonl": "E:\\phase1\\debug_toll\\unified-tool\\data\\range_n32_upgrade_traces\\range_n32_upgrade_trace_20260603-165758.jsonl",
+  "csv": "E:\\phase1\\debug_toll\\unified-tool\\data\\range_n32_upgrade_traces\\range_n32_upgrade_trace_20260603-165758_summary.csv"
+}

@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>上位机命令端到端对齐矩阵</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --head: #f3f4f6;
+      --warn: #b45309;
+      --ok: #065f46;
+      --bad: #991b1b;
+      --code: #0f172a;
+    }
+
+    body {
+      margin: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .meta {
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .tag.ok { color: var(--ok); border-color: rgba(6,95,70,0.35); background: rgba(6,95,70,0.06); }
+    .tag.warn { color: var(--warn); border-color: rgba(180,83,9,0.35); background: rgba(180,83,9,0.06); }
+    .tag.bad { color: var(--bad); border-color: rgba(153,27,27,0.35); background: rgba(153,27,27,0.06); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th {
+      background: var(--head);
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      font-weight: 700;
+      vertical-align: top;
+    }
+
+    tbody td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--code);
+      font-size: 12px;
+    }
+
+    .muted { color: var(--muted); }
+    .risk-ok { color: var(--ok); font-weight: 700; }
+    .risk-warn { color: var(--warn); font-weight: 700; }
+    .risk-bad { color: var(--bad); font-weight: 700; }
+
+    .col-cat { width: 110px; }
+    .col-api { width: 160px; }
+    .col-cmd { width: 70px; }
+    .col-purpose { width: 180px; }
+    .col-tx { width: 240px; }
+    .col-fw { width: 170px; }
+    .col-rx { width: 260px; }
+    .col-parse { width: 240px; }
+    .col-notes { width: 260px; }
+
+    .small { font-size: 12px; }
+
+    .section {
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .hr { height: 1px; background: var(--border); margin: 14px 0; }
+
+    .toc {
+      margin: 10px 0 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .toc a { color: #1d4ed8; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>上位机命令端到端对齐矩阵（以 <code>d:\\维修上位机\\app.py</code> 为权威）</h1>
+  <div class="meta">
+    固件参考：<code>d:\\GreenLaser-Project\\firmware\\gd303_refactor 双发 - 副本 (4) - 副本</code>（主要：<code>user/cmdanalyse/cmdanalyse.c</code>）
+    <br/>
+    说明：本表优先覆盖“上位机对外 API（/api/*）”涉及的设备命令；管理类 API（端口/配置/连接）不对应设备命令，仅做标注。
+  </div>
+
+  <div class="legend">
+    <span class="tag ok">风险=低：端到端帧格式与解析一致</span>
+    <span class="tag warn">风险=中：依赖文本/log 或响应校验较弱</span>
+    <span class="tag bad">风险=高：固件回包与上位机解析不匹配/字段假设</span>
+  </div>
+
+  <div class="toc">
+    <div><b>目录</b></div>
+    <div class="small">
+      <a href="#sec-mgmt">A) 管理/连接类</a> | 
+      <a href="#sec-info">B) 设备识别/信息</a> | 
+      <a href="#sec-log">C) 日志/协议模式</a> | 
+      <a href="#sec-diag">D) 诊断(E6/E7/E8)</a> | 
+      <a href="#sec-cal">E) 校准(F0/F1/F2/F3/F6)</a> | 
+      <a href="#sec-inner">F) 内光路调试(F4/F5/E9)</a> | 
+      <a href="#sec-meas">G) 测距(FB)</a> | 
+      <a href="#sec-mode">H) 模式控制(03)</a> | 
+      <a href="#sec-repair">I) 维修调试(AC/A3/A4/A5)</a> | 
+      <a href="#sec-generic">J) 通用/高级(send_cmd/send_hex/auto_diagnose/stop)</a>
+    </div>
+  </div>
+
+  <div id="sec-mgmt" class="section">A) 管理/连接类 API（不直接对应设备命令）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/status</code></td>
+        <td>N/A</td>
+        <td>查询上位机连接状态</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>返回 <code>device_state</code>（不与设备通信）</td>
+        <td class="muted">纯上位机状态</td>
+      </tr>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/ports</code></td>
+        <td>N/A</td>
+        <td>枚举串口</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>枚举系统串口列表</td>
+        <td class="muted">纯上位机</td>
+      </tr>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/connect</code><br/><code>/api/force_connect</code><br/><code>/api/disconnect</code></td>
+        <td>N/A</td>
+        <td>连接/断开设备</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>打开/关闭串口，维护 <code>device_state</code></td>
+        <td class="muted">与设备协议无关</td>
+      </tr>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/disable_scan</code><br/><code>/api/enable_scan</code><br/><code>/api/scan_status</code></td>
+        <td>N/A</td>
+        <td>扫描线程控制</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>仅上位机内部逻辑</td>
+        <td class="muted">与设备协议无关</td>
+      </tr>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/device_configs</code><br/><code>/api/device_config/&lt;id&gt;</code><br/><code>/api/current_device</code></td>
+        <td>N/A</td>
+        <td>设备配置管理（timeouts/参数等）</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>读写 JSON 配置文件</td>
+        <td class="muted">与设备协议无关</td>
+      </tr>
+      <tr>
+        <td>管理</td>
+        <td><code>/api/device_list</code><br/><code>/api/switch_device</code></td>
+        <td>N/A</td>
+        <td>前端V3设备列表/切换</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>配置层逻辑</td>
+        <td class="muted">与设备协议无关</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-info" class="section">B) 设备识别/信息类（index_v3.html 的 identifyDevice() 参考）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>信息</td>
+        <td><code>/api/device_info</code></td>
+        <td><code>F7</code></td>
+        <td>读取设备信息（48B结构）</td>
+        <td><code>AA EE F7 00 00 00 00 F7 BB FF</code></td>
+        <td><code>cmd_get_device_info()</code></td>
+        <td><code>AA FE F7 30 [48B] XOR BB FF</code>（55字节）</td>
+        <td>找帧头 <code>AA FE F7 30</code>，按小端解析字段（model/app_crc等）</td>
+        <td><span class="risk-ok">低</span>：对齐最完整；依赖元数据(FIRM)与 post_build 填充 size/crc</td>
+      </tr>
+      <tr>
+        <td>信息</td>
+        <td><code>/api/cal_flag</code></td>
+        <td><code>F7</code></td>
+        <td>“校准标志”查询（复用 F7 数据）</td>
+        <td><code>AA EE F7 00 00 00 00 F7 BB FF</code></td>
+        <td><code>cmd_get_device_info()</code></td>
+        <td><code>AA FE F7 30 [48B] XOR BB FF</code></td>
+        <td>找帧头后取 48B，当前实现把 <code>data[0]</code> 当作 <code>cal_flag</code>（写了“假设”）</td>
+        <td><span class="risk-bad">高</span>：字段位置未对齐（需要固件明确 cal_flag 在48B哪个偏移）</td>
+      </tr>
+      <tr>
+        <td>信息</td>
+        <td><code>/api/identify</code></td>
+        <td><code>D9</code></td>
+        <td>识别设备并提取版本（偏文本）</td>
+        <td><code>AA EE D9 01 00 00 00 (xor) BB FF</code>（app.py 传 <code>data=0x01000000</code>）</td>
+        <td><code>view_software()</code></td>
+        <td>旧命令模式：倾向输出文本版本（或仅 log）</td>
+        <td>GBK 文本解析 <code>\d{4,}</code>，失败回退到 F7 的 CRC 缓存</td>
+        <td><span class="risk-warn">中</span>：依赖文本/log；PROTOCOL(4) 禁用 log 时易失败</td>
+      </tr>
+      <tr>
+        <td>信息</td>
+        <td><code>/api/version</code></td>
+        <td><code>D9</code></td>
+        <td>获取固件版本号（与 identify 类似）</td>
+        <td>同上</td>
+        <td><code>view_software()</code></td>
+        <td>同上</td>
+        <td>先文本解析，再从 HEX 提取 ASCII 数字，仍失败使用 F7 CRC 缓存</td>
+        <td><span class="risk-warn">中</span>：同上</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-log" class="section">C) 日志等级/协议模式（B0）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>日志</td>
+        <td><code>/api/reboot</code>（V2兼容名）</td>
+        <td><code>B0</code></td>
+        <td>切换日志等级（并非重启）</td>
+        <td><code>AA EE B0 00 00 00 00 B0 BB FF</code></td>
+        <td><code>cmd_set_log_level()</code></td>
+        <td>
+          level&lt;4：多为文本 <code>LOG=x(...)</code><br/>
+          level=4(PROTOCOL)：<code>AA FE B0 04 00 00 00 B0 BB FF</code>
+        </td>
+        <td>先找帧 <code>AA FE B0 level ...</code>，找不到则正则 <code>LOG=(\d)</code></td>
+        <td><span class="risk-warn">中</span>：可用但会改变全局日志行为，影响其它命令的可解析性</td>
+      </tr>
+      <tr>
+        <td>日志</td>
+        <td><code>/api/set_log_level</code></td>
+        <td><code>B0</code></td>
+        <td>切换/设置日志等级（路由存在）</td>
+        <td class="muted">按 app.py 构建（可能支持指定 level）</td>
+        <td><code>cmd_set_log_level()</code></td>
+        <td class="muted">同上</td>
+        <td class="muted">以 app.py 实现为准</td>
+        <td><span class="risk-warn">中</span>：PROTOCOL(4) 会禁用 log，导致依赖文本解析的命令失效</td>
+      </tr>
+      <tr>
+        <td>重启</td>
+        <td class="muted">（上位机暂无明确重启路由）</td>
+        <td><code>DF</code></td>
+        <td>系统重启（真实 reboot）</td>
+        <td><code>AA EE DF 00 00 00 00 DF BB FF</code></td>
+        <td><code>cmd_reboot()</code></td>
+        <td><code>AA FE DF 00 00 00 00 DF BB FF</code> 后 <code>NVIC_SystemReset()</code></td>
+        <td class="muted">未见路由/解析</td>
+        <td><span class="risk-warn">中</span>：固件明确支持；上位机/UI缺口</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-diag" class="section">D) 诊断类（E6/E7/E8）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>诊断</td>
+        <td><code>/api/selftest</code></td>
+        <td><code>E6</code></td>
+        <td>完整自检，返回错误码</td>
+        <td><code>AA EE E6 00 00 00 00 E6 BB FF</code></td>
+        <td class="muted">CMDS[] 显示有 <code>cmd_diag_full_selftest</code>（本次未在 cmdanalyse.c 中定位到函数体）</td>
+        <td class="muted">app.py 假设：<code>AA FE E6 05 status err3 err2 err1 err0 xor BB FF</code>（12字节）</td>
+        <td>按变长帧解析：找 <code>AA FE E6</code>，读 len=5，再取 status+4字节错误码</td>
+        <td><span class="risk-warn">中</span>：固件函数体未核实；需要对齐“len/xor/字节序”是否一致</td>
+      </tr>
+      <tr>
+        <td>诊断</td>
+        <td><code>/api/read_error</code></td>
+        <td><code>E7</code></td>
+        <td>读取Flash错误码</td>
+        <td><code>AA EE E7 00 00 00 00 E7 BB FF</code></td>
+        <td class="muted">CMDS[] 显示有 <code>cmd_diag_read_flash</code>（函数体未定位）</td>
+        <td class="muted">app.py 假设：<code>AA FE E7 len [data] xor BB FF</code>，data=4字节错误码（大端）</td>
+        <td>按变长帧解析（frame_end = i + 4 + len + 1 + 2）并校验尾部</td>
+        <td><span class="risk-warn">中</span>：需核实固件真实回包（是否大端/len/是否有xor）</td>
+      </tr>
+      <tr>
+        <td>诊断</td>
+        <td><code>/api/clear_error</code></td>
+        <td><code>E8</code></td>
+        <td>清除错误码</td>
+        <td><code>AA EE E8 00 00 00 00 E8 BB FF</code></td>
+        <td class="muted">CMDS[] 显示有 <code>cmd_diag_clear_error</code>（函数体未定位）</td>
+        <td class="muted">app.py 未强解析帧，只要有返回就认为成功</td>
+        <td>返回 JSON success=true 并更新 UI</td>
+        <td><span class="risk-warn">中</span>：响应校验弱；若设备回的是别的残留数据可能误判</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-cal" class="section">E) 校准流程（F0/F1/F2/F3/F6）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>校准</td>
+        <td><code>/api/laser_on</code><br/><code>/api/cal_open_laser</code></td>
+        <td><code>F0</code></td>
+        <td>开激光</td>
+        <td><code>AA EE F0 00 00 00 00 F0 BB FF</code></td>
+        <td><code>open_ld_debug()</code></td>
+        <td><code>AA FE F0 00 00 00 00 F0 BB FF</code></td>
+        <td class="muted">大多只要收到响应即认为成功（未强校验）</td>
+        <td><span class="risk-warn">中</span>：校验弱</td>
+      </tr>
+      <tr>
+        <td>校准</td>
+        <td><code>/api/laser_off</code><br/><code>/api/cal_close_laser</code></td>
+        <td><code>F6</code></td>
+        <td>关激光</td>
+        <td><code>AA EE F6 00 00 00 00 F6 BB FF</code></td>
+        <td><code>cmd_close_laser()</code></td>
+        <td><code>AA FE F6 01 error xor BB FF</code>（8字节）</td>
+        <td class="muted">未解析 error，只要有返回就认为成功</td>
+        <td><span class="risk-warn">中</span>：错误码未被消费</td>
+      </tr>
+      <tr>
+        <td>校准</td>
+        <td><code>/api/cal_pos</code></td>
+        <td><code>F1/F2/F3</code></td>
+        <td>校准点（带 distance 参数）</td>
+        <td>
+          app.py 手工构建：<code>AA EE Fx D0 D1 D2 D3 XOR BB FF</code><br/>
+          <span class="muted">distance 为 32-bit 大端（D0最高位）</span>
+        </td>
+        <td><code>cal_pos1()</code>/<code>cal_pos2()</code>/<code>cal_pos3()</code></td>
+        <td class="muted">app.py 假设响应：<code>AA FE Fx error ... BB FF</code>，error 在第4字节</td>
+        <td>扫描响应流，找 <code>AA FE Fx</code>，取 <code>response[i+3]</code> 作为 error</td>
+        <td><span class="risk-warn">中</span>：需要进一步核实固件 F1/F2/F3 实际回包字节布局</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-inner" class="section">F) 内光路调试（F4/F5 + 实时帧 + E9）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>内光路</td>
+        <td><code>/api/inner_adjust_start</code></td>
+        <td><code>F4</code></td>
+        <td>启动内光路调试流程</td>
+        <td><code>AA EE F4 00 00 00 00 F4 BB FF</code></td>
+        <td class="muted">固件注释显示 F4/F5 实现移至 <code>user/singal_process</code>（未在本次摘要中展开）</td>
+        <td class="muted">app.py 期望短响应：<code>AA EE F4 status BB FF</code></td>
+        <td>按 6 字节短帧解析 status</td>
+        <td><span class="risk-warn">中</span>：短帧解析依赖固件严格输出该格式</td>
+      </tr>
+      <tr>
+        <td>内光路</td>
+        <td><code>/api/inner_adjust_stop</code></td>
+        <td><code>F5</code></td>
+        <td>停止内光路调试（不等待响应）</td>
+        <td><code>AA EE F5 00 00 00 00 F5 BB FF</code></td>
+        <td class="muted">同上</td>
+        <td class="muted">可能有日志/短帧/无帧</td>
+        <td>发送后 sleep，读取可能的响应并返回</td>
+        <td><span class="risk-warn">中</span>：停止命令依赖固件阻塞循环中轮询串口</td>
+      </tr>
+      <tr>
+        <td>内光路</td>
+        <td><code>/api/inner_adjust_status</code>（GET轮询）</td>
+        <td>（被动接收）</td>
+        <td>轮询实时状态（解析实时帧/结束帧/文本兜底）</td>
+        <td>N/A</td>
+        <td class="muted">同上（F4实时帧由固件持续推送）</td>
+        <td>
+          实时帧（app.py 约定）：<code>AA FE F4 10 [16B] XOR BB FF</code>（23字节）<br/>
+          结束帧：<code>AA EE F4 status BB FF</code>（6字节）
+        </td>
+        <td>优先解析实时帧；也识别结束帧；若无帧则尝试从文本日志正则解析 ADC/APD</td>
+        <td><span class="risk-bad">高</span>：若切到 PROTOCOL 禁用 log，文本兜底失效，必须保证实时帧完全一致</td>
+      </tr>
+      <tr>
+        <td>内光路</td>
+        <td><code>/api/inner_diff_check</code></td>
+        <td><code>E9</code></td>
+        <td>内光路相位差检测</td>
+        <td><code>AA EE E9 00 00 00 00 E9 BB FF</code></td>
+        <td><code>cmd_inner_diff_check()</code></td>
+        <td class="muted">固件注释：<code>AA FE E9 status diff_h diff_l 00 XOR BB FF</code></td>
+        <td>按固定 10B 帧头尾寻找，解析 status + 有符号16位 diff/10</td>
+        <td><span class="risk-ok">低</span>：有明确帧结构与解析</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-meas" class="section">G) 测距（FB）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>测距</td>
+        <td><code>/api/measure</code></td>
+        <td><code>FB</code></td>
+        <td>单次测距</td>
+        <td><code>AA EE FB 00 00 00 00 FB BB FF</code></td>
+        <td><code>distance()</code></td>
+        <td>
+          固件实际：<code>AA FE FB status D3 D2 D1 D0 BB FF</code>（10B，无XOR字段）
+        </td>
+        <td>兼容 10B（无XOR）与 11B（带XOR）两种帧，按大端解析距离</td>
+        <td><span class="risk-ok">低</span>：端到端最稳</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-mode" class="section">H) 模式控制（03）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>模式</td>
+        <td><code>/api/switch_mode</code></td>
+        <td><code>03</code></td>
+        <td>切换调试/测量模式</td>
+        <td><code>AA EE 03 00 00 00 00 03 BB FF</code></td>
+        <td><code>debug_mode_switch()</code></td>
+        <td>固件实际：<code>AA EE 03 01 BB FF</code>（6字节短帧，无XOR）</td>
+        <td>
+          <code>parse_mode_response()</code>：优先从文本找“调试模式/测量模式”，其次尝试 10B 帧格式解析
+        </td>
+        <td><span class="risk-bad">高</span>：固件返回 6B 短帧，上位机的“10B帧匹配”可能匹配不到；一旦禁用 log（PROTOCOL）更容易判不出模式</td>
+      </tr>
+      <tr>
+        <td>模式</td>
+        <td><code>/api/get_mode</code></td>
+        <td>N/A</td>
+        <td>读取上位机缓存的 mode</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>直接返回 <code>device_state['in_debug_mode']</code></td>
+        <td class="muted">非设备命令</td>
+      </tr>
+      <tr>
+        <td>模式</td>
+        <td><code>/api/enter_measure</code><br/><code>/api/enter_debug</code></td>
+        <td><code>03</code></td>
+        <td>确保切到目标模式（多次尝试）</td>
+        <td>内部循环调用 <code>send_and_receive(0x03)</code></td>
+        <td><code>debug_mode_switch()</code></td>
+        <td>同上</td>
+        <td>依赖 <code>ensure_mode()</code> + <code>parse_mode_response()</code></td>
+        <td><span class="risk-bad">高</span>：同 switch_mode 的解析风险</td>
+      </tr>
+      <tr>
+        <td>模式</td>
+        <td><code>/api/detect_mode</code></td>
+        <td>N/A</td>
+        <td>返回当前缓存 mode</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>不发 03，仅返回缓存</td>
+        <td class="muted">非设备命令</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-repair" class="section">I) 维修调试（AC/A3/A4/A5）</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>维修</td>
+        <td><code>/api/check_apd</code></td>
+        <td><code>AC</code></td>
+        <td>查APD电压（要求测量模式）</td>
+        <td><code>AA EE AC 00 00 00 00 AC BB FF</code></td>
+        <td><code>find_apd()</code></td>
+        <td class="muted">固件函数体（已定位）当前主要是调整/输出，是否有稳定协议帧需进一步核实</td>
+        <td>依赖文本解析：GBK decode 后正则提取 <code>apd|adp|tempapd (\d+)</code></td>
+        <td><span class="risk-bad">高</span>：强依赖 log 文本；PROTOCOL(4) 禁用 log 会导致解析失败</td>
+      </tr>
+      <tr>
+        <td>维修</td>
+        <td><code>/api/get_wave</code></td>
+        <td><code>A3</code></td>
+        <td>获取波形（要求调试模式）</td>
+        <td><code>AA EE A3 00 00 00 00 A3 BB FF</code></td>
+        <td><code>wave4get()</code></td>
+        <td class="muted">固件函数体（已定位）可能以文本形式输出波形（与 app.py 的文本解析假设一致）</td>
+        <td>依赖文本解析：找“回波信号”或“sig”，提取 0-4096 的数字点</td>
+        <td><span class="risk-bad">高</span>：强依赖 log 文本；PROTOCOL(4) 会导致波形解析拿不到数据</td>
+      </tr>
+      <tr>
+        <td>维修</td>
+        <td><code>/api/add_voltage</code></td>
+        <td><code>A4</code></td>
+        <td>APD电压+（要求调试模式）</td>
+        <td><code>AA EE A4 00 00 00 00 A4 BB FF</code></td>
+        <td><code>apd_add()</code></td>
+        <td class="muted">固件函数体显示主要 hv_apd_adjust + log 输出电压</td>
+        <td>文本正则解析“电压”为多少（<code>电压[为\s]*(\d+)</code>）</td>
+        <td><span class="risk-bad">高</span>：依赖文本；PROTOCOL(4) 下可能无法获得 voltage 值（但命令可能执行成功）</td>
+      </tr>
+      <tr>
+        <td>维修</td>
+        <td><code>/api/sub_voltage</code></td>
+        <td><code>A5</code></td>
+        <td>APD电压-（要求调试模式）</td>
+        <td><code>AA EE A5 00 00 00 00 A5 BB FF</code></td>
+        <td><code>apd_cut()</code></td>
+        <td class="muted">同上（log 输出电压）</td>
+        <td>同上：文本正则提取电压</td>
+        <td><span class="risk-bad">高</span>：同上</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div id="sec-generic" class="section">J) 通用/高级命令通道</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-cat">分类</th>
+        <th class="col-api">API</th>
+        <th class="col-cmd">命令码</th>
+        <th class="col-purpose">用途</th>
+        <th class="col-tx">发送帧（上位机）</th>
+        <th class="col-fw">固件 handler</th>
+        <th class="col-rx">固件响应（实际/约定）</th>
+        <th class="col-parse">上位机解析（app.py）</th>
+        <th class="col-notes">备注/风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>通用</td>
+        <td><code>/api/send_cmd</code></td>
+        <td>动态</td>
+        <td>按字符串命令发送（"F0"/"A3"/"E6"等），可带参数</td>
+        <td class="muted">内部有 “NO_RESPONSE_CMDS” 列表：AC/A3/AD/AE 等只发不等</td>
+        <td class="muted">取决于 cmd</td>
+        <td class="muted">取决于 cmd；无响应命令会读取可能的 log 输出</td>
+        <td>普通命令走 <code>send_and_receive</code>；无响应命令只发送并读一次缓冲</td>
+        <td><span class="risk-warn">中</span>：工具性接口，容易受到“残留串口数据/日志等级”影响</td>
+      </tr>
+      <tr>
+        <td>通用</td>
+        <td><code>/api/send_hex</code></td>
+        <td>动态</td>
+        <td>发送自定义 HEX 字节流</td>
+        <td>按请求体提供的 HEX 直接写串口</td>
+        <td class="muted">取决于内容</td>
+        <td class="muted">取决于内容</td>
+        <td>读取一段时间后返回 HEX + 文本(GBK) 预览</td>
+        <td><span class="risk-warn">中</span>：用于抓包/临时调试最有用</td>
+      </tr>
+      <tr>
+        <td>流程</td>
+        <td><code>/api/auto_diagnose</code></td>
+        <td>组合</td>
+        <td>自动诊断流程：ensure_mode(measure)+AC、ensure_mode(debug)+A3、最后切回测量</td>
+        <td>内部调用：<code>03/AC/A3</code></td>
+        <td class="muted">见对应命令</td>
+        <td class="muted">见对应命令</td>
+        <td>强依赖模式解析+文本波形/APD解析</td>
+        <td><span class="risk-bad">高</span>：受 03 解析短板 + PROTOCOL(4) 禁用 log 的双重影响</td>
+      </tr>
+      <tr>
+        <td>停止</td>
+        <td><code>/api/stop</code></td>
+        <td class="muted">（代码当前写的是 AC）</td>
+        <td>注释写“停止/关激光”，但实现是后台线程发送 <code>CMD_FIND_APD(AC)</code></td>
+        <td>后台发 <code>AA EE AC ...</code></td>
+        <td><code>find_apd()</code></td>
+        <td class="muted">不确定是否有任何“停止”效果（需重新确认该实现意图）</td>
+        <td>不等待响应</td>
+        <td><span class="risk-bad">高</span>：实现与注释语义不一致，可能是历史遗留</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+
+  <div class="small muted">
+    备注：本文件为静态分析产物，来源于当前工程代码快照。若你后续修改固件/上位机协议，建议同步更新本表。
+  </div>
+</body>
+</html>

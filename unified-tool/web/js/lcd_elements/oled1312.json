@@ -1,0 +1,555 @@
+{
+  "device": "oled1312",
+  "name": "OLED1312 圆屏 (1.31\" 187段)",
+  "version": "1.1",
+  "bufferSize": 48,
+  "description": "图案型圆屏：48字节显存，地址0..383；14个数码位(整体)+55个图标=69元素/187段",
+  "elements": {
+    "digits": {
+      "D1": {
+        "description": "数码位1 · 7段(ABCDEFG) · 地址51-57",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D2": {
+        "description": "数码位2 · 7段(ABCDEFG) · 地址58-65",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D3": {
+        "description": "数码位3 · 7段(ABCDEFG) · 地址66-72",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D4": {
+        "description": "数码位4 · 7段(ABCDEFG) · 地址73-79",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D5": {
+        "description": "数码位5 · 7段(ABCDEFG) · 地址162-175",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D6": {
+        "description": "数码位6 · 7段(ABCDEFG) · 地址87-100",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D7": {
+        "description": "数码位7 · 7段(ABCDEFG) · 地址101-114",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D8": {
+        "description": "数码位8 · 7段(ABCDEFG) · 地址115-128",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D9": {
+        "description": "数码位9 · 7段(ABCDEFG) · 地址28-35",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D10": {
+        "description": "数码位10 · 7段(ABCDEFG) · 地址24-39",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ]
+      },
+      "D11": {
+        "description": "数码位11 · 11段(ABCDEFGHIJK) · 地址0-10",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K"
+        ]
+      },
+      "D12": {
+        "description": "数码位12 · 11段(ABCDEFGHIJK) · 地址11-21",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K"
+        ]
+      },
+      "D13": {
+        "description": "数码位13 · 11段(ABCDEFGHIJK) · 地址336-346",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K"
+        ]
+      },
+      "D14": {
+        "description": "数码位14 · 11段(ABCDEFGHIJK) · 地址347-357",
+        "segments": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K"
+        ]
+      }
+    },
+    "icons": {
+      "P1": {
+        "description": "图标P1 · 1段 · 地址60-60",
+        "segments": [
+          "P1"
+        ]
+      },
+      "P2": {
+        "description": "图标P2 · 1段 · 地址86-86",
+        "segments": [
+          "P2"
+        ]
+      },
+      "Q1": {
+        "description": "图标Q1 · 1段 · 地址313-314",
+        "segments": [
+          "Q1"
+        ]
+      },
+      "Q2": {
+        "description": "图标Q2 · 1段 · 地址310-312",
+        "segments": [
+          "Q2"
+        ]
+      },
+      "Q3": {
+        "description": "图标Q3 · 1段 · 地址309-309",
+        "segments": [
+          "Q3"
+        ]
+      },
+      "Q4": {
+        "description": "图标Q4 · 1段 · 地址283-284",
+        "segments": [
+          "Q4"
+        ]
+      },
+      "Q5": {
+        "description": "图标Q5 · 1段 · 地址272-272",
+        "segments": [
+          "Q5"
+        ]
+      },
+      "Q6": {
+        "description": "图标Q6 · 1段 · 地址267-271",
+        "segments": [
+          "Q6"
+        ]
+      },
+      "Q7": {
+        "description": "图标Q7 · 1段 · 地址358-360",
+        "segments": [
+          "Q7"
+        ]
+      },
+      "Q8": {
+        "description": "图标Q8 · 1段 · 地址31-31",
+        "segments": [
+          "Q8"
+        ]
+      },
+      "Q9": {
+        "description": "图标Q9 · 1段 · 地址36-36",
+        "segments": [
+          "Q9"
+        ]
+      },
+      "Q10": {
+        "description": "图标Q10 · 1段 · 地址23-23",
+        "segments": [
+          "Q10"
+        ]
+      },
+      "Q11": {
+        "description": "图标Q11 · 1段 · 地址22-22",
+        "segments": [
+          "Q11"
+        ]
+      },
+      "Q12": {
+        "description": "图标Q12 · 1段 · 地址40-40",
+        "segments": [
+          "Q12"
+        ]
+      },
+      "Q13": {
+        "description": "图标Q13 · 1段 · 地址280-282",
+        "segments": [
+          "Q13"
+        ]
+      },
+      "S1": {
+        "description": "图标S1 · 3段 · 地址48-50",
+        "segments": [
+          "S1-1",
+          "S1-2",
+          "S1-3"
+        ]
+      },
+      "S2": {
+        "description": "图标S2 · 3段 · 地址83-85",
+        "segments": [
+          "S2-1",
+          "S2-2",
+          "S2-3"
+        ]
+      },
+      "S3": {
+        "description": "图标S3 · 3段 · 地址191-193",
+        "segments": [
+          "S3-1",
+          "S3-2",
+          "S3-3"
+        ]
+      },
+      "S4": {
+        "description": "图标S4 · 3段 · 地址273-275",
+        "segments": [
+          "S4-3",
+          "S4-2",
+          "S4-1"
+        ]
+      },
+      "S5": {
+        "description": "图标S5 · 3段 · 地址306-308",
+        "segments": [
+          "S5-1",
+          "S5-2",
+          "S5-3"
+        ]
+      },
+      "S6": {
+        "description": "图标S6 · 3段 · 地址319-321",
+        "segments": [
+          "S6-3",
+          "S6-2",
+          "S6-1"
+        ]
+      },
+      "S7": {
+        "description": "图标S7 · 3段 · 地址381-383",
+        "segments": [
+          "S7-3",
+          "S7-2",
+          "S7-1"
+        ]
+      },
+      "S8": {
+        "description": "图标S8 · 3段 · 地址41-43",
+        "segments": [
+          "S8-1",
+          "S8-2",
+          "S8-3"
+        ]
+      },
+      "S9": {
+        "description": "图标S9 · 1段 · 地址46-47",
+        "segments": [
+          "S9"
+        ]
+      },
+      "S10": {
+        "description": "图标S10 · 1段 · 地址44-45",
+        "segments": [
+          "S10"
+        ]
+      },
+      "S11": {
+        "description": "图标S11 · 1段 · 地址80-82",
+        "segments": [
+          "S11"
+        ]
+      },
+      "S12": {
+        "description": "图标S12 · 1段 · 地址176-183",
+        "segments": [
+          "S12"
+        ]
+      },
+      "S13": {
+        "description": "图标S13 · 1段 · 地址184-190",
+        "segments": [
+          "S13"
+        ]
+      },
+      "S14": {
+        "description": "图标S14 · 1段 · 地址129-135",
+        "segments": [
+          "S14"
+        ]
+      },
+      "S15": {
+        "description": "图标S15 · 1段 · 地址136-142",
+        "segments": [
+          "S15"
+        ]
+      },
+      "S16": {
+        "description": "图标S16 · 1段 · 地址143-149",
+        "segments": [
+          "S16"
+        ]
+      },
+      "S17": {
+        "description": "图标S17 · 1段 · 地址156-157",
+        "segments": [
+          "S17"
+        ]
+      },
+      "S18": {
+        "description": "图标S18 · 1段 · 地址160-161",
+        "segments": [
+          "S18"
+        ]
+      },
+      "S19": {
+        "description": "图标S19 · 1段 · 地址158-159",
+        "segments": [
+          "S19"
+        ]
+      },
+      "S20": {
+        "description": "图标S20 · 1段 · 地址150-155",
+        "segments": [
+          "S20"
+        ]
+      },
+      "S21": {
+        "description": "图标S21 · 1段 · 地址371-380",
+        "segments": [
+          "S21"
+        ]
+      },
+      "S22": {
+        "description": "图标S22 · 2段 · 地址361-370",
+        "segments": [
+          "S22",
+          "S22-2"
+        ]
+      },
+      "S23": {
+        "description": "图标S23 · 1段 · 地址332-335",
+        "segments": [
+          "S23"
+        ]
+      },
+      "S24": {
+        "description": "图标S24 · 2段 · 地址322-331",
+        "segments": [
+          "S24",
+          "S24-2"
+        ]
+      },
+      "S25": {
+        "description": "图标S25 · 1段 · 地址253-257",
+        "segments": [
+          "S25"
+        ]
+      },
+      "S26": {
+        "description": "图标S26 · 1段 · 地址233-252",
+        "segments": [
+          "S26"
+        ]
+      },
+      "S27": {
+        "description": "图标S27 · 1段 · 地址201-203",
+        "segments": [
+          "S27"
+        ]
+      },
+      "S28": {
+        "description": "图标S28 · 1段 · 地址221-229",
+        "segments": [
+          "S28"
+        ]
+      },
+      "S29": {
+        "description": "图标S29 · 1段 · 地址230-232",
+        "segments": [
+          "S29"
+        ]
+      },
+      "S30": {
+        "description": "图标S30 · 1段 · 地址258-266",
+        "segments": [
+          "S30"
+        ]
+      },
+      "S31": {
+        "description": "图标S31 · 1段 · 地址194-194",
+        "segments": [
+          "S31"
+        ]
+      },
+      "S32": {
+        "description": "图标S32 · 1段 · 地址195-200",
+        "segments": [
+          "S32"
+        ]
+      },
+      "S33": {
+        "description": "图标S33 · 1段 · 地址215-220",
+        "segments": [
+          "S33"
+        ]
+      },
+      "S34": {
+        "description": "图标S34 · 1段 · 地址209-214",
+        "segments": [
+          "S34"
+        ]
+      },
+      "S35": {
+        "description": "图标S35 · 1段 · 地址204-208",
+        "segments": [
+          "S35"
+        ]
+      },
+      "S36": {
+        "description": "图标S36 · 1段 · 地址302-305",
+        "segments": [
+          "S36"
+        ]
+      },
+      "S37": {
+        "description": "图标S37 · 1段 · 地址315-318",
+        "segments": [
+          "S37"
+        ]
+      },
+      "S38": {
+        "description": "图标S38 · 1段 · 地址285-289",
+        "segments": [
+          "S38"
+        ]
+      },
+      "S39": {
+        "description": "图标S39 · 1段 · 地址276-279",
+        "segments": [
+          "S39"
+        ]
+      },
+      "S40": {
+        "description": "图标S40 · 1段 · 地址290-301",
+        "segments": [
+          "S40"
+        ]
+      }
+    }
+  },
+  "unitCodes": {},
+  "comBitMapping": {
+    "SA": 0,
+    "SB": 1,
+    "SC": 2
+  },
+  "bitOrder": {
+    "byte": "address//8",
+    "bit": "address%8 (LSB first)"
+  }
+}

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OLED1312 双仿真并行对照 · 上位推演 vs 串口固件</title>
+<style>
+  :root { --ok:#2ecc71; --bad:#e74c3c; --dim:#8a8f98; }
+  body { background:#101418; color:#d8dee6; font:14px/1.5 "Consolas","Microsoft YaHei",monospace; margin:0; padding:14px; }
+  h1 { font-size:18px; margin:0 0 10px; }
+  h1 small { color:var(--dim); font-size:12px; font-weight:normal; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  button { background:#1d2733; color:#d8dee6; border:1px solid #33414f; border-radius:6px; padding:5px 14px; cursor:pointer; font:inherit; }
+  button:hover { background:#28405c; }
+  button.primary { background:#155e75; border-color:#0e7490; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#555; display:inline-block; }
+  .dot.on { background:var(--ok); }
+  .screens { display:flex; gap:16px; align-items:flex-start; }
+  .cell { text-align:center; }
+  .cell canvas { background:#000; border:1px solid #2a333d; border-radius:4px; display:block; margin:0 auto 4px; }
+  .cell .tag { color:var(--dim); font-size:12px; }
+  .same { color:var(--ok); } .diff { color:var(--bad); font-weight:bold; }
+  table { border-collapse:collapse; width:100%; margin-top:10px; }
+  th,td { border:1px solid #2a333d; padding:3px 8px; text-align:left; white-space:nowrap; }
+  th { background:#18212b; color:#9fb3c8; position:sticky; top:0; }
+  tr.bad { background:rgba(231,76,60,.12); }
+  td.c { text-align:center; }
+  .params { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  .params label { background:#18212b; border:1px solid #2a333d; border-radius:6px; padding:2px 8px; }
+  .params input { width:52px; background:#0d1117; color:#d8dee6; border:1px solid #33414f; border-radius:4px; text-align:center; }
+  #log { height:110px; overflow:auto; background:#0d1117; border:1px solid #2a333d; border-radius:4px; padding:6px; margin-top:10px; font-size:12px; color:#9aa7b4; }
+  .st { font-size:12px; color:var(--dim); }
+</style>
+</head>
+<style>.sep{color:#8a94a6;margin:0 2px}</style>
+<body>
+<h1>双仿真并行对照 <small id="conn">左=上位仿真（前端推演） 右=固件仿真（串口真值）</small></h1>
+
+<div class="bar">
+  <span class="dot" id="dot"></span><span class="st" id="brstatus">桥未连接</span>
+  <span class="st" id="brpage">固件页:- 阶段:-</span>
+  <button id="btnShot">SHOT 短</button>
+  <button id="btnShotLong">SHOT 长</button>
+  <button id="btnUp">抬起</button>
+  <button id="btnMode">MODE 短</button>
+  <button id="btnModeLong">MODE 长</button>
+  <button id="btnDip">DIP 短</button>
+  <button id="btnDipLong">DIP 长</button>
+  <span class="sep">|</span>
+  <button id="btnShotHold" title="按住 SHOT（组合键前置）">按住SHOT</button>
+  <button id="btnCalCombo" title="自动发：SHOT 按住 + MODE 短按 3 次">校准组合键</button>
+  <button id="btnCalOut">退校准</button>
+  <span class="sep">|</span>
+  <button id="btnAllOn" title="384 段全亮，对照实物屏">全显</button>
+  <button id="btnAllOff">恢复</button>
+  <span class="sep">|</span>
+  <input id="ydIn" type="number" step="0.1" value="165" title="自定义距离（码）" style="width:78px">
+  <span class="st">码</span>
+  <button id="btnYd">按此距离测</button>
+  <span style="flex:1"></span>
+  <button id="btnPull" class="primary">板子→页面 同步</button>
+  <button id="btnPush">页面→板子 同步</button>
+</div>
+
+<div class="params" id="params"></div>
+
+<div class="params" id="twopts">
+  <label>俯仰°<input id="pitIn" type="number" step="0.1" value="5"></label>
+  <span class="sep">|</span>
+  <label>A 距m<input id="d1In" type="number" step="0.1" value="150"></label>
+  <label>A 俯°<input id="p1In" type="number" step="0.1" value="5"></label>
+  <label>A 偏°<input id="y1In" type="number" step="0.1" value="0"></label>
+  <label>B 距m<input id="d2In" type="number" step="0.1" value="160"></label>
+  <label>B 俯°<input id="p2In" type="number" step="0.1" value="6"></label>
+  <label>B 偏°<input id="y2In" type="number" step="0.1" value="3"></label>
+  <button id="btnTwo">两点一次出结果</button>
+</div>
+
+<div class="screens">
+  <div class="cell"><canvas id="cvL" width="288" height="288"></canvas><div class="tag">上位仿真（前端推演）<span id="lpage"></span></div></div>
+  <div class="cell"><canvas id="cvR" width="288" height="288"></canvas><div class="tag">固件仿真（串口真值）</div></div>
+</div>
+
+<table id="cmp">
+  <thead><tr><th>组件</th><th>上位(亮/档/文本)</th><th>固件(亮/档/文本)</th><th>一致</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<div id="log"></div>
+
+<script src="/js/lcd_engine.js?v=20261023"></script>
+<script src="/js/lcd_sim_runtime.js?v=20261023"></script>
+<script>
+'use strict';
+const QS = new URLSearchParams(location.search);
+const BRIDGE = (QS.get('bridge') || 'http://127.0.0.1:18990').replace(/\/$/, '');
+const cvL = document.getElementById('cvL').getContext('2d');
+const cvR = document.getElementById('cvR').getContext('2d');
+const SIZE = 288, SRC = 2400;
+let segRuns = [], imgW = SRC, R = null;
+
+function log(s) {
+  const el = document.getElementById('log');
+  el.textContent = ('· ' + s + '\n' + el.textContent).slice(0, 4000);
+}
+
+/* ---------- 段几何（两屏共用同一套 RLE） ---------- */
+async function loadGeom() {
+  const j = await (await fetch('/data/devices/oled1312/lcd/project.json?t=' + Date.now())).json();
+  imgW = j.imageWidth || SRC;
+  (j.elements || []).forEach(el => {
+    (el.segments || []).forEach(s => { if (s && s.seg !== undefined) segRuns[s.seg] = (s.pixelMask && s.pixelMask.runs) || []; });
+  });
+}
+
+function paint(ctx, hexOrBytes) {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
+  let bytes;
+  if (Array.isArray(hexOrBytes) || hexOrBytes instanceof Uint8Array) bytes = Uint8Array.from(hexOrBytes);
+  else {
+    if (!hexOrBytes) return;
+    bytes = new Uint8Array(hexOrBytes.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hexOrBytes.substr(i * 2, 2), 16);
+  }
+  ctx.fillStyle = '#00ff88';
+  for (let seg = 0; seg < 384; seg++) {
+    if (!(bytes[seg >> 3] & (1 << (seg & 7)))) continue;
+    const runs = segRuns[seg]; if (!runs || !runs.length) continue;
+    for (let i = 0; i + 1 < runs.length; i += 2) {
+      const start = runs[i], len = runs[i + 1];
+      const y0 = Math.floor(start / imgW), x = start % imgW;
+      const lines = Math.ceil((x + len) / imgW);
+      for (let ly = 0; ly < lines; ly++) {
+        const from = ly === 0 ? x : 0;
+        const to = Math.min(imgW, (ly === 0 ? x + len : len - (imgW - x) - (ly - 1) * imgW));
+        const w = Math.max(0, to - from);
+        if (w > 0) ctx.fillRect(from * K(), (y0 + ly) * K(), Math.max(1, w * K()), Math.max(1, K()));
+      }
+    }
+  }
+}
+const K = () => SIZE / imgW;
+
+/* ---------- 参数条 ---------- */
+const PNAMES = ['club_model','mode','ai_on','brightness','unit_yd','h_on','dip','battery','bt_on','menu_idx'];
+function buildParams(vals) {
+  const box = document.getElementById('params'); box.innerHTML = '';
+  PNAMES.forEach(n => {
+    const lb = document.createElement('label');
+    lb.innerHTML = n + ' <input data-p="' + n + '" value="' + (vals && vals[n] !== undefined ? vals[n] : 0) + '">';
+    box.appendChild(lb);
+  });
+}
+function readParams() {
+  const o = {};
+  document.querySelectorAll('#params input').forEach(i => { o[i.dataset.p] = parseInt(i.value, 10) || 0; });
+  return o;
+}
+
+/* ---------- 前端 runtime 初始化 ---------- */
+async function initRuntime() {
+  R = window.LCDSimRuntime;
+  await R.load('oled1312');
+  R.state.params = { club_model:0, mode:0, ai_on:0, brightness:1, unit_yd:0, h_on:0, dip:0, battery:3, bt_on:0, menu_idx:0 };
+  R.enterPage('CLIENT_2PT');
+  buildParams(R.state.params);
+}
+
+/* ---------- 桥轮询 + 对照 ---------- */
+let feSnap = null;
+async function tick() {
+  /* 左屏：推演帧 */
+  if (R) {
+    try { paint(cvL, R.buildFrame()); document.getElementById('lpage').textContent = ' ' + (R.state.page && R.state.page.id); }
+    catch (e) { log('左屏渲染失败: ' + e.message); }
+  }
+  /* 右侧：桥 */
+  let st = null;
+  try {
+    st = await (await fetch(BRIDGE + '/api/state', { cache: 'no-store' })).json();
+    document.getElementById('dot').className = 'dot' + (st.online ? ' on' : '');
+    document.getElementById('brstatus').textContent = st.online ? '串口已连接' : '串口未连接';
+    document.getElementById('brpage').textContent = '固件页:' + (st.page || '-') + ' 阶段:' + st.phase;
+    paint(cvR, st.fb);
+  } catch (e) {
+    document.getElementById('dot').className = 'dot';
+    document.getElementById('brstatus').textContent = '桥未启动：python tools/oled_sim_bridge.py --port COM10 --http 18990';
+  }
+  /* 自动跟随：板子为主 —— 参数/页面/阶段一律以板子为准，前端只是镜像推演。
+   * 这样按一次键两边同时变，不会出现"一个在设置页、一个在测距页"的错位对比 */
+  if (st && R && AUTO) {
+    try { autoFollow(st); } catch (e) { log('自动跟随失败: ' + e.message); }
+  }
+  syncClubSlots();
+  if (st && R && R.state.page) {
+    const fp = st.page;
+    const lp = R.state.page.id;
+    const hint = (fp && fp !== lp) ? ('页不同步：前端=' + lp + ' 固件=' + fp + '（点「板子→页面 同步」对齐）') : '';
+    if (hint !== tick._lastHint) { tick._lastHint = hint; if (hint) log(hint); }
+  }
+  compare(st);
+}
+
+/* ---------- 逐组件对照 ---------- */
+function feOn(n) {
+  if (!R || !R.state.slots[n]) return null;
+  const s = R.state.slots[n];
+  const c = R.comps[n] || {};
+  let tx = s.text || '';
+  if (c.digits && c.digits.length) tx = tx.slice(0, c.digits.length);   /* 与固件 line_set 截断口径一致 */
+  return { on: (s.show !== undefined) ? !!s.show : (s.state > 0), state: s.state | 0, sel: (s.sel !== undefined ? s.sel | 0 : ''), text: tx };
+}
+function fwOn(st, n) {
+  if (!st || !st.slots || !st.slots[n]) return null;
+  const s = st.slots[n];
+  return { on: s.state > 0, state: s.state | 0, sel: (s.sel !== undefined ? s.sel | 0 : ''), text: s.text || '' };
+}
+function fmt(x) { return x ? (x.on ? '亮' : '灭') + '/' + x.sel + '/' + (x.text || '') : '—'; }
+function compKind(n) {
+  const c = R && R.comps[n];
+  if (!c) return 'icon';
+  if (c.type === 'Group' || c.arrow) return 'group';
+  if (c.options && c.options.length) return 'selector';
+  if (c.digits && c.digits.length) return 'line';
+  return 'icon';
+}
+function sameFE(n, a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  if (a.on !== b.on) return false;
+  if (!a.on) return true;                    /* 都灭：只比亮灭 */
+  const k = compKind(n);
+  if (k === 'icon') return true;             /* 图标：亮灭即可 */
+  if (k === 'line') return (a.text || '') === (b.text || '');   /* 段码行：只比文本 */
+  return a.sel === b.sel && (a.text || '') === (b.text || '');
+}
+let AUTO = true;      /* 自动跟随板子 */
+
+/* 板子为主：把板子的参数/页面/阶段抄到前端，前端立刻按同一输入重画 */
+function autoFollow(st) {
+  const p = st.params || {};
+  let dirty = false;
+  for (const k in p) {
+    if (R.state.params[k] !== p[k]) { R.state.params[k] = p[k]; dirty = true; }
+  }
+  const bp = st.page, bph = st.phase | 0;
+  const lp = R.state.page && R.state.page.id;
+  if (bp && bp !== lp) {
+    R.enterPage(bp);
+    /* 设置页 enterPage 会把 menu_idx 归零，板子在哪一项就跟到哪一项 */
+    if (p.menu_idx !== undefined) R.state.params.menu_idx = p.menu_idx | 0;
+    R.state.phase = bph;
+    if (R._applyPhase) R._applyPhase(R.state.page);
+    if (R.applyParams) R.applyParams();
+    buildParams(R.state.params);
+    return;
+  }
+  if (bph !== (R.state.phase | 0)) {
+    R.state.phase = bph;
+    if (R._applyPhase) R._applyPhase(R.state.page);
+    if (R.applyParams) R.applyParams();
+    return;
+  }
+  if (dirty) {
+    if (R.applyParams) R.applyParams();
+    buildParams(R.state.params);
+  }
+}
+
+/* club 组合：前端把「子行/箭头」算在段集里，槽位是空的 —— 先同步进槽再比，否则假不一致 */
+function syncClubSlots() {
+  try {
+    const E = R._syncEngine();
+    const g = R.comps.club, s = R.state.slots.club;
+    if (!E || !g || !s) return;
+    /* 组合灭时，子行和箭头的槽也要跟着灭，否则会留着上一档的残影 */
+    if (!(s.state > 0)) {
+      (g.rows || []).forEach(rw => {
+        const d = R.state.slots[rw.ref] || (R.state.slots[rw.ref] = {});
+        d.state = 0; d.show = false;
+      });
+      const ac0 = R.comps[g.arrow];
+      if (ac0) {
+        const d = R.state.slots[g.arrow] || (R.state.slots[g.arrow] = {});
+        d.sel = 0; d.state = 0; d.show = false;
+      }
+      return;
+    }
+    const stg = E.groupStates(g).find(x => x.value === (s.sel | 0));
+    if (!stg) return;
+    (g.rows || []).forEach((rw, i) => {
+      const d = R.state.slots[rw.ref] || (R.state.slots[rw.ref] = {});
+      const on = stg.rows && stg.rows[i];
+      d.state = on ? 1 : 0; d.show = !!on;
+    });
+    const ac = R.comps[g.arrow];
+    if (ac && stg.arrow !== undefined) {
+      const d = R.state.slots[g.arrow] || (R.state.slots[g.arrow] = {});
+      const sel = (stg.arrow | 0) % ((ac.options || []).length || 1);
+      d.sel = sel; d.state = sel ? 1 : 0; d.show = !!sel;
+    }
+  } catch (e) { }
+}
+
+function compare(st) {
+  const names = new Set();
+  if (R) Object.keys(R.comps).forEach(n => names.add(n));
+  if (st && st.slots) Object.keys(st.slots).forEach(n => names.add(n));
+  const tb = document.querySelector('#cmp tbody');
+  tb.innerHTML = '';
+  let bad = 0;
+  [...names].sort().forEach(n => {
+    const a = feOn(n), b = fwOn(st, n);
+    const ok = sameFE(n, a, b);
+    if (!ok) bad++;
+    const tr = document.createElement('tr');
+    if (!ok) tr.className = 'bad';
+    tr.innerHTML = '<td>' + n + '</td><td>' + fmt(a) + '</td><td>' + fmt(b) + '</td><td class="c ' + (ok ? 'same' : 'diff') + '">' + (ok ? '✓' : '✗') + '</td>';
+    tb.appendChild(tr);
+  });
+  document.title = '对照 ' + (names.size - bad) + '/' + names.size + ' 一致';
+}
+
+/* ---------- 双驱动按键 ---------- */
+async function bothKey(k, e, feKind, feEdge) {
+  try { if (R) R.key(feKind, feEdge, { noEmit: true }); } catch (err) { log('前端按键失败: ' + err.message); }
+  try { await fetch(BRIDGE + '/api/key?k=' + k + '&e=' + e + '&t=' + Date.now()); } catch (err) { log('板子按键失败: ' + err.message); }
+  log('按键 ' + feKind + (feEdge === 'LONG' ? '(长)' : '') + ' → 两侧');
+}
+/**
+ * SHOT 长按 = 连测：按下去后每 700ms 喂一次测量值，直到点「抬起」。
+ *
+ * 板子那侧是「发请求 → 等结果 → 600ms 后再发」，所以这里必须主动喂，
+ * 不然它只发一次就卡在 busy 里（以前看着像「长按没反应」就是这个原因）。
+ */
+let pumpTimer = null;
+document.getElementById('btnAllOn').onclick = async () => {
+  try { await fetch(BRIDGE + '/api/pattern?on=1&t=' + Date.now()); log('全显已发送'); } catch (e) { log('全显失败'); }
+};
+document.getElementById('btnAllOff').onclick = async () => {
+  try { await fetch(BRIDGE + '/api/pattern?on=0&t=' + Date.now()); log('已恢复'); } catch (e) { log('恢复失败'); }
+};
+
+async function shotLong() {
+  await bothKey(0, 1, 'SHOT', 'LONG');
+  if (pumpTimer) clearInterval(pumpTimer);
+  pumpTimer = setInterval(async () => {
+    const dist = (R && R.state && R.state.target) ? Math.round(R.state.target) : 150;
+    try {
+      await fetch(BRIDGE + '/api/meas?dist=' + dist + '&two=21.4&h=6.8&slope=10' +
+                  '&main=-1&alt=-1&t=' + Date.now());
+    } catch (e) { /* 连测中偶发超时忽略 */ }
+  }, 700);
+  log('连测开始（每 700ms 一喂）');
+}
+
+/** 抬起：停连测，两侧都收手 */
+async function shotUp() {
+  if (pumpTimer) { clearInterval(pumpTimer); pumpTimer = null; }
+  await bothKey(0, 2, 'SHOT', 'UP');
+  log('抬起，连测停止');
+}
+
+/**
+ * 按输入框里的码数测一发：算法验证专用。
+ * 板子那侧 dist 单位是米，所以这里先 ÷1.0936 再发，屏幕自己会乘回码。
+ */
+async function shotYd() {
+  const yd = parseFloat(document.getElementById('ydIn').value);
+  if (!(yd > 0)) { log('码数不合法'); return; }
+  const dist = yd / 1.0936133;
+  /* 先灌角度：板子按「距离 + 俯仰」算坡度/高差 */
+  try {
+    await fetch(BRIDGE + '/api/angle?pitch=' + (parseFloat(document.getElementById('pitIn').value) || 0) +
+                '&yaw=0&t=' + Date.now());
+  } catch (e) { log('角度注入失败: ' + e.message); }
+  await bothKey(0, 0, 'SHOT', 'SHORT');
+  await new Promise(r => setTimeout(r, 150));
+  try { if (R) { R.state.target = dist; R.evt('EVT_MEAS'); } }   /* state.target 是米 */ catch (e) { log('前端失败: ' + e.message); }
+  try {
+    await fetch(BRIDGE + '/api/meas?dist=' + dist.toFixed(2) +
+                '&two=21.4&h=6.8&slope=10&main=-1&alt=-1&t=' + Date.now());
+    log('自定义 ' + yd.toFixed(1) + ' 码 → 两侧');
+  } catch (e) { log('注入失败: ' + e.message); }
+}
+
+async function shotTwo() {
+  const v = id => parseFloat(document.getElementById(id).value) || 0;
+  try {
+    await fetch(BRIDGE + '/api/two?d1=' + v('d1In') + '&p1=' + v('p1In') + '&y1=' + v('y1In') +
+                '&d2=' + v('d2In') + '&p2=' + v('p2In') + '&y2=' + v('y2In') + '&t=' + Date.now());
+    log('两点已下发：A ' + v('d1In') + 'm/' + v('p1In') + '°  B ' + v('d2In') + 'm/' + v('p2In') +
+        '°  \u0394yaw ' + v('y2In') + '°（板子连发两发，直接出两点距/高差）');
+  } catch (e) { log('两点下发失败: ' + e.message); }
+}
+
+async function shot() {
+  /* 一条命令驱动两侧：按 SHOT → 前端先算出结果 → 把前端的数值原样注入板子。
+   * 这样距离/两点距/高差/坡度/推荐杆全是同一组数，显示才可能逐项相等 */
+  await bothKey(0, 0, 'SHOT', 'SHORT');      /* 两侧同时按下：都进测距窗口 */
+  await new Promise(r => setTimeout(r, 150));
+  let res = null;
+  try { res = (R && R.evt) ? R.evt('EVT_MEAS') : null; } catch (e) { log('前端测距失败: ' + e.message); }
+  const f = (res && res.f) || {};
+  const mv = k => Math.round((f[k] && f[k].v) || 0);   /* /api/meas 参数就是米 */
+  const dist = mv('dist'), two = mv('two_pt'), h = mv('h');
+  const slope = Math.round((f.slope && f.slope.v) || 0);
+  /* 杆号不注入：板子拿到距离后自己跑推荐算法（真机就是这个流程），
+   * 两边算法同源同口径，比的是算法+显示，不是谁灌的杆号 */
+  try {
+    await fetch(BRIDGE + '/api/meas?dist=' + dist + '&two=' + two + '&h=' + h +
+                '&slope=' + slope + '&main=-1&alt=-1&t=' + Date.now());
+    log('SHOT 同注入 → 两侧 ' + dist.toFixed(1) + 'm');
+  } catch (e) { log('注入板子失败: ' + e.message); }
+}
+
+/* ---------- 参数双向同步 ---------- */
+async function pushParams() {
+  const p = readParams();
+  for (const n of PNAMES) {
+    try { await fetch(BRIDGE + '/api/param?name=' + n + '&val=' + p[n] + '&t=' + Date.now()); await new Promise(r => setTimeout(r, 120)); } catch (e) {}
+  }
+  log('参数已推送到板子');
+}
+async function pullParams() {
+  let st = null;
+  try {
+    await fetch(BRIDGE + '/api/params?t=' + Date.now());
+    await new Promise(r => setTimeout(r, 300));
+    st = await (await fetch(BRIDGE + '/api/state', { cache: 'no-store' })).json();
+  } catch (e) { log('拉取失败: ' + e.message); return; }
+  if (st && st.params) {
+    Object.assign(R.state.params, st.params);
+    buildParams(R.state.params);
+  }
+  if (st && st.page) {
+    try {
+      R.enterPage(st.page);
+      /* 阶段也对齐（进页默认 ph0，板子可能已推到 ph1/ph2） */
+      R.state.phase = st.phase | 0;
+      if (R._applyPhase) R._applyPhase(R.state.page);
+      /* 关键：进页只套了 loads 的静态 state，param/when 绑定要按「参数变化」再算一次 */
+      if (R.applyParams) R.applyParams();
+    } catch (e) { log('对齐失败: ' + e.message); }
+  }
+  log('已拉取板子参数/页面/阶段（' + (st && st.page) + ' ph' + (st && st.phase) + '）');
+}
+
+/* ---------- 绑定 ---------- */
+document.getElementById('btnShot').onclick = shot;
+document.getElementById('btnShotLong').onclick = shotLong;
+document.getElementById('btnUp').onclick = shotUp;
+document.getElementById('btnMode').onclick = () => bothKey(1, 0, 'MODE', 'SHORT');
+document.getElementById('btnModeLong').onclick = () => bothKey(1, 1, 'MODE', 'LONG');
+document.getElementById('btnDip').onclick = () => bothKey(2, 0, 'DIP', 'SHORT');
+document.getElementById('btnDipLong').onclick = () => bothKey(2, 1, 'DIP', 'LONG');
+/* ---------- 校准组合键：SHOT 按住 + MODE 短按 3 次 ----------
+ * 真键就是这个组合；这里用电平命令让板子也"按住"，判在固件里，
+ * 不是直接跳页——能验证固件那段组合逻辑。 */
+async function keyLevel(k, down) {
+  try { await fetch(BRIDGE + '/api/keylevel?k=' + k + '&down=' + (down ? 1 : 0) + '&t=' + Date.now()); }
+  catch (err) { log('电平失败: ' + err.message); }
+}
+let shotHeld = false;
+document.getElementById('btnShotHold').onclick = async () => {
+  shotHeld = !shotHeld;
+  await keyLevel(0, shotHeld);
+  log('SHOT ' + (shotHeld ? '按住' : '松开'));
+};
+document.getElementById('btnCalCombo').onclick = async () => {
+  await keyLevel(0, 1);
+  for (let i = 0; i < 3; i++) {
+    await fetch(BRIDGE + '/api/key?k=1&e=0&t=' + Date.now());
+    await new Promise(r => setTimeout(r, 180));
+  }
+  await keyLevel(0, 0);
+  log('校准组合键已发（SHOT按住 + MODE×3）');
+};
+document.getElementById('btnCalOut').onclick = async () => {
+  try { await fetch(BRIDGE + '/api/event?ev=6&t=' + Date.now()); log('退校准'); }
+  catch (err) { log('退校准失败: ' + err.message); }
+};
+document.getElementById('btnYd').onclick = () => shotYd();
+document.getElementById('btnPush').onclick = pushParams;
+document.getElementById('btnPull').onclick = pullParams;
+
+(async () => {
+  await loadGeom();
+  await initRuntime();
+  log('并行对照就绪：左=前端推演 右=' + BRIDGE);
+  setInterval(tick, 150);
+})();
+</script>
+</body>
+</html>

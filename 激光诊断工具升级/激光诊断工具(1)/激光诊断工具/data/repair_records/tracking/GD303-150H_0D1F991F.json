@@ -1,0 +1,114 @@
+{
+  "device_id": "0x0D1F991F",
+  "model": "GD303-150H",
+  "version": "65535",
+  "actions": [
+    {
+      "time": "2026-01-26 18:18:25",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1F991F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-26T10:18:25.113Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-26 18:18:25",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 415236112,
+        "errors": [
+          "MC3416 ID错误",
+          "内光路异常",
+          "外光路异常",
+          "相位校准无效",
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 415236112
+    },
+    {
+      "time": "2026-01-26 18:18:39",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 415236112
+    },
+    {
+      "time": "2026-01-26 18:39:12",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1F991F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-26T10:39:12.704Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-26 18:39:12",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 415236112,
+        "errors": [
+          "MC3416 ID错误",
+          "内光路异常",
+          "外光路异常",
+          "相位校准无效",
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 415236112
+    },
+    {
+      "time": "2026-01-26 19:06:47",
+      "action": "device_disconnected",
+      "data": {
+        "port": "COM4",
+        "time": "2026-01-26T11:06:47.275Z",
+        "reason": "unplugged"
+      },
+      "apd": 0,
+      "error_code": 415236112
+    },
+    {
+      "time": "2026-01-26 19:06:51",
+      "action": "device_connected",
+      "data": {
+        "port": "COM4",
+        "time": "2026-01-26T11:06:51.558Z",
+        "auto": true
+      },
+      "apd": 0,
+      "error_code": 415236112
+    }
+  ],
+  "summary": {
+    "selftest_passed": false,
+    "error_code": 415236112,
+    "errors": [
+      "MC3416 ID错误",
+      "内光路异常",
+      "外光路异常",
+      "相位校准无效",
+      "光速校准无效"
+    ]
+  },
+  "last_update": "2026-01-26 19:06:51"
+}

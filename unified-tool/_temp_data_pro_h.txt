@@ -1,0 +1,295 @@
+﻿#ifndef __DATA_PROCESSING_H__
+#define __DATA_PROCESSING_H__
+
+#include "osconfig.h"
+
+#ifdef USING_DATAPRO_ALG
+
+#include "os_def.h"
+
+#ifdef __cplusplus
+extern "C"{
+#endif
+
+typedef struct
+{
+    os_uint16_t index;
+    os_uint16_t value;
+}_Max_val;
+
+typedef struct
+{
+    _Max_val max;
+    _Max_val front;
+    _Max_val back;
+}_Max_res;
+
+typedef struct
+{
+    os_uint16_t front;
+    os_uint16_t back;
+}_Peak_val;
+
+typedef struct
+{
+    float Edge_front;
+    float Edge_back;
+}Edge;
+
+typedef struct
+{
+    os_uint8_t Pass_num;
+    os_uint8_t channel;
+    os_uint16_t fengzhi;  //fengzhiweizhi
+    os_uint16_t Apd_vol;   //apd
+    os_uint16_t guaidian;  //����
+    os_uint16_t leijia_num;  //�ۼӴ���
+    os_uint16_t data1;    //dianshu
+    os_uint16_t data2;   //�ڹ�·У׼
+	os_uint8_t error;
+    float Result;  //��λ
+    float D_Value;  //����
+    // float data4; //�ڹ�·У׼
+} Filter_Data_List;
+
+/**
+ *  �� �� �� : ���ݽ��洦��
+ *  ��    �� : (out) src_buff  ԭʼ���ݻ�����
+ *           : (out) prev_buff ��һ���ֵı������ݻ�����
+ *           : (in)  total     ���������ܳ���
+ *           : (in)  cross_num ��������(��������)����
+ *           : (in)  mode      ����ģʽ //Э��: 0: ��һ�δ���; n: n�δ���;
+ *  �� �� ֵ : ��
+ */
+void Data_Crossing(os_uint16_t *src_buff, os_uint16_t *prev_buff, os_uint16_t total, os_uint16_t cross_num, os_uint8_t mode);
+
+/**
+ *  �� �� �� : �����ֵ����(ǰ�к����ֵ)
+ *  ��    �� : (in) buff  ԭʼ���ݻ�����
+ *           : (in) first ���ݿ�ʼλ��
+ *           : (in) last  ���ݽ���λ��
+ *           : (in) width ǰ��Χ���ƿ��
+ *  �� �� ֵ : _Max_res�ṹ��
+ */
+_Max_res Maximum_search(os_uint16_t *buff, os_uint16_t first, os_uint16_t last, os_uint16_t width);
+
+/**
+ *  �� �� �� : �����ֵ����(ǰ�к���󲨷�)
+ *  ��    �� : (in) buff  ԭʼ���ݻ�����
+ *           : (in) first ���ݿ�ʼλ��
+ *           : (in) last  ���ݽ���λ��
+ *  �� �� ֵ : _Max_res�ṹ��
+ */
+_Max_res Maximum_search_peak(os_uint16_t *buff, os_uint16_t first, os_uint16_t last);
+
+/**
+ *  �� �� �� : ��ȡ�����
+ *  ��    �� : (in) result   _Max_res�ṹ��ԭʼ���ݵ�ַ
+ *           : (in) mode     ��ȡģʽ //Э��: 0: ���ֵ; 1: ǰ�����ֵ; 2: ������ֵ
+ *           : (in) soft_thr ���������ֵ�ż�
+ *  �� �� ֵ : _Max_val�ṹ��
+ */
+_Max_val Maximum_results_get(_Max_res *result, os_uint16_t mode, os_uint16_t soft_thr);
+
+/**
+ *  �� �� �� : ��ȡ�����ʽ��
+ *  ��    �� : (in) buff ԭʼ���ݵ�ַ
+ *           : (in) num  ��������
+ *           : (in) thr  ���������ֵ�ż�
+ *  �� �� ֵ : ���������ʵĽ��
+ */
+os_uint16_t Get_max_probability(os_uint16_t *buff, os_uint16_t num, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡ����ֵ���
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *  �� �� ֵ : _Max_val�ṹ��
+ */
+_Max_val Get_max_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end);
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ�ط�ֵ
+ */
+os_uint16_t Get_front_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵβѰ��(�Ӻ���ǰ��Ѱ)
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ�ط�ֵ
+ */
+os_uint16_t Get_front_peak_tail(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡ��һ����ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż������Է�ֵ
+ */
+os_uint16_t Get_first_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡǰ/���ط�ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ/���ط�ֵ
+ */
+_Peak_val Get_front_back_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵ������ֵ
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ǰ�ط�ֵ������ֵ
+ */
+double Get_front_peak_intersection(os_uint16_t *buff, os_uint16_t start, os_uint16_t thr, os_uint16_t peak);
+
+/**
+ *  �� �� �� : ��ȡ���履�Ϳ��
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���Ͷ���ֵ //Э��: ==0: ��ʹ�ñ�����ֵ���ο�; !=0: ʹ�ñ�����ֵ���ο�; 
+ *  �� �� ֵ : ���履�Ϳ��
+ */
+os_uint16_t Get_saturation_width(os_uint16_t *buff, os_uint16_t index, os_uint16_t start, os_uint16_t end, os_uint16_t thr);
+
+/**
+ *  �� �� �� : ��ȡ������
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak);
+
+/**
+ *  �� �� �� : ��ȡ������(��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak);
+
+/**
+ *  �� �� �� : ��ȡ������(��������-��ȡ������ȫ����)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width_window_security(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak);
+
+/**
+ *  �� �� �� : ��ȡ����ǰ����������(ǰ���صĲ�ֵ)
+ *  ��    �� : (in) buff        ԭʼ���ݵ�ַ
+ *           : (in) peak        ����ֵ��λ
+ *           : (in) front_peak  ǰ�ط�ֵ��λ
+ *           : (in) end         ���ݽ���λ��
+ *           : (in) thr         ���������ֵ�ż�
+ *           : (in) pulse_width ������
+ *           : (in) fbit        ����ĸ���λ��
+ *  �� �� ֵ : ����ǰ����������
+ */
+os_uint32_t Get_pulse_width_window_FBedge(os_uint16_t *buff, os_uint16_t peak, double front_peak, 
+                                          os_uint16_t end, os_uint16_t thr, os_uint16_t pulse_width, double fbit);
+
+/**
+ *  �� �� �� : ���ķ�
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) width ������(width=0; ���ֵ)
+ *  �� �� ֵ : ���ĵ�
+ */
+double Centre_OF_Mass(os_uint16_t *buff, os_uint16_t index, os_uint16_t width);
+
+/**
+ *  �� �� �� : ���ķ�(���ǻ�ȡ��)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) width ������(width=0; ���ֵ)
+ *  �� �� ֵ : ���ĵ�
+ */
+double Centre_OF_Mass_Triangle(os_uint16_t *buff, os_uint16_t index, os_uint16_t width);
+
+/**
+ *  �� �� �� : ��ȡ��ֵ����
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *  �� �� ֵ : �����ֵ
+ */
+os_uint32_t Get_average_noise(os_uint16_t *buff, os_uint16_t start, os_uint16_t end);
+
+/**
+ *  �� �� �� : ��ȡ��ֵ����(��̬��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) noise ���ݵ���
+ *           : (in) width ���ڿ��
+ *  �� �� ֵ : �����ֵ
+ */
+os_uint32_t Get_average_noise_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint32_t noise, os_uint16_t width);
+
+/**
+ *  �� �� �� : ��ȡ���뷽��(��̬��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) noise ���ݵ���
+ *           : (in) width ���ڿ��
+ *  �� �� ֵ : �����ֵ
+ */
+os_uint32_t Get_noise_variance_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint32_t noise, os_uint16_t width);
+
+os_uint16_t buff_to_buff_der(os_uint16_t *buff, os_int32_t *buff_der, os_uint16_t peak, os_uint16_t end);
+
+Filter_Data_List Phase_Filte_Small(float *angle_t,os_uint8_t num,float shake,os_uint8_t return_mode,os_uint8_t mode);
+Filter_Data_List Phase_Filte(float *angle_t,os_uint8_t num,float shake,os_uint8_t return_mode,os_uint8_t mode);
+
+/**
+ *  �� �� �� : ��ȡǰ��б�����ֵ
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ǰ�ط�ֵ������ֵ
+ */
+Edge Get_Maximum_Rising_Edge_Slope(os_int32_t *buff_der, os_uint16_t peak, os_uint16_t end, os_uint16_t width);
+/**
+ *  �� �� �� : ����ֵУ׼
+ *  ��    �� : (in) uncal_data ԭʼ���ݵ�ַ
+ *           : (in) phase    ���ݿ�ʼλ��
+ *  �� �� ֵ : У׼���ֵ
+ */
+float measure_result_cal(os_uint16_t uncal_data, os_uint16_t phase);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* end of USING_DATAPRO_ALG */
+
+#endif /* end of __DATA_PROCESSING_H__ */

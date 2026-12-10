@@ -1,0 +1,61 @@
+{
+ "schemaVersion": 1,
+ "deviceId": "j51kx_1500j",
+ "description": "LCD UI 资源清单：声明逻辑资源 -> 文件 + JSON Pointer + 维护权。由 gen_ui_manifests.py 生成，可手工调整 access。",
+ "resources": {
+  "geometry": {
+   "file": "project.json",
+   "pointer": "",
+   "access": "generated-readonly",
+   "note": "段码像素工程，由 build_elements.py 生成"
+  },
+  "components": {
+   "file": "components_v3.json",
+   "pointer": "/components",
+   "access": "generated-readonly",
+   "note": "组件定义由 K3 侧 build_elements.py 生成；后端 CONFIG_TYPES 仍写死 lcd/components.json，新资源层按本清单读 v3"
+  },
+  "pages": {
+   "file": "ui_pages.json",
+   "pointer": "/pages",
+   "access": "readonly",
+   "note": "界面页面，人工维护"
+  },
+  "actions": {
+   "file": "ui_actions.json",
+   "pointer": "/actions",
+   "access": "readonly",
+   "note": "界面动作，人工维护"
+  },
+  "events": {
+   "file": "ui_events.json",
+   "pointer": "/events",
+   "access": "readonly",
+   "note": "界面事件，人工维护"
+  },
+  "presets": {
+   "file": "presets.json",
+   "pointer": "/presets",
+   "access": "readonly",
+   "note": "预设，人工维护"
+  },
+  "behavior": {
+   "file": "ui_behavior.json",
+   "pointer": "",
+   "access": "generated-readonly",
+   "note": "产品行为模型（keyByState/variants/autoTransitions），源=UNDERSTAND 页内嵌 PT，禁止手改"
+  },
+  "evtSchema": {
+   "file": "ui_evt.json",
+   "pointer": "",
+   "access": "generated-readonly",
+   "note": "事件结构定义（对齐参考固件 ui_page.h:137-152，仿真与固件共用，位号不可改）"
+  },
+  "layers": {
+   "file": "ui_layers.json",
+   "pointer": "",
+   "access": "generated-readonly",
+   "note": "层级注册表（fg/prio/own/co，case 顺序=优先级；对齐 ui_page.h:201-232）"
+  }
+ }
+}

@@ -1,0 +1,577 @@
+{
+  "version": 2,
+  "deviceId": "j51kx_1500j",
+  "generatedFrom": "01_docs/spec/spec_mode2.json",
+  "generatedAt": "2026-12-05T14:03:09",
+  "rule": "★ 本文件由 gen_ui_pages_from_spec.py 生成，禁止手改；改 spec 后重跑。",
+  "pages": [
+    {
+      "id": "m2_mode_display",
+      "seq": 1,
+      "name": "Mode 显示屏",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_ball_pin",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [],
+      "on_event": [
+        {
+          "evt": "TIMEOUT_2S",
+          "goto": "m2_ball_ready"
+        }
+      ],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 1
+      },
+      "note": "球、旗、击球点、球→旗三角全显（full ball-to-pin icon shown）；上排 ---；下排仅电池"
+    },
+    {
+      "id": "m2_ball_ready",
+      "seq": 2,
+      "name": "球距离就绪屏",
+      "level": 2,
+      "parent": null,
+      "persist": 1,
+      "store_id": 1,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [
+        {
+          "act": "MEASURE",
+          "goto": "m2_ball_measuring"
+        }
+      ],
+      "on_event": [],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 2
+      },
+      "note": "球图标闪烁（蓝色=正在瞄准），分划板保持常亮，上排 ---，下排仅电池"
+    },
+    {
+      "id": "m2_ball_measuring",
+      "seq": 3,
+      "name": "测球中",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [],
+      "on_event": [
+        {
+          "evt": "MEAS_OK",
+          "goto": "m2_ball_display"
+        },
+        {
+          "evt": "MEAS_FAIL",
+          "goto": "m2_ball_ready"
+        }
+      ],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 3
+      },
+      "note": "球图标继续闪烁，分划板保持常亮，上排 ---，下排仅电池"
+    },
+    {
+      "id": "m2_ball_display",
+      "seq": 4,
+      "name": "球距离显示屏",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "line_bot",
+          "state": "SHOW",
+          "text": "50"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [],
+      "on_event": [
+        {
+          "evt": "TIMEOUT_2S",
+          "goto": "m2_pin_ready"
+        }
+      ],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 4
+      },
+      "note": "下排显示球距离（例 50）+ 单位，上排 ---"
+    },
+    {
+      "id": "m2_pin_ready",
+      "seq": 5,
+      "name": "旗距离就绪屏",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "line_bot",
+          "state": "SHOW",
+          "text": "50"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [
+        {
+          "act": "MEASURE",
+          "goto": "m2_pin_measuring"
+        }
+      ],
+      "on_event": [],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 5
+      },
+      "note": "下排保留球距离（例 50）+ 单位，旗图标闪烁，分划板保持常亮，上排 ---"
+    },
+    {
+      "id": "m2_pin_measuring",
+      "seq": 6,
+      "name": "测旗中",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_ball_pin",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "line_bot",
+          "state": "SHOW",
+          "text": "50"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [],
+      "on_event": [
+        {
+          "evt": "MEAS_OK",
+          "goto": "m2_pin_display"
+        },
+        {
+          "evt": "MEAS_FAIL",
+          "goto": "m2_pin_ready"
+        }
+      ],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 6
+      },
+      "note": "旗图标继续闪烁，球→旗箭头开始闪烁，下排保留 50，上排 ---"
+    },
+    {
+      "id": "m2_pin_display",
+      "seq": 7,
+      "name": "旗距离显示屏",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_ball_pin",
+          "state": "BLINK",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "line_bot",
+          "state": "SHOW",
+          "text": "120"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [],
+      "on_event": [
+        {
+          "evt": "TIMEOUT_2S",
+          "goto": "m2_ball_to_pin"
+        }
+      ],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 7
+      },
+      "note": "下排更新为旗距离（例 120）+ 单位，三角顶边仍闪烁，上排 ---"
+    },
+    {
+      "id": "m2_ball_to_pin",
+      "seq": 8,
+      "name": "两点间距离结果屏",
+      "level": 0,
+      "parent": null,
+      "persist": 0,
+      "store_id": 0,
+      "loads": [
+        {
+          "comp": "ico_ball",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_flag",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_ball_pin",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "ico_golfer",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "135"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [
+        {
+          "act": "MEASURE",
+          "goto": "m2_ball_measuring"
+        },
+        {
+          "act": "MODE_LONG",
+          "goto": "m2_unit_setting"
+        }
+      ],
+      "on_event": [],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": 8
+      },
+      "note": "上排显示球到旗距离（例 135）+ 单位，三角顶边转常亮；★ 下排已清空，只剩电池图标"
+    },
+    {
+      "id": "m2_unit_setting",
+      "seq": null,
+      "name": "unit_setting",
+      "level": 1,
+      "parent": null,
+      "persist": 1,
+      "store_id": 2,
+      "loads": [
+        {
+          "comp": "line_top",
+          "state": "SHOW",
+          "text": "---"
+        },
+        {
+          "comp": "sel_unit",
+          "state": "SHOW",
+          "text": "Y"
+        },
+        {
+          "comp": "reticle_ring",
+          "state": "SHOW",
+          "text": ""
+        },
+        {
+          "comp": "sel_battery",
+          "state": "SHOW",
+          "text": ""
+        }
+      ],
+      "on_action": [
+        {
+          "act": "MODE_LONG",
+          "goto": "m2_ball_ready"
+        }
+      ],
+      "on_event": [],
+      "source": {
+        "spec": "spec_mode2.json",
+        "section": "p6_mode2",
+        "seq": null
+      },
+      "note": ""
+    }
+  ]
+}

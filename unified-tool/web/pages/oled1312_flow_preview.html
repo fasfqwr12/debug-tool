@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OLED1312 界面流程预览 v0.1</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:13px/1.5 "Microsoft YaHei",sans-serif;background:#14141e;color:#c9d1d9;height:100vh;overflow:hidden}
+  .wrap{display:grid;grid-template-columns:300px 1fr 340px;grid-template-rows:48px 1fr 92px;height:100vh;gap:1px;background:#2a2a3a}
+  .hdr{grid-column:1/4;background:#1a1a26;display:flex;align-items:center;gap:14px;padding:0 16px}
+  .hdr b{color:#00ff88;font-size:15px}
+  .hdr .sub{color:#6b7280;font-size:12px}
+  .btn{background:#252535;border:1px solid #3a3a50;color:#c9d1d9;padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px}
+  .btn:hover{background:#30304a;border-color:#00ff88}
+  .btn.on{background:#00ff88;color:#0c0c14;border-color:#00ff88;font-weight:700}
+  .col{background:#1a1a26;overflow:auto;padding:10px}
+  .col h3{font-size:12px;color:#8b949e;font-weight:600;margin-bottom:8px;letter-spacing:.5px}
+
+  /* ---------- 左：层级流程图 ---------- */
+  .node{position:relative;border:1px solid #33334a;border-left:3px solid #444;border-radius:6px;
+        padding:7px 10px;margin-bottom:6px;background:#20202e;cursor:pointer;transition:.15s}
+  .node:hover{border-color:#00ff88}
+  .node.cur{background:#12351f;border-color:#00ff88;box-shadow:0 0 0 1px #00ff88 inset}
+  .node .nm{font-weight:700;font-size:12.5px;color:#e6edf3}
+  .node .lv{font-size:10px;color:#6b7280;margin-left:6px}
+  .node .ds{font-size:11px;color:#8b949e;margin-top:2px}
+  .node[data-lv="0"]{border-left-color:#ff6b6b}
+  .node[data-lv="1"]{border-left-color:#ffd93d}
+  .node[data-lv="2"]{border-left-color:#4dabf7}
+  .node[data-lv="G"]{border-left-color:#c084fc;background:#241f33}
+  .arrow{text-align:center;color:#00ff88;font-size:11px;margin:-2px 0 4px;line-height:1.2}
+  .arrow span{background:#0f2a1a;border:1px solid #1e5c38;border-radius:9px;padding:1px 8px;font-size:10.5px}
+  .indent1{margin-left:14px}
+  .indent2{margin-left:28px}
+
+  /* ---------- 中：屏幕 ---------- */
+  .stage{display:flex;align-items:center;justify-content:center;position:relative}
+  .screen{width:430px;height:430px;border-radius:50%;background:#050a06;position:relative;
+          border:3px solid #22222e;box-shadow:0 0 60px rgba(0,255,136,.10),inset 0 0 40px rgba(0,255,136,.05)}
+  .off{background:#020203!important;box-shadow:none!important}
+  .el{position:absolute;color:#00ff88;font-family:Consolas,monospace;opacity:0;transition:opacity .18s;
+      text-shadow:0 0 8px rgba(0,255,136,.75)}
+  .el.on{opacity:1}
+  .el.blink{animation:bk .2s steps(1) infinite}
+  @keyframes bk{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .dim{opacity:.10!important;text-shadow:none}
+  /* 主显示 4 位 */
+  #main{top:180px;left:50%;transform:translateX(-50%);font-size:56px;letter-spacing:6px;font-weight:700}
+  #unit{top:246px;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:2px}
+  /* 副显示 */
+  #sub{top:282px;left:50%;transform:translateX(-50%);font-size:22px;letter-spacing:3px}
+  #sub2{top:314px;left:50%;transform:translateX(-50%);font-size:22px;letter-spacing:2px}
+  /* 右上推荐杆 */
+  #club{top:118px;right:74px;font-size:30px;font-weight:700;letter-spacing:2px}
+  #clubdir{top:150px;right:78px;font-size:18px}
+  #ai{top:112px;right:52px;font-size:12px;border:1px solid #00ff88;border-radius:3px;padding:0 3px}
+  /* 左顶人群 */
+  #player{top:112px;left:70px;font-size:13px;letter-spacing:1px}
+  /* 靶心 */
+  #cross{top:190px;left:50%;transform:translate(-50%,-50%);font-size:44px;color:#ff4d4d}
+  /* 电池 */
+  #bat{top:352px;left:50%;transform:translateX(-50%);font-size:15px;letter-spacing:1px}
+  /* 光圈 */
+  .ring{position:absolute;border-radius:50%;border:2px solid #00ff88;opacity:0;transition:opacity .2s}
+  .ring.on{opacity:.55}
+  /* 底部说明 */
+  .stepbar{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#8b949e;font-size:12px}
+  .stepbar b{color:#00ff88}
+
+  /* ---------- 右：编排表 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th{text-align:left;color:#6b7280;font-weight:600;padding:5px 6px;border-bottom:1px solid #2f2f42;font-size:10.5px}
+  td{padding:5px 6px;border-bottom:1px solid #23232f;vertical-align:top}
+  tr:hover td{background:#20202e}
+  code{font-family:Consolas,monospace;color:#7ee787;font-size:11px}
+  .evt{color:#c084fc}
+  .tag{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px;margin-right:3px}
+  .t-key{background:#1e3a5f;color:#7cc4ff}
+  .t-bat{background:#5f1e1e;color:#ff9a9a}
+  .t-meas{background:#1e5f3a;color:#7ee7a0}
+  .t-tim{background:#5f4a1e;color:#ffd98a}
+  .t-dip{background:#3a1e5f;color:#c9a0ff}
+
+  /* ---------- 底：时间轴 ---------- */
+  .timeline{grid-column:1/4;background:#1a1a26;padding:10px 16px;overflow:auto}
+  .tl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tl .st{display:flex;align-items:center;gap:5px;background:#20202e;border:1px solid #2f2f42;
+          border-radius:14px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
+  .tl .st.done{border-color:#1e5c38;color:#7ee7a0}
+  .tl .st.act{border-color:#00ff88;background:#12351f;color:#00ff88;font-weight:700}
+  .tl .sep{color:#3a3a50}
+  .legend{margin-top:6px;font-size:10.5px;color:#5a6270}
+  .legend i{font-style:normal;padding:0 5px;border-radius:3px;margin-right:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <b>OLED1312 界面流程预览</b>
+    <span class="sub">从关机开始 · 层级 = 流程 · 动作→UI / 动作→事件→UI</span>
+    <span style="flex:1"></span>
+    <button class="btn" id="btnStep">⏭ 单步</button>
+    <button class="btn" id="btnPlay">▶ 播放</button>
+    <button class="btn" id="btnReset">⟲ 复位到关机</button>
+    <button class="btn" id="btnSetting">长按 MODE 2s（全局空闲）</button>
+  </div>
+
+  <!-- 左：层级流程图 -->
+  <div class="col" id="flow">
+    <h3>层级流程图（点节点看编排）</h3>
+
+    <h3 style="margin-top:12px;color:#c084fc">G 全局（L0 注册 · 任意界面生效）</h3>
+    <div class="node" data-lv="G" data-id="G_OFF">
+      <div class="nm">ACT_KEY_SHOT_LONG2S<span class="lv">全局</span></div>
+      <div class="ds">长按电源 2s · 任意界面 → 关机</div>
+    </div>
+    <div class="node" data-lv="G" data-id="G_SET">
+      <div class="nm">ACT_KEY_MODE_LONG2S<span class="lv">全局·仅空闲</span></div>
+      <div class="ds">长按模式 2s → 跳 PAGE_SETTING</div>
+    </div>
+
+    <h3 style="margin-top:12px;color:#ff6b6b">L0 启动</h3>
+    <div class="node" data-lv="0" data-id="POWER_OFF">
+      <div class="nm">POWER_OFF<span class="lv">L0</span></div>
+      <div class="ds">关屏 · 全组件 OFF</div>
+    </div>
+    <div class="arrow"><span>ACT_KEY_SHOT_LONG2S</span></div>
+    <div class="node" data-lv="0" data-id="BOOT_ALL">
+      <div class="nm">BOOT_ALL<span class="lv">L0</span></div>
+      <div class="ds">全显自检 · 187 段全亮</div>
+    </div>
+    <div class="arrow"><span>ACT_TIMER_500MS</span></div>
+
+    <h3 style="margin-top:12px;color:#ffd93d">L1 客户模式</h3>
+    <div class="indent1">
+      <div class="node" data-lv="2" data-id="PAGE_CLIENT_IDLE">
+        <div class="nm">PAGE_CLIENT_IDLE<span class="lv">L2</span></div>
+        <div class="ds">待机 · 主显示 -- --</div>
+      </div>
+      <div class="arrow"><span>ACT_KEY_SHOT_SHORT → club_dir=BLINK</span></div>
+      <div class="node" data-lv="2" data-id="PAGE_CLIENT_MEAS">
+        <div class="nm">PAGE_CLIENT_MEAS<span class="lv">L2</span></div>
+        <div class="ds">测距中 · 靶心闪烁</div>
+      </div>
+      <div class="arrow"><span>ACT_MEAS_OK 288.5</span></div>
+      <div class="node" data-lv="2" data-id="PAGE_CLIENT_RESULT">
+        <div class="nm">PAGE_CLIENT_RESULT<span class="lv">L2</span></div>
+        <div class="ds">结果 · 288.9 / +0.6 / H3</div>
+      </div>
+      <div class="arrow"><span>ACT_KEY_SHOT_SHORT 重测</span> ↺</div>
+    </div>
+
+    <h3 style="margin-top:12px;color:#4dabf7">L1 设置（正交轴 · 全局空闲可进）</h3>
+    <div class="indent1">
+      <div class="node" data-lv="2" data-id="PAGE_SETTING">
+        <div class="nm">PAGE_SETTING<span class="lv">L2</span></div>
+        <div class="ds">人群 → 亮度 → 单位 循环</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:12px;color:#6b7280">省电</h3>
+    <div class="node" data-lv="0" data-id="AUTO_OFF">
+      <div class="nm">ACT_TIMER_8S<span class="lv">全局·仅空闲</span></div>
+      <div class="ds">8s 无操作 → 关机</div>
+    </div>
+  </div>
+
+  <!-- 中：屏幕 -->
+  <div class="col stage">
+    <div class="screen off" id="screen">
+      <div class="ring on" style="inset:28px"></div>
+      <div class="ring on" style="inset:44px"></div>
+      <div class="ring on" style="inset:60px"></div>
+      <div class="el" id="player">WOMAN PRO</div>
+      <div class="el" id="cross">✛</div>
+      <div class="el" id="club">H3</div>
+      <div class="el" id="clubdir">↑</div>
+      <div class="el" id="ai">AI</div>
+      <div class="el" id="main">288.9</div>
+      <div class="el" id="unit">Yd</div>
+      <div class="el" id="sub">-- --</div>
+      <div class="el" id="sub2">+0.6°</div>
+      <div class="el" id="bat">▮▮▮</div>
+    </div>
+    <div class="stepbar" id="stepbar">当前：<b>POWER_OFF</b> · 关屏</div>
+  </div>
+
+  <!-- 右：编排 -->
+  <div class="col" id="detail">
+    <h3>界面编排</h3>
+    <div id="detailBody" style="color:#6b7280;font-size:12px">点左边任一节点</div>
+  </div>
+
+  <!-- 底：时间轴 -->
+  <div class="timeline">
+    <div class="tl" id="tl"></div>
+    <div class="legend">
+      <i class="t-key">按键</i><i class="t-bat">电量</i><i class="t-meas">测距</i><i class="t-tim">定时</i><i class="t-dip">拨码</i>
+      　虚线 = 装载组件；紫色 = 事件（只能触发 UI）；绿色 = 动作（可改 UI，也可发事件）
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据：一步 = 一条边 ================= */
+const STEPS = [
+  { id:'POWER_OFF', page:'POWER_OFF', trig:{t:'key',k:'SHOT',e:'长按2s',cls:'key'}, note:'关机态', dur:900,
+    ui:{screen:'off', els:[]} },
+
+  { id:'BOOT_ALL', page:'BOOT_ALL', trig:{t:'key',k:'SHOT',e:'长按2s',cls:'key'}, note:'全显自检', dur:1200,
+    ui:{screen:'all'} },
+
+  { id:'CLIENT_IDLE', page:'PAGE_CLIENT_IDLE', trig:{t:'tim',k:'500ms',cls:'tim'}, note:'进客户待机', dur:1200,
+    ui:{screen:'on', els:['player','main','unit','bat'], text:{main:'-- --',unit:'Yd',bat:'▮▮▮'}, rings:3} },
+
+  { id:'CLIENT_MEAS', page:'PAGE_CLIENT_MEAS', trig:{t:'key',k:'SHOT',e:'短按',cls:'key'}, note:'触发测距·靶心闪', dur:1400,
+    ui:{els:['cross'], blink:['cross'], text:{main:'-- --'}} },
+
+  { id:'CLIENT_RESULT', page:'PAGE_CLIENT_RESULT', trig:{t:'meas',k:'MEAS_OK',v:'288.5',cls:'meas'}, note:'显示结果', dur:2200,
+    ui:{els:['cross','main','unit','sub2','club','clubdir','ai','bat','player'], unblink:['cross'],
+        text:{main:'288.9',unit:'Yd',sub2:'+0.6°',club:'H3',clubdir:'↑',bat:'▮▮▮'}} },
+
+  { id:'SETTING', page:'PAGE_SETTING', trig:{t:'key',k:'MODE',e:'长按2s (全局空闲)',cls:'key'}, note:'设置界面', dur:2000,
+    ui:{els:['player','sub2','main','unit'], text:{main:'SET ',unit:'',sub2:'WOMAN'}, blink:['sub2'], rings:0} },
+
+  { id:'AUTO_OFF', page:'AUTO_OFF', trig:{t:'tim',k:'8s',cls:'tim'}, note:'无操作关机', dur:1200,
+    ui:{screen:'off', els:[]} },
+];
+
+/* ================= 界面编排表（点节点看） ================= */
+const ORCH = {
+  POWER_OFF:{ title:'POWER_OFF', lv:'L0', load:'全部 OFF',
+    rows:[ {a:'ACT_KEY_SHOT_LONG2S', ui:'—', evt:'→ POWER_OFF (self)', note:'关机保持'} ] },
+
+  BOOT_ALL:{ title:'BOOT_ALL', lv:'L0', load:'全部 187 段点亮',
+    rows:[ {a:'ACT_TIMER_500MS', ui:'跳 PAGE_CLIENT_IDLE', evt:'—', note:'自检 500ms'} ] },
+
+  PAGE_CLIENT_IDLE:{ title:'PAGE_CLIENT_IDLE', lv:'L2 · 客户', load:'main_display(player,battery,unit)',
+    rows:[
+      {a:'ACT_KEY_SHOT_SHORT', ui:'COMP_CLUB_DIR = BLINK', evt:'—', note:'按下测距，靶心闪'},
+      {a:'ACT_KEY_SHOT_LONG08', ui:'COMP_CLUB_DIR = BLINK', evt:'—', note:'旗杆寻览'},
+      {a:'ACT_KEY_MODE_SHORT', ui:'COMP_PLAYER = 下一档', evt:'—', note:'实测约定'},
+      {a:'ACT_BAT_LOW', ui:'COMP_BATTERY = 1格 BLINK', evt:'EVT_BAT_WARN', note:'电量触发'},
+      {a:'ACT_KEY_MODE_LONG2S <全局·仅空闲>', ui:'跳 PAGE_SETTING', evt:'—', note:'全局限定条件'},
+    ]},
+
+  PAGE_CLIENT_MEAS:{ title:'PAGE_CLIENT_MEAS', lv:'L2 · 客户', load:'main_display + club_dir(BLINK)',
+    rows:[
+      {a:'ACT_MEAS_OK(288.5)', ui:'跳 PAGE_CLIENT_RESULT · 绑定 SRC_DIST_SLOPE', evt:'EVT_SHOW_RESULT', note:'测距完成'},
+      {a:'ACT_MEAS_FAIL', ui:'COMP_CLUB_DIR 停闪', evt:'EVT_MEAS_FAIL', note:'无回波'},
+      {a:'ACT_KEY_SHOT_LONG08', ui:'进入旗杆寻览', evt:'EVT_SEEK_START', note:''},
+    ]},
+
+  PAGE_CLIENT_RESULT:{ title:'PAGE_CLIENT_RESULT', lv:'L2 · 客户',
+    load:'main_display sub2_display lower_club club_dir ai_club player battery',
+    rows:[
+      {a:'（进入时装载）', ui:'main_display←SRC_DIST_SLOPE  sub2_display←SRC_SLOPE_H  lower_club←SRC_CLUB_MAIN', evt:'—', note:'绑定数据源'},
+      {a:'ACT_KEY_SHOT_SHORT', ui:'跳 PAGE_CLIENT_MEAS', evt:'—', note:'覆盖 L1 同名动作'},
+      {a:'ACT_KEY_MODE_LONG2S <全局·仅空闲>', ui:'跳 PAGE_SETTING', evt:'—', note:''},
+    ]},
+
+  PAGE_SETTING:{ title:'PAGE_SETTING', lv:'L2 · 正交轴（全局空闲可进）',
+    load:'main_display sub2_display player',
+    rows:[
+      {a:'ACT_KEY_MODE_SHORT', ui:'COMP_MAIN_DISPLAY = 下一项', evt:'—', note:'人群→亮度→单位'},
+      {a:'ACT_KEY_SHOT_SHORT', ui:'COMP_SUB2_DISPLAY = 下一取值', evt:'—', note:'取值循环'},
+      {a:'ACT_KEY_MODE_LONG2S', ui:'跳回来源界面', evt:'—', note:'退出设置'},
+    ]},
+
+  G_OFF:{ title:'ACT_KEY_SHOT_LONG2S', lv:'全局 · L0 注册', load:'—',
+    rows:[ {a:'长按电源 2s', ui:'任意界面 → POWER_OFF', evt:'—', note:'生效条件：ALWAYS'} ]},
+
+  G_SET:{ title:'ACT_KEY_MODE_LONG2S', lv:'全局 · L0 注册', load:'—',
+    rows:[ {a:'长按模式 2s', ui:'跳 PAGE_SETTING', evt:'—', note:'生效条件：IDLE_ONLY（全局空闲才响应）'} ]},
+
+  AUTO_OFF:{ title:'ACT_TIMER_8S', lv:'全局·仅空闲', load:'—',
+    rows:[ {a:'8s 无操作', ui:'POWER_OFF', evt:'—', note:'IDLE_ONLY；结果态不重置'} ]},
+};
+
+/* ================= 播放 ================= */
+let idx = 0, timer = null;
+const screen = document.getElementById('screen');
+const DIM_EL = ['main','unit','sub','sub2','club','clubdir','ai','player','cross','bat'];
+
+function clearScreen(){
+  DIM_EL.forEach(id=>{ const e=document.getElementById(id); e.className='el'; e.style.display='none'; });
+  document.querySelectorAll('.ring').forEach(r=>r.classList.remove('on'));
+  screen.classList.add('off');
+}
+
+function applyUI(ui, carry){
+  if (ui.screen === 'off'){ clearScreen(); return; }
+  screen.classList.remove('off');
+
+  if (ui.screen === 'all'){          /* 全显自检 */
+    DIM_EL.forEach(id=>{
+      const e=document.getElementById(id);
+      e.style.display=''; e.className='el on dim';
+    });
+    document.getElementById('main').textContent='8888';
+    document.querySelectorAll('.ring').forEach(r=>r.classList.add('on'));
+    return;
+  }
+
+  /* 常规：先按 carry 保住已亮的（界面装载 = 继承 + 覆盖） */
+  DIM_EL.forEach(id=>{
+    const e=document.getElementById(id);
+    e.style.display='';
+    if (!carry || !e.classList.contains('on')) e.className='el';
+  });
+  (ui.els||[]).forEach(id=>document.getElementById(id).classList.add('on'));
+  (ui.unblink||[]).forEach(id=>document.getElementById(id).classList.remove('blink'));
+  (ui.blink||[]).forEach(id=>{ const e=document.getElementById(id); e.classList.add('on'); e.classList.add('blink'); });
+  if (ui.text) for (const k in ui.text) document.getElementById(k).textContent = ui.text[k];
+  if (ui.rings !== undefined){
+    document.querySelectorAll('.ring').forEach((r,i)=> r.classList.toggle('on', i < ui.rings));
+  }
+}
+
+function renderTL(){
+  const tl=document.getElementById('tl'); tl.innerHTML='';
+  STEPS.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='st'+(i<idx?' done':'')+(i===idx?' act':'');
+    d.innerHTML=`<span class="tag t-${s.trig.cls}">${s.trig.k}</span>${s.page}`;
+    d.onclick=()=>{ idx=i; jump(); };
+    tl.appendChild(d);
+    if (i<STEPS.length-1){ const sp=document.createElement('span'); sp.className='sep'; sp.textContent='→'; tl.appendChild(sp); }
+  });
+}
+
+function jump(){
+  let carry=false;
+  for (let i=0;i<=idx;i++){
+    const s=STEPS[i];
+    if (s.ui.screen==='off' || s.ui.screen==='all') carry=false; else carry=true;
+    applyUI(s.ui, carry);
+  }
+  const s=STEPS[idx];
+  document.getElementById('stepbar').innerHTML=`当前：<b>${s.page}</b> · ${s.note}`;
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('cur', n.dataset.id===s.page));
+  showDetail(s.page);
+  renderTL();
+}
+
+function showDetail(id){
+  const o=ORCH[id]; const box=document.getElementById('detailBody');
+  if (!o){ box.innerHTML='<div style="color:#6b7280">（未编排）</div>'; return; }
+  let h=`<div style="font-size:13px;color:#e6edf3;font-weight:700">${o.title}
+         <span style="color:#6b7280;font-weight:400;font-size:11px">${o.lv}</span></div>
+         <div style="font-size:11px;color:#8b949e;margin:6px 0 10px">装载：<code>${o.load}</code></div>
+         <table><tr><th>动作</th><th>UI 变化</th><th>事件</th></tr>`;
+  o.rows.forEach(r=>{
+    h+=`<tr><td><code>${r.a}</code></td><td>${r.ui}</td>
+        <td class="${r.evt!=='—'?'evt':''}">${r.evt}</td></tr>`;
+  });
+  h+='</table>';
+  if (o.rows.some(r=>r.note)){
+    h+='<div style="margin-top:8px;font-size:10.5px;color:#5a6270">';
+    o.rows.forEach(r=>{ if(r.note) h+=`· ${r.note}<br>`; });
+    h+='</div>';
+  }
+  box.innerHTML=h;
+}
+
+function next(){ if (idx < STEPS.length-1){ idx++; jump(); } else { stop(); } }
+function play(){ stop(); timer=setInterval(next, (STEPS[idx]?.dur)||1200); document.getElementById('btnPlay').classList.add('on'); }
+function stop(){ if(timer) clearInterval(timer); timer=null; document.getElementById('btnPlay').classList.remove('on'); }
+
+document.getElementById('btnStep').onclick=()=>{ stop(); next(); };
+document.getElementById('btnPlay').onclick=()=>{ timer?stop():play(); };
+document.getElementById('btnReset').onclick=()=>{ stop(); idx=0; jump(); };
+document.getElementById('btnSetting').onclick=()=>{
+  stop();
+  const i=STEPS.findIndex(s=>s.id==='SETTING'); idx=i; jump();
+};
+document.querySelectorAll('.node').forEach(n=>{
+  n.onclick=()=>{
+    showDetail(n.dataset.id);
+    const i=STEPS.findIndex(s=>s.page===n.dataset.id || s.id===n.dataset.id);
+    if (i>=0){ stop(); idx=i; jump(); }
+    document.querySelectorAll('.node').forEach(m=>m.classList.remove('cur'));
+    n.classList.add('cur');
+  };
+});
+
+clearScreen(); jump();
+</script>
+</body>
+</html>

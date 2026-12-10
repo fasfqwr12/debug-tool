@@ -1,0 +1,20 @@
+{
+  "id": "default_front_stray",
+  "name": "🧱 前端结构杂光/低端相连",
+  "description": "210 211 212 214 (211黑布前挡风, 214黑靶前遮挡28m). 前端结构杂光必须被忽略, 后峰能接管或 reject",
+  "sessions": [
+    210,
+    211,
+    212,
+    214
+  ],
+  "trials": 100,
+  "max_accum": 14,
+  "seed": 20260527,
+  "random_mode": "sample",
+  "filter_mode": 0,
+  "top_n": 5,
+  "freq_split": false,
+  "preset": true,
+  "created_at": "2026-06-04 17:41:13"
+}

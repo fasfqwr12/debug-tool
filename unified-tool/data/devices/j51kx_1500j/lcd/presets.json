@@ -1,0 +1,146 @@
+{
+ "version": "1.0",
+ "saveTime": "2026-12-04T18:50:00",
+ "presets": [
+  {
+   "id": "all_on",
+   "name": "全显",
+   "description": "76 段全亮，用于检验屏体",
+   "elements": {
+    "D1": "ON",
+    "D2": "ON",
+    "D3": "ON",
+    "D4": "ON",
+    "D5": "ON",
+    "D6": "ON",
+    "D7": "ON",
+    "D8": "ON",
+    "ball": "ON",
+    "arrow_bp": "ON",
+    "flag": "ON",
+    "arrow_ll": "ON",
+    "arrow_lr": "ON",
+    "dot": "ON",
+    "unit_y": "ON",
+    "unit_m": "ON",
+    "reticle": "ON",
+    "slope": "ON",
+    "bolt": "ON",
+    "pct_plus_v": "ON",
+    "pct_plus_h": "ON",
+    "pct_sign_a": "ON",
+    "pct_sign_b": "ON",
+    "batt_frame": "ON",
+    "batt_l1": "ON",
+    "batt_l2": "ON",
+    "batt_l3": "ON"
+   }
+  },
+  {
+   "id": "all_off",
+   "name": "全灭",
+   "description": "76 段全灭",
+   "elements": {
+    "D1": "OFF",
+    "D2": "OFF",
+    "D3": "OFF",
+    "D4": "OFF",
+    "D5": "OFF",
+    "D6": "OFF",
+    "D7": "OFF",
+    "D8": "OFF",
+    "ball": "OFF",
+    "arrow_bp": "OFF",
+    "flag": "OFF",
+    "arrow_ll": "OFF",
+    "arrow_lr": "OFF",
+    "dot": "OFF",
+    "unit_y": "OFF",
+    "unit_m": "OFF",
+    "reticle": "OFF",
+    "slope": "OFF",
+    "bolt": "OFF",
+    "pct_plus_v": "OFF",
+    "pct_plus_h": "OFF",
+    "pct_sign_a": "OFF",
+    "pct_sign_b": "OFF",
+    "batt_frame": "OFF",
+    "batt_l1": "OFF",
+    "batt_l2": "OFF",
+    "batt_l3": "OFF"
+   }
+  },
+  {
+   "id": "reticle_only",
+   "name": "仅分划板",
+   "description": "只亮 S9+S10 分划板",
+   "elements": {
+    "reticle": "ON"
+   }
+  },
+  {
+   "id": "mode2_ready",
+   "name": "Mode2 就绪",
+   "description": "球/旗/击球点/箭头 + 单位 + 分划板，上排横杠",
+   "elements": {
+    "ball": "ON",
+    "flag": "ON",
+    "dot": "ON",
+    "arrow_ll": "ON",
+    "arrow_lr": "ON",
+    "unit_y": "ON",
+    "reticle": "ON"
+   }
+  },
+  {
+   "id": "mode2_result",
+   "name": "Mode2 结果",
+   "description": "球到旗 135Y（上排）+ 旗 120Y（下排）",
+   "elements": {
+    "ball": "ON",
+    "flag": "ON",
+    "dot": "ON",
+    "arrow_bp": "ON",
+    "arrow_ll": "ON",
+    "arrow_lr": "ON",
+    "unit_y": "ON",
+    "reticle": "ON",
+    "D1": "SHOW",
+    "D2": "SHOW",
+    "D3": "SHOW",
+    "D4": "SHOW",
+    "D5": "SHOW",
+    "D6": "SHOW"
+   }
+  },
+  {
+   "id": "charging",
+   "name": "充电中",
+   "description": "电池三格 + 充电闪电",
+   "elements": {
+    "batt_frame": "ON",
+    "batt_l1": "ON",
+    "batt_l2": "ON",
+    "batt_l3": "ON",
+    "bolt": "ON"
+   }
+  },
+  {
+   "id": "slope_on",
+   "name": "坡度开",
+   "description": "坡度图标 + 坡度三角形 + 坡度百分比",
+   "elements": {
+    "slope": "ON",
+    "arrow_ll": "ON",
+    "arrow_lr": "ON",
+    "dot": "ON",
+    "pct_plus_v": "ON",
+    "pct_plus_h": "ON",
+    "pct_sign_a": "ON",
+    "pct_sign_b": "ON",
+    "D7": "SHOW",
+    "D8": "SHOW"
+   }
+  }
+ ]
+}

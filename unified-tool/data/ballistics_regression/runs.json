@@ -1,0 +1,2224 @@
+[
+  {
+    "run_id": "ballistic_reg_20260910_143730_022",
+    "created_at": "2026-09-10T06:37:30Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 0.3451730502023713,
+      "max_abs_elevation_mil": 0.09176342004886795,
+      "max_abs_windage_mil": 0.026741814412024167,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.3451730502023713,
+          "max_abs_elevation_mil": 0.09176342004886795,
+          "max_abs_windage_mil": 0.026741814412024167
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.3451730502023713,
+          "delta_elevation_mil": -0.010118348449479564,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.194188470853726,
+          "delta_elevation_mil": -0.020241977952966783,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_windage_mil": 0.023649513502549624
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051,
+          "delta_windage_mil": 0.026741814412024167
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_windage_mil": 0.023649513502549624
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552,
+          "delta_windage_mil": 0.017247425485042767
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.026741814412024167,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.023649513502549624,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.017247425485042767,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260910_143730_022.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_162257_182",
+    "created_at": "2026-07-29T08:22:57Z",
+    "matrix": "coverage",
+    "summary": {
+      "total": 655,
+      "ok": 617,
+      "status_counts": {
+        "ok": 617,
+        "reference_unreachable": 38
+      },
+      "max_abs_velocity_pct": 4.38041535239552,
+      "max_abs_elevation_mil": 1.8487982295510221,
+      "max_abs_windage_mil": 0.2526108095276056,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.3451730502023713,
+          "max_abs_elevation_mil": 0.09176342004886795,
+          "max_abs_windage_mil": 0.026741814412024167
+        },
+        "G1-low-field": {
+          "total": 160,
+          "ok": 154,
+          "unreachable": 6,
+          "max_abs_velocity_pct": 2.3125455756059385,
+          "max_abs_elevation_mil": 1.8487982295510221,
+          "max_abs_windage_mil": 0.046125378105767556
+        },
+        "G1-fast-flat": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 4.38041535239552,
+          "max_abs_elevation_mil": 1.4454108414509932,
+          "max_abs_windage_mil": 0.0
+        },
+        "G1-long-high-bc-wind": {
+          "total": 160,
+          "ok": 160,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.1714807046990208,
+          "max_abs_elevation_mil": 1.1564629023053925,
+          "max_abs_windage_mil": 0.2526108095276056
+        },
+        "G7-reference-wind": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 3.4997859380720997,
+          "max_abs_elevation_mil": 1.1307184765113476,
+          "max_abs_windage_mil": 0.1430422581746411
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "coverage G1-fast-flat 2000m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -4.38041535239552,
+          "delta_elevation_mil": 1.1912049695454243,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1950m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -4.1810728081502075,
+          "delta_elevation_mil": 1.0723937646959953,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1900m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.933520943569774,
+          "delta_elevation_mil": 0.8871578982452775,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1850m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1850.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.7419217141976056,
+          "delta_elevation_mil": 0.7953514502098429,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1800m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1800.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.554616712387319,
+          "delta_elevation_mil": 0.7139703843053056,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "coverage G1-low-field 2000m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.8487982295510221,
+          "delta_final_velocity_ms_pct": 0.2244735170533863,
+          "delta_windage_mil": 0.03131779668849366
+        },
+        {
+          "name": "coverage G1-low-field 1700m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1700.0,
+          "angle_deg": -20.0,
+          "delta_elevation_mil": -1.7746189347929686,
+          "delta_final_velocity_ms_pct": 1.1384495932773087,
+          "delta_windage_mil": 0.046125378105767556
+        },
+        {
+          "name": "coverage G1-low-field 1950m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1950.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.7426631321125967,
+          "delta_final_velocity_ms_pct": 0.19644999763467094,
+          "delta_windage_mil": 0.03027307407027946
+        },
+        {
+          "name": "coverage G1-low-field 1900m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1900.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.6400400299261122,
+          "delta_final_velocity_ms_pct": 0.16950564967908519,
+          "delta_windage_mil": 0.029250330399212876
+        },
+        {
+          "name": "coverage G1-low-field 1650m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1650.0,
+          "angle_deg": -20.0,
+          "delta_elevation_mil": -1.627975681135922,
+          "delta_final_velocity_ms_pct": 1.0494420620023999,
+          "delta_windage_mil": 0.04368163216159204
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "coverage G1-long-high-bc-wind 2000m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 2000.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.2526108095276056,
+          "delta_elevation_mil": -1.1564629023053925,
+          "delta_final_velocity_ms_pct": 1.6306850117925553
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1950m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1950.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.24268840678152337,
+          "delta_elevation_mil": -1.056171257773876,
+          "delta_final_velocity_ms_pct": 1.6239405550861503
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1900m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1900.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.23613607478047616,
+          "delta_elevation_mil": -0.9902836841768341,
+          "delta_final_velocity_ms_pct": 1.6530757969381311
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1850m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1850.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.22940784272321046,
+          "delta_elevation_mil": -0.9265456967874677,
+          "delta_final_velocity_ms_pct": 1.6930461919337378
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1800m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1800.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.21886861133683677,
+          "delta_elevation_mil": -0.8374288776962153,
+          "delta_final_velocity_ms_pct": 1.7107409041005095
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_162257_182.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_162139_432",
+    "created_at": "2026-07-29T08:21:39Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 0.3451730502023713,
+      "max_abs_elevation_mil": 0.09176342004886795,
+      "max_abs_windage_mil": 0.026741814412024167,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.3451730502023713,
+          "max_abs_elevation_mil": 0.09176342004886795,
+          "max_abs_windage_mil": 0.026741814412024167
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.3451730502023713,
+          "delta_elevation_mil": -0.010118348449479564,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.194188470853726,
+          "delta_elevation_mil": -0.020241977952966783,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_windage_mil": 0.023649513502549624
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051,
+          "delta_windage_mil": 0.026741814412024167
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_windage_mil": 0.023649513502549624
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552,
+          "delta_windage_mil": 0.017247425485042767
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.026741814412024167,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.023649513502549624,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.017247425485042767,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_162139_432.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_151242_184",
+    "created_at": "2026-07-29T07:12:42Z",
+    "matrix": "coverage",
+    "summary": {
+      "total": 655,
+      "ok": 617,
+      "status_counts": {
+        "ok": 617,
+        "reference_unreachable": 38
+      },
+      "max_abs_velocity_pct": 4.38041535239552,
+      "max_abs_elevation_mil": 1.8487982295510221,
+      "max_abs_windage_mil": 0.2526108095276056,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.3451730502023713,
+          "max_abs_elevation_mil": 0.09176342004886795,
+          "max_abs_windage_mil": 0.026741814412024167
+        },
+        "G1-low-field": {
+          "total": 160,
+          "ok": 154,
+          "unreachable": 6,
+          "max_abs_velocity_pct": 2.3125455756059385,
+          "max_abs_elevation_mil": 1.8487982295510221,
+          "max_abs_windage_mil": 0.046125378105767556
+        },
+        "G1-fast-flat": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 4.38041535239552,
+          "max_abs_elevation_mil": 1.4454108414509932,
+          "max_abs_windage_mil": 0.0
+        },
+        "G1-long-high-bc-wind": {
+          "total": 160,
+          "ok": 160,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.1714807046990208,
+          "max_abs_elevation_mil": 1.1564629023053925,
+          "max_abs_windage_mil": 0.2526108095276056
+        },
+        "G7-reference-wind": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 3.4997859380720997,
+          "max_abs_elevation_mil": 1.1307184765113476,
+          "max_abs_windage_mil": 0.1430422581746411
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "coverage G1-fast-flat 2000m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -4.38041535239552,
+          "delta_elevation_mil": 1.1912049695454243,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1950m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -4.1810728081502075,
+          "delta_elevation_mil": 1.0723937646959953,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1900m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.933520943569774,
+          "delta_elevation_mil": 0.8871578982452775,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1850m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1850.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.7419217141976056,
+          "delta_elevation_mil": 0.7953514502098429,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "coverage G1-fast-flat 1800m angle35",
+          "model": "G1",
+          "coverage_group": "G1-fast-flat",
+          "range_m": 1800.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -3.554616712387319,
+          "delta_elevation_mil": 0.7139703843053056,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "coverage G1-low-field 2000m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.8487982295510221,
+          "delta_final_velocity_ms_pct": 0.2244735170533863,
+          "delta_windage_mil": 0.03131779668849366
+        },
+        {
+          "name": "coverage G1-low-field 1700m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1700.0,
+          "angle_deg": -20.0,
+          "delta_elevation_mil": -1.7746189347929686,
+          "delta_final_velocity_ms_pct": 1.1384495932773087,
+          "delta_windage_mil": 0.046125378105767556
+        },
+        {
+          "name": "coverage G1-low-field 1950m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1950.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.7426631321125967,
+          "delta_final_velocity_ms_pct": 0.19644999763467094,
+          "delta_windage_mil": 0.03027307407027946
+        },
+        {
+          "name": "coverage G1-low-field 1900m angle0",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1900.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -1.6400400299261122,
+          "delta_final_velocity_ms_pct": 0.16950564967908519,
+          "delta_windage_mil": 0.029250330399212876
+        },
+        {
+          "name": "coverage G1-low-field 1650m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-low-field",
+          "range_m": 1650.0,
+          "angle_deg": -20.0,
+          "delta_elevation_mil": -1.627975681135922,
+          "delta_final_velocity_ms_pct": 1.0494420620023999,
+          "delta_windage_mil": 0.04368163216159204
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "coverage G1-long-high-bc-wind 2000m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 2000.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.2526108095276056,
+          "delta_elevation_mil": -1.1564629023053925,
+          "delta_final_velocity_ms_pct": 1.6306850117925553
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1950m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1950.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.24268840678152337,
+          "delta_elevation_mil": -1.056171257773876,
+          "delta_final_velocity_ms_pct": 1.6239405550861503
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1900m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1900.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.23613607478047616,
+          "delta_elevation_mil": -0.9902836841768341,
+          "delta_final_velocity_ms_pct": 1.6530757969381311
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1850m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1850.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.22940784272321046,
+          "delta_elevation_mil": -0.9265456967874677,
+          "delta_final_velocity_ms_pct": 1.6930461919337378
+        },
+        {
+          "name": "coverage G1-long-high-bc-wind 1800m angle-20",
+          "model": "G1",
+          "coverage_group": "G1-long-high-bc-wind",
+          "range_m": 1800.0,
+          "angle_deg": -20.0,
+          "delta_windage_mil": 0.21886861133683677,
+          "delta_elevation_mil": -0.8374288776962153,
+          "delta_final_velocity_ms_pct": 1.7107409041005095
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_151242_184.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_151241_659",
+    "created_at": "2026-07-29T07:12:41Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 0.3451730502023713,
+      "max_abs_elevation_mil": 0.09176342004886795,
+      "max_abs_windage_mil": 0.026741814412024167,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.3451730502023713,
+          "max_abs_elevation_mil": 0.09176342004886795,
+          "max_abs_windage_mil": 0.026741814412024167
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.3451730502023713,
+          "delta_elevation_mil": -0.010118348449479564,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.194188470853726,
+          "delta_elevation_mil": -0.020241977952966783,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_windage_mil": 0.023649513502549624
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051,
+          "delta_windage_mil": 0.026741814412024167
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816,
+          "delta_windage_mil": 0.023649513502549624
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552,
+          "delta_windage_mil": 0.017247425485042767
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.026741814412024167,
+          "delta_elevation_mil": -0.09176342004886795,
+          "delta_final_velocity_ms_pct": -0.06488731216124051
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.023649513502549624,
+          "delta_elevation_mil": -0.08934909842430017,
+          "delta_final_velocity_ms_pct": -0.10559534540670816
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.017247425485042767,
+          "delta_elevation_mil": -0.0675980288365019,
+          "delta_final_velocity_ms_pct": -0.028513785603365552
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_151241_659.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143844_675",
+    "created_at": "2026-07-29T06:38:44Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 3.2395479903443434,
+      "max_abs_elevation_mil": 0.08356611246219803,
+      "max_abs_windage_mil": 0.05679173449411645,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.6751787073320041,
+          "delta_elevation_mil": 0.003888743072737233,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.5307061821628745,
+          "delta_elevation_mil": -0.0034036658039189316,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "308 WIN 168gr Match 300m",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.3752775081380597,
+          "delta_elevation_mil": -0.007999880022072414,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "243 WIN 95gr SST 400m",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 400.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.024453288799334283,
+          "delta_final_velocity_ms_pct": -0.09969758879855986,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.05679173449411645,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.038235724191237,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.009344590735050007,
+          "delta_elevation_mil": -0.019971056638015572,
+          "delta_final_velocity_ms_pct": 0.1587200560923426
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143844_675.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143756_583",
+    "created_at": "2026-07-29T06:37:56Z",
+    "matrix": "coverage",
+    "summary": {
+      "total": 655,
+      "ok": 617,
+      "status_counts": {
+        "ok": 617,
+        "reference_unreachable": 38
+      },
+      "max_abs_velocity_pct": 44.57699543563313,
+      "max_abs_elevation_mil": 16.102904193547403,
+      "max_abs_windage_mil": 3.0847116372221492,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        },
+        "G1-low-field": {
+          "total": 160,
+          "ok": 154,
+          "unreachable": 6,
+          "max_abs_velocity_pct": 2.3125455756059385,
+          "max_abs_elevation_mil": 1.8487982295510221,
+          "max_abs_windage_mil": 0.046125378105767556
+        },
+        "G1-fast-flat": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 4.38041535239552,
+          "max_abs_elevation_mil": 1.4454108414509932,
+          "max_abs_windage_mil": 0.0
+        },
+        "G1-long-high-bc-wind": {
+          "total": 160,
+          "ok": 160,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.1714807046990208,
+          "max_abs_elevation_mil": 1.1564629023053925,
+          "max_abs_windage_mil": 0.2526108095276056
+        },
+        "G7-reference-wind": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 44.57699543563313,
+          "max_abs_elevation_mil": 16.102904193547403,
+          "max_abs_windage_mil": 3.0847116372221492
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -44.57699543563313,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_windage_mil": -3.0847116372221492
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -42.93258011338198,
+          "delta_elevation_mil": 12.281426282030871,
+          "delta_windage_mil": -2.7924476190865164
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -42.504206714059585,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_windage_mil": -2.691912601614365
+        },
+        {
+          "name": "coverage G7-reference-wind 1900m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -41.19600467810399,
+          "delta_elevation_mil": 10.109803546010959,
+          "delta_windage_mil": -2.5087718689943106
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -41.04274440632681,
+          "delta_elevation_mil": 13.408426490230148,
+          "delta_windage_mil": -2.4250842408382765
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_final_velocity_ms_pct": -42.504206714059585,
+          "delta_windage_mil": -2.691912601614365
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 16.038173430226934,
+          "delta_final_velocity_ms_pct": -39.9772453204411,
+          "delta_windage_mil": -2.5294013819805325
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_final_velocity_ms_pct": -44.57699543563313,
+          "delta_windage_mil": -3.0847116372221492
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": 13.408426490230148,
+          "delta_final_velocity_ms_pct": -41.04274440632681,
+          "delta_windage_mil": -2.4250842408382765
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 13.197870759241049,
+          "delta_final_velocity_ms_pct": -38.68021718922826,
+          "delta_windage_mil": -2.259419747387197
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -3.0847116372221492,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_final_velocity_ms_pct": -44.57699543563313
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -2.7924476190865164,
+          "delta_elevation_mil": 12.281426282030871,
+          "delta_final_velocity_ms_pct": -42.93258011338198
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": -2.691912601614365,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_final_velocity_ms_pct": -42.504206714059585
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -2.5294013819805325,
+          "delta_elevation_mil": 16.038173430226934,
+          "delta_final_velocity_ms_pct": -39.9772453204411
+        },
+        {
+          "name": "coverage G7-reference-wind 1900m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -2.5087718689943106,
+          "delta_elevation_mil": 10.109803546010959,
+          "delta_final_velocity_ms_pct": -41.19600467810399
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143756_583.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143514",
+    "created_at": "2026-07-29T06:35:14Z",
+    "matrix": "coverage",
+    "summary": {
+      "total": 655,
+      "ok": 617,
+      "status_counts": {
+        "ok": 617,
+        "reference_unreachable": 38
+      },
+      "max_abs_velocity_pct": 44.57699543563313,
+      "max_abs_elevation_mil": 16.102904193547403,
+      "max_abs_windage_mil": 3.0847116372221492,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        },
+        "G1-low-field": {
+          "total": 160,
+          "ok": 154,
+          "unreachable": 6,
+          "max_abs_velocity_pct": 2.3125455756059385,
+          "max_abs_elevation_mil": 1.8487982295510221,
+          "max_abs_windage_mil": 0.046125378105767556
+        },
+        "G1-fast-flat": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 4.38041535239552,
+          "max_abs_elevation_mil": 1.4454108414509932,
+          "max_abs_windage_mil": 0.0
+        },
+        "G1-long-high-bc-wind": {
+          "total": 160,
+          "ok": 160,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.1714807046990208,
+          "max_abs_elevation_mil": 1.1564629023053925,
+          "max_abs_windage_mil": 0.2526108095276056
+        },
+        "G7-reference-wind": {
+          "total": 160,
+          "ok": 144,
+          "unreachable": 16,
+          "max_abs_velocity_pct": 44.57699543563313,
+          "max_abs_elevation_mil": 16.102904193547403,
+          "max_abs_windage_mil": 3.0847116372221492
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -44.57699543563313,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_windage_mil": -3.0847116372221492
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -42.93258011338198,
+          "delta_elevation_mil": 12.281426282030871,
+          "delta_windage_mil": -2.7924476190865164
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -42.504206714059585,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_windage_mil": -2.691912601614365
+        },
+        {
+          "name": "coverage G7-reference-wind 1900m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -41.19600467810399,
+          "delta_elevation_mil": 10.109803546010959,
+          "delta_windage_mil": -2.5087718689943106
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -41.04274440632681,
+          "delta_elevation_mil": 13.408426490230148,
+          "delta_windage_mil": -2.4250842408382765
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_final_velocity_ms_pct": -42.504206714059585,
+          "delta_windage_mil": -2.691912601614365
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 16.038173430226934,
+          "delta_final_velocity_ms_pct": -39.9772453204411,
+          "delta_windage_mil": -2.5294013819805325
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_final_velocity_ms_pct": -44.57699543563313,
+          "delta_windage_mil": -3.0847116372221492
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": 13.408426490230148,
+          "delta_final_velocity_ms_pct": -41.04274440632681,
+          "delta_windage_mil": -2.4250842408382765
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 13.197870759241049,
+          "delta_final_velocity_ms_pct": -38.68021718922826,
+          "delta_windage_mil": -2.259419747387197
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "coverage G7-reference-wind 2000m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -3.0847116372221492,
+          "delta_elevation_mil": 14.678517326796182,
+          "delta_final_velocity_ms_pct": -44.57699543563313
+        },
+        {
+          "name": "coverage G7-reference-wind 1950m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1950.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -2.7924476190865164,
+          "delta_elevation_mil": 12.281426282030871,
+          "delta_final_velocity_ms_pct": -42.93258011338198
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle20",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": -2.691912601614365,
+          "delta_elevation_mil": 16.102904193547403,
+          "delta_final_velocity_ms_pct": -42.504206714059585
+        },
+        {
+          "name": "coverage G7-reference-wind 2000m angle0",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 2000.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -2.5294013819805325,
+          "delta_elevation_mil": 16.038173430226934,
+          "delta_final_velocity_ms_pct": -39.9772453204411
+        },
+        {
+          "name": "coverage G7-reference-wind 1900m angle35",
+          "model": "G7",
+          "coverage_group": "G7-reference-wind",
+          "range_m": 1900.0,
+          "angle_deg": 35.0,
+          "delta_windage_mil": -2.5087718689943106,
+          "delta_elevation_mil": 10.109803546010959,
+          "delta_final_velocity_ms_pct": -41.19600467810399
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143514.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143335",
+    "created_at": "2026-07-29T06:33:35Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 3.2395479903443434,
+      "max_abs_elevation_mil": 0.08356611246219803,
+      "max_abs_windage_mil": 0.05679173449411645,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.6751787073320041,
+          "delta_elevation_mil": 0.003888743072737233,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.5307061821628745,
+          "delta_elevation_mil": -0.0034036658039189316,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "308 WIN 168gr Match 300m",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.3752775081380597,
+          "delta_elevation_mil": -0.007999880022072414,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "243 WIN 95gr SST 400m",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 400.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.024453288799334283,
+          "delta_final_velocity_ms_pct": -0.09969758879855986,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.05679173449411645,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.038235724191237,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.009344590735050007,
+          "delta_elevation_mil": -0.019971056638015572,
+          "delta_final_velocity_ms_pct": 0.1587200560923426
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143335.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143333",
+    "created_at": "2026-07-29T06:33:33Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 3.2395479903443434,
+      "max_abs_elevation_mil": 0.08356611246219803,
+      "max_abs_windage_mil": 0.05679173449411645,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.6751787073320041,
+          "delta_elevation_mil": 0.003888743072737233,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.5307061821628745,
+          "delta_elevation_mil": -0.0034036658039189316,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "308 WIN 168gr Match 300m",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.3752775081380597,
+          "delta_elevation_mil": -0.007999880022072414,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "243 WIN 95gr SST 400m",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 400.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.024453288799334283,
+          "delta_final_velocity_ms_pct": -0.09969758879855986,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.05679173449411645,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.038235724191237,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.009344590735050007,
+          "delta_elevation_mil": -0.019971056638015572,
+          "delta_final_velocity_ms_pct": 0.1587200560923426
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143333.json"
+  },
+  {
+    "run_id": "ballistic_reg_20260729_143255",
+    "created_at": "2026-07-29T06:32:55Z",
+    "matrix": "quick",
+    "summary": {
+      "total": 15,
+      "ok": 15,
+      "status_counts": {
+        "ok": 15
+      },
+      "max_abs_velocity_pct": 3.2395479903443434,
+      "max_abs_elevation_mil": 0.08356611246219803,
+      "max_abs_windage_mil": 0.05679173449411645,
+      "by_group": {
+        "G1": {
+          "total": 9,
+          "ok": 9,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 0.1508781677749631,
+          "max_abs_elevation_mil": 0.06682049551178793,
+          "max_abs_windage_mil": 0.003834730566227351
+        },
+        "G7": {
+          "total": 6,
+          "ok": 6,
+          "unreachable": 0,
+          "max_abs_velocity_pct": 3.2395479903443434,
+          "max_abs_elevation_mil": 0.08356611246219803,
+          "max_abs_windage_mil": 0.05679173449411645
+        }
+      },
+      "worst_velocity_pct": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill35",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 35.0,
+          "delta_final_velocity_ms_pct": -0.6751787073320041,
+          "delta_elevation_mil": 0.003888743072737233,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "308 WIN 168gr Match 300m uphill20",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_final_velocity_ms_pct": -0.5307061821628745,
+          "delta_elevation_mil": -0.0034036658039189316,
+          "delta_windage_mil": 0.0
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "308 WIN 168gr Match 300m",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 0.0,
+          "delta_final_velocity_ms_pct": -0.3752775081380597,
+          "delta_elevation_mil": -0.007999880022072414,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_elevation_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434,
+          "delta_windage_mil": 0.05679173449411645
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891,
+          "delta_windage_mil": -0.038235724191237
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969,
+          "delta_windage_mil": 0.003834730566227351
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631,
+          "delta_windage_mil": 0.0025060501568668347
+        },
+        {
+          "name": "243 WIN 95gr SST 400m",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 400.0,
+          "angle_deg": 0.0,
+          "delta_elevation_mil": -0.024453288799334283,
+          "delta_final_velocity_ms_pct": -0.09969758879855986,
+          "delta_windage_mil": 0.0
+        }
+      ],
+      "worst_windage_mil": [
+        {
+          "name": "308 WIN 168gr Match 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": 0.05679173449411645,
+          "delta_elevation_mil": -0.08356611246219803,
+          "delta_final_velocity_ms_pct": 3.2395479903443434
+        },
+        {
+          "name": "300 WM 178gr ELD-X 800m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 800.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.038235724191237,
+          "delta_elevation_mil": 0.06993453957618812,
+          "delta_final_velocity_ms_pct": 0.4395631611714891
+        },
+        {
+          "name": "6.5 Creedmoor 143gr ELD-X 600m wind4",
+          "model": "G7",
+          "coverage_group": "",
+          "range_m": 600.0,
+          "angle_deg": 0.0,
+          "delta_windage_mil": -0.009344590735050007,
+          "delta_elevation_mil": -0.019971056638015572,
+          "delta_final_velocity_ms_pct": 0.1587200560923426
+        },
+        {
+          "name": "user G1 500m/s 300m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 300.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.003834730566227351,
+          "delta_elevation_mil": -0.06682049551178793,
+          "delta_final_velocity_ms_pct": -0.12424833205995969
+        },
+        {
+          "name": "user G1 500m/s 250m tilt20 wind",
+          "model": "G1",
+          "coverage_group": "",
+          "range_m": 250.0,
+          "angle_deg": 20.0,
+          "delta_windage_mil": 0.0025060501568668347,
+          "delta_elevation_mil": -0.03180078342832715,
+          "delta_final_velocity_ms_pct": -0.1508781677749631
+        }
+      ]
+    },
+    "path": "E:\\phase1\\debug_toll\\unified-tool\\data\\ballistics_regression\\runs\\ballistic_reg_20260729_143255.json"
+  }
+]

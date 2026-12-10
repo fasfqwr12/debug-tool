@@ -1,0 +1,22 @@
+{
+  "id": "default_air_guard",
+  "name": "🚨 air/cover 守门",
+  "description": "67 129 154 158 159 175 (空场/盖板必须 reject 100/100)",
+  "sessions": [
+    67,
+    129,
+    154,
+    158,
+    159,
+    175
+  ],
+  "trials": 100,
+  "max_accum": 14,
+  "seed": 20260527,
+  "random_mode": "sample",
+  "filter_mode": 0,
+  "top_n": 5,
+  "freq_split": false,
+  "preset": true,
+  "created_at": "2026-05-27 20:06:09"
+}

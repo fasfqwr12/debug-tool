@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../GreenLaser-Project/firmware/30hmini绿最新"
+		},
+		{
+			"path": "../../GreenLaser-Project/unified-tool"
+		}
+	],
+	"settings": {
+		"html.autoClosingTags": false
+	}
+}

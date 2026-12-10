@@ -1,0 +1,8 @@
+{
+  "currentDevice": "gd303_30h",
+  "lastPort": "COM4",
+  "autoScan": true,
+  "autoDiag": true,
+  "ignoreCheck": false,
+  "customCmds": []
+}

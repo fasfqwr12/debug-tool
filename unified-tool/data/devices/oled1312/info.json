@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "deviceId": "oled1312",
+  "name": "OLED1312 圆屏",
+  "description": "1.31\" 透明OLED 图案型圆屏，187 段 / 384 bit (SA/SB/SC 各128)",
+  "createdAt": "2026-10-19T14:41:53",
+  "updatedAt": "2026-10-27T14:51:52.163597",
+  "lcdType": "segment",
+  "bufferSize": 48,
+  "comCount": 3,
+  "frameFormat": {
+    "header": "AA",
+    "direction": {
+      "send": "EE",
+      "recv": "FE"
+    },
+    "footer": "BB FF",
+    "checksum": "XOR"
+  }
+}

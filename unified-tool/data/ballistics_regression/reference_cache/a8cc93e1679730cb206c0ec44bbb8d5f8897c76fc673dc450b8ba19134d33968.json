@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "error": "",
+  "reference_method": "py_ballisticcalc_RK4_wind_vector_v1",
+  "created_at": "2026-07-29T06:34:58Z",
+  "metrics": {
+    "time_s": 3.913299288528823,
+    "final_velocity_ms": 303.8716598166181,
+    "elevation_mil": 24.680295090400755,
+    "windage_mil": -5.506523630658108,
+    "energy_j": 461.7275288230214
+  }
+}

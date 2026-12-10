@@ -1,0 +1,1626 @@
+﻿#include "Sys_APP.h"
+#include "I2_Debug_Switch.h"
+#include <string.h>
+#if I2_ENABLE_PRINTF_LOG
+#include <stdio.h>
+#endif
+
+#define SYS_LOG_SWITCH I2_ENABLE_PRINTF_LOG
+
+#if SYS_LOG_SWITCH
+    #include <stdio.h>
+    extern volatile os_uint8_t g_debug_log_on;
+    #define SYS_LOG(...) do { if (g_debug_log_on) { printf(__VA_ARGS__); } } while (0)
+#else
+    #define SYS_LOG(...) ((void)0)
+#endif
+
+#define __SYS_CAL_ANGLE_MODE_SWITCH__ 0
+#define __SYS_CAL_DIST_MODE_SWITCH__  __TESTCFG_CAL_DIST_SWITCH__
+
+static CONFIG_PARAMS *sys_par = OS_NULL;
+
+static volatile _Serial_measure_protocol *sys_protocol = &Serial_com_pro;
+extern os_int16_t LD_adj_value; //LD����ֵ
+
+static os_int16_t s_i2_bias_dt_x10 = 0;
+static os_int16_t s_i2_bias_temp_x10 = 250;
+static os_uint8_t s_i2_bias_status = I2_BIAS_STATUS_CAL_FALLBACK;
+
+#ifndef APD_PWM_FREQ_PROFILE_15K
+#define APD_PWM_FREQ_PROFILE_15K       0
+#endif
+#ifndef APD_PWM_FREQ_PROFILE_37K_ORIG
+#define APD_PWM_FREQ_PROFILE_37K_ORIG  1
+#endif
+#ifndef APD_PWM_FREQ_PROFILE_75K
+#define APD_PWM_FREQ_PROFILE_75K       2
+#endif
+#ifndef APD_PWM_FREQ_PROFILE
+#define APD_PWM_FREQ_PROFILE APD_PWM_FREQ_PROFILE_15K
+#endif
+
+/* PATCH: PWM ARR 1500 -> 2400 (30kHz). APD PWM constants scaled by 1.6.
+ * LD uses DAC (12-bit), unrelated to ARR. */
+#define I2_APD_PWM_SCAN_MIN        48      /* 30 * 1.6 */
+#define I2_APD_PWM_RUNTIME_MAX     1200    /* 750 * 1.6 */
+#define I2_LD_PWM_SCAN_MIN         2000
+#define I2_LD_PWM_RUNTIME_MAX      3000
+#define I2_LD_PWM_COARSE_STEP      16
+#define I2_LD_S2_PWM_HIGH_LIMIT    2131    /* lower PWM means higher LD voltage */
+#define I2_LD_S2_PWM_LOW_LIMIT     2342
+#define I2_APD_PWM_COARSE_STEP     40      /* PATCH: 25 * 1.6 */
+#define I2_BIAS_SCAN_COARSE_MS     20
+#define I2_BIAS_SCAN_FINE_MS       20
+#define I2_BIAS_SCAN_FINAL_MS      15
+#define I2_BIAS_PENDING_MASK_APD   0x01
+#define I2_BIAS_PENDING_MASK_LD    0x02
+#define I2_LD_S2_COLD_NUM          18      /* +1.8 PWM/C: low temp lowers LD voltage */
+#define I2_LD_S2_HOT_NUM           10      /* -1.0 PWM/C: high temp raises LD voltage */
+#define I2_LD_S2_TEMP_DEN          100
+
+#if (APD_PWM_FREQ_PROFILE == APD_PWM_FREQ_PROFILE_15K)
+#define I2_APD_PWM_SCAN_START_C    349     /* PATCH: 218 * 1.6 (slot 0 start) */
+#define I2_APD_PWM_SCAN_START_NF   600     /* PATCH: 375 * 1.6 (slot 1/2 start) */
+#elif (APD_PWM_FREQ_PROFILE == APD_PWM_FREQ_PROFILE_75K)
+#define I2_APD_PWM_SCAN_START_C    448
+#define I2_APD_PWM_SCAN_START_NF   899
+#else
+#define I2_APD_PWM_SCAN_START_C    250
+#define I2_APD_PWM_SCAN_START_NF   749
+#endif
+
+typedef struct
+{
+    os_uint8_t ld_min;
+    os_uint8_t ld_max;
+    os_uint8_t apd_min;
+    os_uint8_t apd_max;
+    os_uint16_t ld_scan_start;
+    os_uint16_t apd_scan_start;
+} I2_Bias_Target;
+
+/* PATCH: ��Ŀ�� V ��Ӧ�����ɨ��Χ
+ *   slot 0:  LD 10V (9~11), APD 100V (98~102), LD ��ɨ��� 2530, APD ɨ��� 220
+ *   slot 1:  LD 20V (19~21), APD 100V (98~102), LD ɨ��� 2458, APD ɨ��� 220
+ *   slot 2:  LD 60V (58~62), APD 140V (138~142), LD ɨ��� 2163, APD ɨ��� 600 */
+static const I2_Bias_Target s_i2_bias_targets[I2_BIAS_STAGE_COUNT] =
+{
+    {  9, 11,  98, 102, 2530, 220 },
+    { 19, 21,  98, 102, 2458, 220 },
+    { 58, 62, 138, 142, 2163, 600 },
+};
+
+static os_uint8_t s_i2_bias_pending_mask[I2_BIAS_STAGE_COUNT] = {0};
+static os_uint16_t s_i2_bias_pending_ld_vbr[I2_BIAS_STAGE_COUNT] = {0};
+static os_uint16_t s_i2_bias_pending_apd_vbr[I2_BIAS_STAGE_COUNT] = {0};
+
+static os_uint16_t i2_bias_clamp_u16(os_int32_t value, os_uint16_t min_v, os_uint16_t max_v)
+{
+    if(value < (os_int32_t)min_v)
+        return min_v;
+    if(value > (os_int32_t)max_v)
+        return max_v;
+    return (os_uint16_t)value;
+}
+
+static os_int16_t i2_bias_read_temp_x10(void)
+{
+    float t = read_temperature();
+    if(t > 90.0f)
+        return 900;
+    if(t < -40.0f)
+        return -400;
+    return (os_int16_t)(t * 10.0f);
+}
+
+#if I2_BIAS_TEMP_LINEAR_MODE
+static os_int16_t i2_bias_round_div_i32(os_int32_t num, os_int32_t den)
+{
+    if(den <= 0)
+        return 0;
+    if(num >= 0)
+        return (os_int16_t)((num + (den / 2)) / den);
+    return (os_int16_t)(-(((-num) + (den / 2)) / den));
+}
+
+static os_int16_t i2_bias_linear_coeff(os_uint8_t stage, os_uint8_t is_apd)
+{
+    static const os_int16_t ld_per80[I2_BIAS_STAGE_COUNT] =
+    {
+        I2_BIAS_LINEAR_LD_S0_PER80,
+        I2_BIAS_LINEAR_LD_S1_PER80,
+        I2_BIAS_LINEAR_LD_S2_PER80
+    };
+    static const os_int16_t apd_per80[I2_BIAS_STAGE_COUNT] =
+    {
+        I2_BIAS_LINEAR_APD_S0_PER80,
+        I2_BIAS_LINEAR_APD_S1_PER80,
+        I2_BIAS_LINEAR_APD_S2_PER80
+    };
+
+    if(stage >= I2_BIAS_STAGE_COUNT)
+        stage = (I2_BIAS_STAGE_COUNT - 1);
+    return is_apd ? apd_per80[stage] : ld_per80[stage];
+}
+
+static os_uint16_t i2_bias_apply_linear_temp(os_uint8_t stage,
+                                             os_uint16_t cfg_set,
+                                             os_uint8_t is_apd)
+{
+    CONFIG_PARAMS *cfg = get_config_params();
+    os_int16_t coeff = i2_bias_linear_coeff(stage, is_apd);
+    os_int32_t dt_x10;
+    os_int32_t delta_num;
+    os_int16_t delta;
+    os_uint16_t min_v;
+    os_uint16_t max_v;
+
+    if(coeff == 0)
+        return cfg_set;
+    if((cfg == OS_NULL) || (cfg->Bias_Cal_Flag != 1) ||
+       (cfg->Cal_Temp_x10 < -400) || (cfg->Cal_Temp_x10 > 900))
+    {
+        s_i2_bias_status |= I2_BIAS_STATUS_CAL_FALLBACK;
+        return cfg_set;
+    }
+
+    dt_x10 = (os_int32_t)cfg->Cal_Temp_x10 - s_i2_bias_temp_x10;
+    s_i2_bias_dt_x10 = (os_int16_t)dt_x10;
+    if((dt_x10 > I2_BIAS_TEMP_WARN_DELTA_X10) ||
+       (dt_x10 < -I2_BIAS_TEMP_WARN_DELTA_X10))
+    {
+        s_i2_bias_status |= I2_BIAS_STATUS_TEMP_WARN;
+    }
+
+    delta_num = (os_int32_t)coeff * dt_x10;
+    if((!is_apd) && (stage < 2))
+    {
+        os_int32_t abs_dt_x10 = (dt_x10 >= 0) ? dt_x10 : -dt_x10;
+        os_int32_t abs_coeff = (coeff >= 0) ? coeff : -coeff;
+        delta_num = -(abs_coeff * abs_dt_x10);
+    }
+    delta = i2_bias_round_div_i32(delta_num, I2_BIAS_LINEAR_DEN_X10);
+    if(is_apd)
+    {
+        min_v = I2_APD_PWM_SCAN_MIN;
+        max_v = I2_APD_PWM_RUNTIME_MAX;
+    }
+    else
+    {
+        min_v = I2_LD_PWM_SCAN_MIN;
+        max_v = I2_LD_PWM_RUNTIME_MAX;
+    }
+
+    if(((os_int32_t)cfg_set + delta < (os_int32_t)min_v) ||
+       ((os_int32_t)cfg_set + delta > (os_int32_t)max_v))
+    {
+        s_i2_bias_status |= is_apd ? I2_BIAS_STATUS_APD_LIMIT : I2_BIAS_STATUS_LD_LIMIT;
+    }
+    return i2_bias_clamp_u16((os_int32_t)cfg_set + delta, min_v, max_v);
+}
+#endif
+
+#if !I2_BIAS_TEMP_LINEAR_MODE
+static os_uint16_t i2_bias_stage2_ld_apply_temp(os_uint16_t cfg_set)
+{
+    CONFIG_PARAMS *cfg = get_config_params();
+    os_int32_t dt_x10;
+    os_int32_t delta;
+
+    if((cfg == OS_NULL) || (cfg->Bias_Cal_Flag != 1) ||
+       (cfg->Cal_Temp_x10 < -400) || (cfg->Cal_Temp_x10 > 900))
+    {
+        return cfg_set;
+    }
+
+    dt_x10 = (os_int32_t)s_i2_bias_temp_x10 - cfg->Cal_Temp_x10;
+    if(dt_x10 < 0)
+    {
+        delta = ((-dt_x10) * I2_LD_S2_COLD_NUM) / I2_LD_S2_TEMP_DEN;
+    }
+    else
+    {
+        delta = -((dt_x10 * I2_LD_S2_HOT_NUM) / I2_LD_S2_TEMP_DEN);
+    }
+
+    return i2_bias_clamp_u16((os_int32_t)cfg_set + delta,
+                             I2_LD_S2_PWM_HIGH_LIMIT,
+                             I2_LD_S2_PWM_LOW_LIMIT);
+}
+#endif
+
+static os_uint16_t i2_bias_err(os_uint16_t fb, os_uint16_t target_vbr)
+{
+    return (fb > target_vbr) ? (fb - target_vbr) : (target_vbr - fb);
+}
+
+static os_uint8_t i2_bias_slot_ch(os_uint8_t slot, os_uint8_t channel)
+{
+    return (os_uint8_t)(((slot & 0x0f) << 4) | (channel & 0x0f));
+}
+
+static void i2_bias_update_best(os_uint16_t pwm,
+                                os_uint16_t fb,
+                                os_uint16_t target_vbr,
+                                os_uint16_t *best_pwm,
+                                os_uint16_t *best_fb,
+                                os_uint16_t *best_err)
+{
+    os_uint16_t err = i2_bias_err(fb, target_vbr);
+    if(err < *best_err)
+    {
+        *best_err = err;
+        *best_pwm = pwm;
+        *best_fb = fb;
+    }
+}
+
+static os_uint8_t i2_bias_scan_ld(os_uint8_t slot,
+                                  os_uint16_t target_vbr,
+                                  os_uint16_t *pwm_out,
+                                  os_uint16_t *fb_out,
+                                  I2_Bias_ProgressCb progress_cb)
+{
+    os_uint16_t pwm;
+    os_uint16_t fb;
+    os_uint16_t best_pwm = I2_LD_PWM_SCAN_MIN;
+    os_uint16_t best_fb = 0;
+    os_uint16_t best_err = 0xffff;
+    os_uint16_t fine_min;
+    os_uint16_t fine_max;
+
+    if((slot >= I2_BIAS_STAGE_COUNT) || (pwm_out == OS_NULL) || (fb_out == OS_NULL) ||
+       (target_vbr == 0) || (target_vbr > 500))
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    /* 从起始点开始扫描，允许向下或向上调整，但不能低于下限或高于上限 */
+    pwm = i2_bias_clamp_u16(s_i2_bias_targets[slot].ld_scan_start,
+                            I2_LD_PWM_SCAN_MIN,
+                            I2_LD_PWM_RUNTIME_MAX);
+    while(1)
+    {
+        DAC_Voltage_OutPut(pwm);
+        SYS_MDELAY(I2_BIAS_SCAN_COARSE_MS);
+        fb = Get_LD_VBR();
+        if(progress_cb != OS_NULL)
+            progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_LD), I2_BIAS_CFG_OK, pwm, fb);
+        i2_bias_update_best(pwm, fb, target_vbr, &best_pwm, &best_fb, &best_err);
+        if(best_err <= 2)
+            break;
+
+        /* 如果当前 VBR 低于目标，需要降低 PWM（PWM 越低，VBR 越高） */
+        if(fb < target_vbr)
+        {
+            if(pwm <= I2_LD_PWM_SCAN_MIN)
+                break;
+            if((os_uint16_t)(pwm - I2_LD_PWM_SCAN_MIN) <= I2_LD_PWM_COARSE_STEP)
+                pwm = I2_LD_PWM_SCAN_MIN;
+            else
+                pwm = (os_uint16_t)(pwm - I2_LD_PWM_COARSE_STEP);
+        }
+        /* 如果当前 VBR 高于目标，需要增加 PWM（PWM 越高，VBR 越低） */
+        else
+        {
+            if(pwm >= I2_LD_PWM_RUNTIME_MAX)
+                break;
+            if((os_uint16_t)(I2_LD_PWM_RUNTIME_MAX - pwm) <= I2_LD_PWM_COARSE_STEP)
+                pwm = I2_LD_PWM_RUNTIME_MAX;
+            else
+                pwm = (os_uint16_t)(pwm + I2_LD_PWM_COARSE_STEP);
+        }
+    }
+
+    fine_min = (best_pwm > (I2_LD_PWM_SCAN_MIN + I2_LD_PWM_COARSE_STEP)) ?
+               (os_uint16_t)(best_pwm - I2_LD_PWM_COARSE_STEP) : I2_LD_PWM_SCAN_MIN;
+    fine_max = (best_pwm < (I2_LD_PWM_RUNTIME_MAX - I2_LD_PWM_COARSE_STEP)) ?
+               (os_uint16_t)(best_pwm + I2_LD_PWM_COARSE_STEP) : I2_LD_PWM_RUNTIME_MAX;
+
+    for(pwm=fine_min; pwm<=fine_max; pwm++)
+    {
+        DAC_Voltage_OutPut(pwm);
+        SYS_MDELAY(I2_BIAS_SCAN_FINE_MS);
+        fb = Get_LD_VBR();
+        if(progress_cb != OS_NULL)
+            progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_LD), I2_BIAS_CFG_OK, pwm, fb);
+        i2_bias_update_best(pwm, fb, target_vbr, &best_pwm, &best_fb, &best_err);
+    }
+
+    DAC_Voltage_OutPut(best_pwm);
+    SYS_MDELAY(I2_BIAS_SCAN_FINAL_MS);
+    /* PATCH: ��β����ϸɨ best_fb���� ADC ������� */
+    if(progress_cb != OS_NULL)
+        progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_LD), I2_BIAS_CFG_OK, best_pwm, best_fb);
+
+    *pwm_out = best_pwm;
+    *fb_out = best_fb;
+    return (best_err <= 3) ? I2_BIAS_CFG_OK : I2_BIAS_CFG_ERR_SCAN;   /* PATCH: 2 -> 3 (LD ��Χ�ѣ��ɱ�ϸ) */
+}
+
+static os_uint8_t i2_bias_scan_apd(os_uint8_t slot,
+                                   os_uint16_t target_vbr,
+                                   os_uint16_t *pwm_out,
+                                   os_uint16_t *fb_out,
+                                   I2_Bias_ProgressCb progress_cb)
+{
+    os_uint16_t pwm;
+    os_uint16_t fb;
+    os_uint16_t best_pwm = I2_APD_PWM_SCAN_MIN;
+    os_uint16_t best_fb = 0;
+    os_uint16_t best_err = 0xffff;
+    os_uint16_t fine_min;
+    os_uint16_t fine_max;
+
+    if((slot >= I2_BIAS_STAGE_COUNT) || (pwm_out == OS_NULL) || (fb_out == OS_NULL) ||
+       (target_vbr == 0) || (target_vbr > 500))
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    pwm = i2_bias_clamp_u16(s_i2_bias_targets[slot].apd_scan_start,
+                            I2_APD_PWM_SCAN_MIN,
+                            I2_APD_PWM_RUNTIME_MAX);
+    while(1)
+    {
+        APD_Vol_contr(pwm);
+        SYS_MDELAY(I2_BIAS_SCAN_COARSE_MS);
+        fb = Get_APD_VBR();
+        if(progress_cb != OS_NULL)
+            progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_APD), I2_BIAS_CFG_OK, pwm, fb);
+        i2_bias_update_best(pwm, fb, target_vbr, &best_pwm, &best_fb, &best_err);
+        if(best_err <= 4)
+            break;
+
+        if(pwm <= I2_APD_PWM_SCAN_MIN)
+            break;
+        if((os_uint16_t)(pwm - I2_APD_PWM_SCAN_MIN) <= I2_APD_PWM_COARSE_STEP)
+            pwm = I2_APD_PWM_SCAN_MIN;
+        else
+            pwm = (os_uint16_t)(pwm - I2_APD_PWM_COARSE_STEP);
+    }
+
+    fine_min = (best_pwm > (I2_APD_PWM_SCAN_MIN + I2_APD_PWM_COARSE_STEP)) ?
+               (os_uint16_t)(best_pwm - I2_APD_PWM_COARSE_STEP) : I2_APD_PWM_SCAN_MIN;
+    fine_max = (best_pwm < (I2_APD_PWM_RUNTIME_MAX - I2_APD_PWM_COARSE_STEP)) ?
+               (os_uint16_t)(best_pwm + I2_APD_PWM_COARSE_STEP) : I2_APD_PWM_RUNTIME_MAX;
+
+    for(pwm=fine_min; pwm<=fine_max; pwm++)
+    {
+        APD_Vol_contr(pwm);
+        SYS_MDELAY(I2_BIAS_SCAN_FINE_MS);
+        fb = Get_APD_VBR();
+        if(progress_cb != OS_NULL)
+            progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_APD), I2_BIAS_CFG_OK, pwm, fb);
+        i2_bias_update_best(pwm, fb, target_vbr, &best_pwm, &best_fb, &best_err);
+    }
+
+    APD_Vol_contr(best_pwm);
+    SYS_MDELAY(I2_BIAS_SCAN_FINAL_MS);
+    /* PATCH: ��β��Ҫ��һ�� Get_APD_VBR ���� best_fb��
+     * ADC ����/HV ��̬Ư���ᵼ�µ��ζ��� 5V��ϸɨ�ڼ� update_best �ҵ��� fb �Ǻ��Կ�ġ�
+     * ֻ�����÷��� best_pwm + ��һ�η�����ʾ��Ϊ��ǰ�ɨ�ݡ� */
+    if(progress_cb != OS_NULL)
+        progress_cb(0x83, i2_bias_slot_ch(slot, I2_BIAS_CHANNEL_APD), I2_BIAS_CFG_OK, best_pwm, best_fb);
+
+    *pwm_out = best_pwm;
+    *fb_out = best_fb;
+    return (best_err <= 6) ? I2_BIAS_CFG_OK : I2_BIAS_CFG_ERR_SCAN;   /* PATCH: 4 -> 6 */
+}
+
+static void i2_bias_restore_idle(CONFIG_PARAMS *cfg)
+{
+    if(cfg == OS_NULL)
+        return;
+    /* 直接使用 slot 0 的原始 PWM 恢复，不经过温度补偿，避免 read_temperature 阻塞 */
+    DAC_Voltage_OutPut(cfg->LD_Pwm[0]);
+    APD_Vol_contr(cfg->APD_Pwm[0]);
+}
+
+static os_uint8_t i2_bias_save_cfg(CONFIG_PARAMS *cfg)
+{
+    os_int16_t temp_x10;
+    os_uint16_t snap_ld_pwm[I2_BIAS_STAGE_COUNT];
+    os_uint16_t snap_ld_fb [I2_BIAS_STAGE_COUNT];
+    os_uint16_t snap_apd_pwm[I2_BIAS_STAGE_COUNT];
+    os_uint16_t snap_apd_fb [I2_BIAS_STAGE_COUNT];
+    os_uint8_t i;
+
+    if(cfg == OS_NULL)
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    /* 1) 先把 cfg 当前的 6 个 pwm/fb 存到栈上.
+     * 2) 读温度. 这一步内部会调 bsp_init -> os_init_call -> Serial_measure_com_Init
+     *    -> load_config_params + get_config_params, 会把 g_config_params 整体
+     *    刷成 Flash 现状 (包括 LD_Pwm 重置成默认值). 不能让这一步污染 cfg.
+     * 3) 读完温度立刻把栈上的 snap 恢复回去, 同时设温度/标定标志.
+     * 4) 然后 save. */
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        snap_ld_pwm[i]  = cfg->LD_Pwm[i];
+        snap_ld_fb[i]   = cfg->LD_Fb[i];
+        snap_apd_pwm[i] = cfg->APD_Pwm[i];
+        snap_apd_fb[i]  = cfg->APD_Fb[i];
+    }
+
+    temp_x10 = i2_bias_read_temp_x10();   /* 这里可能触发 bsp_init 把 cfg 刷掉 */
+
+    /* 重新拿一次 cfg 指针, 防止 g_config_params 内部布局相关 (其实不会变, 但保险) */
+    cfg = get_config_params();
+    if(cfg == OS_NULL)
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    /* 把 scan 结果灌回去 */
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        cfg->LD_Pwm[i]  = snap_ld_pwm[i];
+        cfg->LD_Fb[i]   = snap_ld_fb[i];
+        cfg->APD_Pwm[i] = snap_apd_pwm[i];
+        cfg->APD_Fb[i]  = snap_apd_fb[i];
+    }
+    cfg->Cal_Temp_x10 = temp_x10;
+    cfg->Bias_Cal_Flag = 1;
+    cfg->Bias_Status = 0;
+    cfg->Cal_state.cal_volt_flag = 1;
+    if(save_config_params(cfg) != 0)
+        return I2_BIAS_CFG_ERR_SAVE;
+    /* 不再调 load_config_params: 1) 防止 Flash 写入若有任何环节没生效, load
+     * 会把 RAM 刷成 Flash 旧内容; 2) 避免 normalize_bias_config 在 Bias_Cal_Flag
+     * 还没正式落盘前看到 fb=0 把它强清回 fallback. cfg 此时已经是 scan 真值, 直接保留. */
+    /* 不再调 I2_Bias_UpdateByTemp: 它内部 get_config_params 在 Valid_Flag 异常时
+     * 会触发 default 分支并 save default 配置回 Flash, 覆盖刚写入的 scan 真值. */
+    return I2_BIAS_CFG_OK;
+}
+
+static os_uint8_t i2_bias_apply_target_vbr(CONFIG_PARAMS *cfg,
+                                           os_uint8_t channel,
+                                           os_uint8_t slot,
+                                           os_uint16_t target_vbr,
+                                           os_uint16_t *pwm_dbg,
+                                           os_uint16_t *fb_dbg,
+                                           I2_Bias_ProgressCb progress_cb)
+{
+    os_uint16_t pwm = 0;
+    os_uint16_t fb = 0;
+    os_uint8_t rc;
+
+    if((cfg == OS_NULL) || (slot >= I2_BIAS_STAGE_COUNT))
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    if(channel == I2_BIAS_CHANNEL_LD)
+    {
+        rc = i2_bias_scan_ld(slot, target_vbr, &pwm, &fb, progress_cb);
+        if(pwm_dbg != OS_NULL)
+            *pwm_dbg = pwm;
+        if(fb_dbg != OS_NULL)
+            *fb_dbg = fb;
+        if(rc != I2_BIAS_CFG_OK)
+            return rc;
+        cfg->LD_Pwm[slot] = pwm;
+        cfg->LD_Fb[slot] = fb;
+        debug_set_apply_snap((os_uint32_t)cfg, cfg->LD_Pwm[slot]);
+        return I2_BIAS_CFG_OK;
+    }
+    if(channel == I2_BIAS_CHANNEL_APD)
+    {
+        rc = i2_bias_scan_apd(slot, target_vbr, &pwm, &fb, progress_cb);
+        if(pwm_dbg != OS_NULL)
+            *pwm_dbg = pwm;
+        if(fb_dbg != OS_NULL)
+            *fb_dbg = fb;
+        if(rc != I2_BIAS_CFG_OK)
+            return rc;
+        cfg->APD_Pwm[slot] = pwm;
+        cfg->APD_Fb[slot] = fb;
+        debug_set_apply_snap((os_uint32_t)cfg, cfg->APD_Pwm[slot]);
+        return I2_BIAS_CFG_OK;
+    }
+
+    return I2_BIAS_CFG_ERR_PARAM;
+}
+
+void I2_Bias_RecordCalibration(CONFIG_PARAMS *cfg)
+{
+#if I2_ENABLE_BIAS_TEMP_COMP
+    os_uint8_t i;
+    if(cfg == OS_NULL)
+        return;
+
+    cfg->Cal_Temp_x10 = i2_bias_read_temp_x10();
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        DAC_Voltage_OutPut(cfg->LD_Pwm[i]);
+        APD_Vol_contr(cfg->APD_Pwm[i]);
+        SYS_MDELAY(20);
+        cfg->LD_Fb[i] = Get_LD_VBR();
+        cfg->APD_Fb[i] = Get_APD_VBR();
+    }
+    cfg->Bias_Cal_Flag = 1;
+    cfg->Bias_Status = 0;
+#else
+    (void)cfg;
+#endif
+}
+
+os_uint8_t I2_Bias_StageTargetVbr(os_uint8_t channel, os_uint8_t slot, os_uint16_t target_vbr)
+{
+    if((slot >= I2_BIAS_STAGE_COUNT) || (target_vbr == 0) || (target_vbr > 250))
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    if(channel == I2_BIAS_CHANNEL_LD)
+    {
+        s_i2_bias_pending_ld_vbr[slot] = target_vbr;
+        s_i2_bias_pending_mask[slot] |= I2_BIAS_PENDING_MASK_LD;
+        return I2_BIAS_CFG_OK;
+    }
+    if(channel == I2_BIAS_CHANNEL_APD)
+    {
+        s_i2_bias_pending_apd_vbr[slot] = target_vbr;
+        s_i2_bias_pending_mask[slot] |= I2_BIAS_PENDING_MASK_APD;
+        return I2_BIAS_CFG_OK;
+    }
+
+    return I2_BIAS_CFG_ERR_PARAM;
+}
+
+void I2_Bias_ClearStagedTargetVbr(void)
+{
+    os_uint8_t i;
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        s_i2_bias_pending_mask[i] = 0;
+        s_i2_bias_pending_ld_vbr[i] = 0;
+        s_i2_bias_pending_apd_vbr[i] = 0;
+    }
+}
+
+os_uint8_t I2_Bias_CommitStagedTargetVbr(os_uint8_t *fail_slot_ch, I2_Bias_ProgressCb progress_cb)
+{
+    CONFIG_PARAMS *cfg = get_config_params();
+    os_uint8_t i;
+    os_uint8_t has_pending = 0;
+    os_uint8_t rc;
+    os_uint16_t scan_pwm;
+    os_uint16_t scan_fb;
+    /* 局部缓存所有 scan 结果, 避免 commit 期间 RAM cfg 被任何旁路代码 (如 GetLdSet
+     * 进 default 分支重置 LD_Pwm/APD_Pwm) 污染. 6 次 scan 完之后, 一次性把缓存
+     * 同步回 cfg, 紧接着 i2_bias_save_cfg 把整份 cfg 落盘. */
+    os_uint16_t cache_ld_pwm[I2_BIAS_STAGE_COUNT];
+    os_uint16_t cache_ld_fb [I2_BIAS_STAGE_COUNT];
+    os_uint16_t cache_apd_pwm[I2_BIAS_STAGE_COUNT];
+    os_uint16_t cache_apd_fb [I2_BIAS_STAGE_COUNT];
+    os_uint8_t  cache_ld_done [I2_BIAS_STAGE_COUNT] = {0};
+    os_uint8_t  cache_apd_done[I2_BIAS_STAGE_COUNT] = {0};
+
+    if(cfg == OS_NULL)
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        cache_ld_pwm[i]  = cfg->LD_Pwm[i];
+        cache_ld_fb[i]   = cfg->LD_Fb[i];
+        cache_apd_pwm[i] = cfg->APD_Pwm[i];
+        cache_apd_fb[i]  = cfg->APD_Fb[i];
+    }
+
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        if(s_i2_bias_pending_mask[i] != 0)
+        {
+            has_pending = 1;
+            break;
+        }
+    }
+    if(!has_pending)
+        return I2_BIAS_CFG_ERR_EMPTY;
+
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        if(s_i2_bias_pending_mask[i] & I2_BIAS_PENDING_MASK_APD)
+        {
+            os_uint8_t slot_ch = (os_uint8_t)((i << 4) | I2_BIAS_CHANNEL_APD);
+            if(progress_cb != OS_NULL)
+                progress_cb(0x81, slot_ch, I2_BIAS_CFG_OK, s_i2_bias_pending_apd_vbr[i], 0);
+            scan_pwm = 0;
+            scan_fb = 0;
+            rc = i2_bias_apply_target_vbr(cfg,
+                                          I2_BIAS_CHANNEL_APD,
+                                          i,
+                                          s_i2_bias_pending_apd_vbr[i],
+                                          &scan_pwm,
+                                          &scan_fb,
+                                          progress_cb);
+            if(progress_cb != OS_NULL)
+                progress_cb(0x82, slot_ch, rc, scan_pwm, scan_fb);
+            if(rc != I2_BIAS_CFG_OK)
+            {
+                if(fail_slot_ch != OS_NULL)
+                    *fail_slot_ch = slot_ch;
+                load_config_params();
+                cfg = get_config_params();
+                i2_bias_restore_idle(cfg);
+                return rc;
+            }
+            cache_apd_pwm[i] = scan_pwm;
+            cache_apd_fb[i]  = scan_fb;
+            cache_apd_done[i] = 1;
+        }
+        if(s_i2_bias_pending_mask[i] & I2_BIAS_PENDING_MASK_LD)
+        {
+            os_uint8_t slot_ch = (os_uint8_t)((i << 4) | I2_BIAS_CHANNEL_LD);
+            if(progress_cb != OS_NULL)
+                progress_cb(0x81, slot_ch, I2_BIAS_CFG_OK, s_i2_bias_pending_ld_vbr[i], 0);
+            scan_pwm = 0;
+            scan_fb = 0;
+            rc = i2_bias_apply_target_vbr(cfg,
+                                          I2_BIAS_CHANNEL_LD,
+                                          i,
+                                          s_i2_bias_pending_ld_vbr[i],
+                                          &scan_pwm,
+                                          &scan_fb,
+                                          progress_cb);
+            if(progress_cb != OS_NULL)
+                progress_cb(0x82, slot_ch, rc, scan_pwm, scan_fb);
+            if(rc != I2_BIAS_CFG_OK)
+            {
+                if(fail_slot_ch != OS_NULL)
+                    *fail_slot_ch = slot_ch;
+                load_config_params();
+                cfg = get_config_params();
+                i2_bias_restore_idle(cfg);
+                return rc;
+            }
+            cache_ld_pwm[i] = scan_pwm;
+            cache_ld_fb[i]  = scan_fb;
+            cache_ld_done[i] = 1;
+        }
+    }
+
+    /* 全部 scan 都过了才落盘. 这里再次确保 cfg 指向 g_config_params, 然后用
+     * 局部缓存覆盖 cfg.LD_Pwm/APD_Pwm/LD_Fb/APD_Fb (无视期间任何旁路修改). */
+    cfg = get_config_params();
+    if(cfg == OS_NULL)
+        return I2_BIAS_CFG_ERR_PARAM;
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        if(cache_ld_done[i])
+        {
+            cfg->LD_Pwm[i] = cache_ld_pwm[i];
+            cfg->LD_Fb[i]  = cache_ld_fb[i];
+        }
+        if(cache_apd_done[i])
+        {
+            cfg->APD_Pwm[i] = cache_apd_pwm[i];
+            cfg->APD_Fb[i]  = cache_apd_fb[i];
+        }
+    }
+
+    rc = i2_bias_save_cfg(cfg);
+    i2_bias_restore_idle(cfg);
+    if(rc == I2_BIAS_CFG_OK)
+        I2_Bias_ClearStagedTargetVbr();
+    return rc;
+}
+
+os_uint8_t I2_Bias_SaveOneTargetVbr(os_uint8_t channel, os_uint8_t slot, os_uint16_t target_vbr)
+{
+    CONFIG_PARAMS *cfg = get_config_params();
+    os_uint8_t rc;
+
+    if(cfg == OS_NULL)
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    rc = i2_bias_apply_target_vbr(cfg, channel, slot, target_vbr, OS_NULL, OS_NULL, OS_NULL);
+    if(rc != I2_BIAS_CFG_OK)
+    {
+        i2_bias_restore_idle(cfg);
+        return rc;
+    }
+
+    rc = i2_bias_save_cfg(cfg);
+    i2_bias_restore_idle(cfg);
+    return rc;
+}
+
+os_uint8_t I2_Bias_QuerySlot(os_uint8_t channel, os_uint8_t slot, os_uint16_t *pwm, os_uint16_t *fb)
+{
+    CONFIG_PARAMS *cfg = get_config_params();
+
+    if((cfg == OS_NULL) || (slot >= I2_BIAS_STAGE_COUNT) || (pwm == OS_NULL) || (fb == OS_NULL))
+        return I2_BIAS_CFG_ERR_PARAM;
+
+    if(channel == I2_BIAS_CHANNEL_LD)
+    {
+        *pwm = cfg->LD_Pwm[slot];
+        *fb = cfg->LD_Fb[slot];
+        return I2_BIAS_CFG_OK;
+    }
+    if(channel == I2_BIAS_CHANNEL_APD)
+    {
+        *pwm = cfg->APD_Pwm[slot];
+        *fb = cfg->APD_Fb[slot];
+        return I2_BIAS_CFG_OK;
+    }
+
+    return I2_BIAS_CFG_ERR_PARAM;
+}
+
+void I2_Bias_UpdateByTemp(void)
+{
+    extern int32_t get_system_ms(void);
+    static int32_t s_last_call = -1;
+    int32_t now = get_system_ms();
+    CONFIG_PARAMS *cfg = get_config_params();
+    s_i2_bias_status = 0;
+    s_i2_bias_dt_x10 = 0;
+    if((s_last_call < 0) || ((int32_t)(now - s_last_call) > 200))
+    {
+        s_i2_bias_temp_x10 = i2_bias_read_temp_x10();
+        s_last_call = now;
+    }
+#if I2_BIAS_TEMP_LINEAR_MODE
+    if((cfg == OS_NULL) || (cfg->Bias_Cal_Flag != 1) ||
+       (cfg->Cal_Temp_x10 < -400) || (cfg->Cal_Temp_x10 > 900))
+    {
+        s_i2_bias_status |= I2_BIAS_STATUS_CAL_FALLBACK;
+    }
+    else
+    {
+        s_i2_bias_dt_x10 = (os_int16_t)((os_int32_t)cfg->Cal_Temp_x10 - s_i2_bias_temp_x10);
+        if((s_i2_bias_dt_x10 > I2_BIAS_TEMP_WARN_DELTA_X10) ||
+           (s_i2_bias_dt_x10 < -I2_BIAS_TEMP_WARN_DELTA_X10))
+        {
+            s_i2_bias_status |= I2_BIAS_STATUS_TEMP_WARN;
+        }
+    }
+#else
+    (void)cfg;
+#endif
+}
+
+os_uint16_t I2_Bias_GetApdSet(os_uint8_t stage, os_uint16_t cfg_set)
+{
+#if I2_BIAS_TEMP_LINEAR_MODE
+    return i2_bias_apply_linear_temp(stage, cfg_set, 1);
+#else
+    (void)stage;
+    return cfg_set;
+#endif
+}
+
+os_uint16_t I2_Bias_GetLdSet(os_uint8_t stage, os_uint16_t cfg_set)
+{
+#if I2_BIAS_TEMP_LINEAR_MODE
+    return i2_bias_apply_linear_temp(stage, cfg_set, 0);
+#else
+    /* S0/S1 still use LD_adj_value for startup/hardware drift.
+     * S2 uses a separate direct PWM temperature derating/boost. */
+    if(stage == 2)
+    {
+        return i2_bias_stage2_ld_apply_temp(cfg_set);
+    }
+    return cfg_set;
+#endif
+}
+
+os_uint8_t I2_Bias_GetStatus(void)
+{
+    return s_i2_bias_status;
+}
+
+os_int16_t I2_Bias_GetTempDeltaX10(void)
+{
+    return s_i2_bias_dt_x10;
+}
+
+os_int16_t I2_Bias_GetTempX10(void)
+{
+    return s_i2_bias_temp_x10;
+}
+/**
+ *  �� �� �� : �汾��Ϣ��ѯ
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Version_information_query(void)
+{
+    if(sys_protocol->version_info == 1)
+    {
+        os_uint8_t hal_buff[8] = {0};
+        
+        hal_buff[0] = 'J';
+        hal_buff[1] = '5';
+        hal_buff[2] = 'A';
+        hal_buff[3] = '2';
+        hal_buff[4] = '0';
+        hal_buff[5] = '-';
+        hal_buff[6] = 'F';
+        hal_buff[7] = 0xff;
+        
+        SYS_LOG("Hardware version:<J5A20-F>\r\n");
+        Hal_Soft_version_info_Protocol(sys_protocol->version_info, (void *)hal_buff);
+    }
+    else if(sys_protocol->version_info == 2)
+    {
+        os_uint16_t soft_ver;
+        
+        soft_ver = get_version_information();
+        
+        SYS_LOG("Software version:<0x%X>\r\n", soft_ver);
+        Hal_Soft_version_info_Protocol(sys_protocol->version_info, (void *)&soft_ver);
+    }
+    
+    sys_protocol->version_info = 0;
+    SYS_MDELAY(100);
+}
+
+#define SYS_CAL_LD_C_EN  (1<<0) //ʹ�ý�����LD�궨(CLASS1)
+#define SYS_CAL_LD_N_EN  (1<<1) //ʹ�ý�����LD�궨
+#define SYS_CAL_LD_F_EN  (1<<2) //ʹ��Զ����LD�궨
+#define SYS_CAL_APD_C_EN (1<<3) //ʹ�ý�����APD�궨(CLASS1)
+#define SYS_CAL_APD_N_EN (1<<4) //ʹ�ý�����APD�궨
+#define SYS_CAL_APD_F_EN (1<<5) //ʹ��Զ����APD�궨
+
+#define SYS_CAL_LD_APD_MODE_SWITCH ((SYS_CAL_LD_C_EN + SYS_CAL_LD_N_EN + SYS_CAL_LD_F_EN) \
+                                  + (SYS_CAL_APD_C_EN + SYS_CAL_APD_N_EN + SYS_CAL_APD_F_EN))
+
+/**
+ *  �� �� �� : ����/���յ�ѹУ׼
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Cal_LD_APD_VBR(void)
+{
+#if 1
+    os_uint8_t cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_VOL;
+    os_uint8_t cmd2 = 0;
+    os_uint8_t flag = 0;
+    os_uint8_t rc = I2_BIAS_CFG_OK;
+    os_uint8_t i;
+    os_uint16_t target;
+
+    sys_par = get_config_params();
+    if(sys_par == OS_NULL)
+    {
+        Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+        return;
+    }
+
+    LD_adj_value = 0;
+    DAC_Voltage_OutPut(sys_par->LD_Pwm[0]);
+    APD_Vol_contr(sys_par->APD_Pwm[0]);
+    SYS_LOG("Voltage calibration starts...\r\n");
+
+    for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+    {
+        cmd2 = (os_uint8_t)(i + 1);
+        target = (os_uint16_t)((s_i2_bias_targets[i].ld_min + s_i2_bias_targets[i].ld_max) / 2);
+        rc = i2_bias_apply_target_vbr(sys_par, I2_BIAS_CHANNEL_LD, i, target, OS_NULL, OS_NULL, OS_NULL);
+        if(rc != I2_BIAS_CFG_OK)
+        {
+            flag = 1;
+            SYS_LOG("LD  Voltage[C%d] calibration error rc=%d target=%d\r\n", cmd2, rc, target);
+            break;
+        }
+        SYS_LOG("LD  Voltage[C%d] success : Vol(%d)-PWM(%d)\r\n", cmd2, sys_par->LD_Fb[i], sys_par->LD_Pwm[i]);
+    }
+
+    if(!flag)
+    {
+        for(i=0; i<I2_BIAS_STAGE_COUNT; i++)
+        {
+            cmd2 = (os_uint8_t)(i + 4);
+            target = (os_uint16_t)((s_i2_bias_targets[i].apd_min + s_i2_bias_targets[i].apd_max) / 2);
+            rc = i2_bias_apply_target_vbr(sys_par, I2_BIAS_CHANNEL_APD, i, target, OS_NULL, OS_NULL, OS_NULL);
+            if(rc != I2_BIAS_CFG_OK)
+            {
+                flag = 1;
+                SYS_LOG("APD Voltage[C%d] calibration error rc=%d target=%d\r\n", cmd2, rc, target);
+                break;
+            }
+            SYS_LOG("APD Voltage[C%d] success : Vol(%d)-PWM(%d)\r\n", cmd2, sys_par->APD_Fb[i], sys_par->APD_Pwm[i]);
+        }
+    }
+
+    if(!flag)
+        rc = i2_bias_save_cfg(sys_par);
+
+    i2_bias_restore_idle(sys_par);
+    Serial_calibration_Protocol(cmd1, cmd2, (!flag && (rc == I2_BIAS_CFG_OK)) ? OS_TRUE : OS_FALSE);
+    SYS_LOG("Voltage calibration end rc=%d\r\n", rc);
+#else
+    os_uint8_t cmd1, cmd2;
+    os_uint8_t flag  = 0; //�궨�����־ //0-�ɹ�; 1-ʧ��;
+    os_uint8_t state = 1; //״̬��״̬   //0-�޲���; 1-�궨������LD(CLASS1); 2-�궨������LD; 3-�궨Զ����LD; 4-�궨������APD(CLASS1); 5-�궨������APD; 6-�궨Զ����APD;
+    os_uint16_t i;
+    os_uint16_t Vb_PWM;
+    os_uint16_t LD_APD_Vbr;
+    
+    cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_VOL;
+    LD_adj_value =0;
+    DAC_Voltage_OutPut(sys_par->LD_Pwm[0]);
+    APD_Vol_contr(sys_par->APD_Pwm[0]);
+    
+    SYS_LOG("Voltage calibration starts...\r\n");
+    
+    switch(state)
+    {
+        case 0:
+            flag = 0;
+            break;
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_LD_C_EN)
+        case 1: //�궨LD�������ѹ(CLASS1)
+            cmd2 = state;
+            for(i=2480; i<=3000; i++)//2550//2450
+            {
+                DAC_Voltage_OutPut(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_LD_VBR();
+                
+                //printf("LD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+                if((LD_APD_Vbr >= 9) && (LD_APD_Vbr <= 11))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == 3000)
+                {
+                    flag = 1;
+                    SYS_LOG("LD  Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == 3000)
+                break;
+            
+            sys_par->LD_Pwm[0] = Vb_PWM;
+            save_config_params(sys_par);
+            
+            sys_par->LD_Pwm[0] = 0;
+            load_config_params();
+            
+            if(sys_par->LD_Pwm[0] == Vb_PWM)
+            {
+                SYS_LOG("LD  Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 2;
+            }
+            else
+            {
+                flag = 1;
+                SYS_LOG("LD  Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 1: //�궨LD�������ѹ(CLASS1)
+            state = 2;
+            flag  = 0;
+        #endif /* end of SYS_CAL_LD_C_EN */
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_LD_N_EN)
+        case 2: //�궨LD�������ѹ
+            cmd2 = state;
+            for(i=2350; i<=3000; i++)//2400//2350
+            {
+                DAC_Voltage_OutPut(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_LD_VBR();
+                
+                //printf("LD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+                if((LD_APD_Vbr >= 19) && (LD_APD_Vbr <= 21))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == 3000)
+                {
+                    flag = 1;
+                    SYS_LOG("LD  Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == 3000)
+                break;
+            
+            sys_par->LD_Pwm[1] = Vb_PWM;
+            save_config_params(sys_par);
+            
+            sys_par->LD_Pwm[1] = 0;
+            load_config_params();
+            
+            if(sys_par->LD_Pwm[1] == Vb_PWM)
+            {
+                SYS_LOG("LD  Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 3;
+            } 
+            else
+            {
+                flag = 1;
+                SYS_LOG("LD  Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 2: //�궨LD�������ѹ
+            state = 3;
+            flag  = 0;
+        #endif /* end of SYS_CAL_LD_N_EN */
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_LD_F_EN)
+        case 3: //�궨LDԶ�����ѹ
+            cmd2 = state;
+            for(i=2000; i<=3000; i++)//2400
+            {
+                DAC_Voltage_OutPut(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_LD_VBR();
+                
+                
+				//printf("LD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+				if((LD_APD_Vbr >= 58) && (LD_APD_Vbr <= 62))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == 3000)
+                {
+                    flag = 1;
+                    SYS_LOG("LD  Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == 3000)
+                break;
+            
+            sys_par->LD_Pwm[2] = Vb_PWM;
+            save_config_params(sys_par);
+            
+            sys_par->LD_Pwm[2] = 0;
+            load_config_params();
+            
+            if(sys_par->LD_Pwm[2] == Vb_PWM)
+            {
+                SYS_LOG("LD  Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 4;
+            }
+            else
+            {
+                flag = 1;
+                SYS_LOG("LD  Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 3: //�궨LDԶ�����ѹ
+            state = 4;
+            flag  = 0;
+        #endif /* end of SYS_CAL_LD_F_EN */
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_APD_C_EN)
+        case 4: //�궨APD�������ѹ(CLASS1)
+            cmd2 = state;
+            for(i=I2_APD_PWM_SCAN_START_C; i>=I2_APD_PWM_SCAN_MIN; i--)
+            {
+                APD_Vol_contr(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_APD_VBR();
+                
+                //printf("APD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+                if((LD_APD_Vbr >= 98) && (LD_APD_Vbr <= 102))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == I2_APD_PWM_SCAN_MIN)
+                {
+                    flag = 1;
+                    SYS_LOG("APD Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == I2_APD_PWM_SCAN_MIN)
+                break;
+            
+            sys_par->APD_Pwm[0] = Vb_PWM;
+			//printf("Vb_PWM %d\n", Vb_PWM);
+            save_config_params(sys_par);
+            
+            sys_par->APD_Pwm[0] = 0;
+            load_config_params();
+           // printf("APD_Pwm %d\n", sys_par->APD_Pwm[0]);
+            if(sys_par->APD_Pwm[0] == Vb_PWM)
+            {
+                SYS_LOG("APD Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 5;
+            }
+            else
+            {
+                flag = 1;
+                SYS_LOG("APD Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 4: //�궨APD�������ѹ(CLASS1)
+            state = 5;
+            flag  = 0;
+        #endif /* end of SYS_CAL_APD_C_EN */
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_APD_N_EN)
+        case 5: //�궨APD�������ѹ
+            cmd2 = state;
+            for(i=I2_APD_PWM_SCAN_START_NF; i>=I2_APD_PWM_SCAN_MIN; i--)
+            {
+                APD_Vol_contr(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_APD_VBR();
+                
+               // printf("APD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+                if((LD_APD_Vbr >= 98) && (LD_APD_Vbr <= 102))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == I2_APD_PWM_SCAN_MIN)
+                {
+                    flag = 1;
+                    SYS_LOG("APD Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == I2_APD_PWM_SCAN_MIN)
+                break;
+            
+            sys_par->APD_Pwm[1] = Vb_PWM;
+            save_config_params(sys_par);
+            
+            sys_par->APD_Pwm[1] = 0;
+            load_config_params();
+            
+            if(sys_par->APD_Pwm[1] == Vb_PWM)
+            {
+                SYS_LOG("APD Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 6;
+            }
+            else
+            {
+                flag = 1;
+                SYS_LOG("APD Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 5: //�궨APD�������ѹ
+            state = 6;
+            flag  = 0;
+        #endif /* end of SYS_CAL_APD_N_EN */
+        #if (SYS_CAL_LD_APD_MODE_SWITCH & SYS_CAL_APD_F_EN)
+        case 6: //�궨APDԶ�����ѹ
+            cmd2 = state;
+            for(i=I2_APD_PWM_SCAN_START_NF; i>=I2_APD_PWM_SCAN_MIN; i--)
+            {
+                APD_Vol_contr(i);
+                SYS_MDELAY(20);
+                
+                LD_APD_Vbr = Get_APD_VBR();
+                
+               // printf("APD Voltage = %d;  PWM = %d;\r\n",LD_APD_Vbr,i);
+                
+                if((LD_APD_Vbr >= 138) && (LD_APD_Vbr <= 142))
+                {
+                    Vb_PWM = i;
+                    break;
+                }
+                
+                if(i == I2_APD_PWM_SCAN_MIN)
+                {
+                    flag = 1;
+                    SYS_LOG("APD Voltage[C%d] calibration error!\r\n", state); //�궨ʧ��
+                    break;
+                }
+            }
+            if(i == I2_APD_PWM_SCAN_MIN)
+                break;
+            
+            sys_par->APD_Pwm[2] = Vb_PWM;
+            save_config_params(sys_par);
+            
+            sys_par->APD_Pwm[2] = 0;
+            load_config_params();
+            
+            if(sys_par->APD_Pwm[2] == Vb_PWM)
+            {
+                SYS_LOG("APD Voltage[C%d] sucess : Vol(%d)-PWM(%d)\r\n", state, LD_APD_Vbr, Vb_PWM); //�궨�ɹ�
+                state = 0;
+            }
+            else
+            {
+                flag = 1;
+                SYS_LOG("APD Voltage[C%d] save error!\r\n", state); //����ʧ��
+                break;
+            }
+        #else
+        case 6: //�궨APDԶ�����ѹ
+            state = 0;
+            flag  = 0;
+        #endif /* end of SYS_CAL_APD_F_EN */
+            break;
+        default:
+            break;
+    }
+    
+    if(!flag)
+    {
+        sys_par->Cal_state.cal_volt_flag = 1;
+        I2_Bias_RecordCalibration(sys_par);
+        I2_Bias_UpdateByTemp();
+        save_config_params(sys_par);
+        sys_par->Cal_state.cal_volt_flag = 0;
+        load_config_params();
+        if(sys_par->Cal_state.cal_volt_flag == 1)
+        {
+           Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+        }
+        else
+        {
+           Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+        }
+    }
+    else
+    {
+       Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+    }
+    
+    DAC_Voltage_OutPut(I2_Bias_GetLdSet(0, sys_par->LD_Pwm[0]));
+    APD_Vol_contr(I2_Bias_GetApdSet(0, sys_par->APD_Pwm[0]));
+    
+    SYS_LOG("Voltage calibration end...\r\n");
+#endif
+}
+
+#if __SYS_CAL_ANGLE_MODE_SWITCH__
+/**
+ *  �� �� �� : �Ƕ�У׼
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Cal_angle(void)
+{
+    os_uint8_t cmd1, cmd2;
+    os_uint8_t state = 0; //״̬��״̬ //0-����; 1-�˳�
+    _Angle_res Cal_Res;
+    
+    cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_ANGLE;
+    cmd2 = 0xff;
+    
+    Cal_Res = Get_Angle(); //��ȡ�Ƕ�
+    
+    switch(state)
+    {
+        case 0:
+            if((Cal_Res.C_angle < 60.1f) && (Cal_Res.C_angle > (-60.1f)))
+            {
+                sys_par->Cal_Angle = Cal_Res.uC_angle;     //����궨ֵ
+                save_config_params(sys_par);               //ϵͳ���ò�������
+                
+                sys_par->Cal_Angle = 0;
+                load_config_params();                      //����ϵͳ���ò���
+                
+                if(sys_par->Cal_Angle == Cal_Res.uC_angle) //�ж��Ƿ񱣴�ɹ�
+                {
+                    Cal_Res = Get_Angle(); //��ȡ�Ƕ�
+                    SYS_LOG("Angle Calibration sucess : %.1f��\r\n", Cal_Res.C_angle); //�궨�ɹ�
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+                }
+                else
+                {
+                    SYS_LOG("Angle Calibration save error!\r\n"); //����ʧ��
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+                }
+            }
+            else
+            {
+                SYS_LOG("Angle Calibration error!\r\n"); //�궨ʧ��
+                Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+            }
+            break;
+        default:
+            break;
+    }
+}
+#else
+/**
+ *  �� �� �� : �Ƕ�У׼
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Cal_angle(void)
+{
+    os_uint8_t cmd1, cmd2;
+    
+    cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_ANGLE;
+    cmd2 = 0xff;
+    
+    SYS_LOG("Angle Calibration error!\r\n"); //�궨ʧ��
+    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+}
+#endif /* end of __SYS_CAL_ANGLE_MODE_SWITCH__ */
+
+#if __SYS_CAL_DIST_MODE_SWITCH__
+
+#define SYS_CAL_DIST_10M_EN    (1<<0) //ʹ��10M����궨
+#define SYS_CAL_DIST_35M_EN    (1<<1) //ʹ��35M����궨
+#define SYS_CAL_DIST_244_5M_EN (1<<2) //ʹ��244.5M����궨
+
+#define SYS_CAL_DIST_MODE_SWITCH (SYS_CAL_DIST_10M_EN)
+
+/**
+ *  �� �� �� : ����У׼
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Cal_Distance(void)
+{
+    os_uint8_t cmd1, cmd2;
+    os_uint8_t state = 0;    //״̬��״̬ //1-�궨10M; 2-�궨35M; 3-�궨244.5M;
+    os_int16_t cal_dist = 0; //��ʱУ׼����ֵ
+	os_int16_t cal_freq = 0; //��ʱУ׼���뷢��Ƶ��ֵ
+	os_uint16_t measure_result=0;
+    _Measur_res result = {0};
+	os_uint8_t flag=0;
+    
+    cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_DIST;
+    cmd2 = sys_protocol->distance_cal_cmd;
+    
+    switch(sys_protocol->distance_cal_cmd)
+    {
+        case 0x01: //6M�궨
+            state = 0;
+            SYS_LOG("There is no 6m calibration in this scheme!\r\n");
+            break;
+        case 0x02: //10M�궨
+            #if (SYS_CAL_DIST_MODE_SWITCH & SYS_CAL_DIST_10M_EN)
+            state = 1;
+            #else
+            state = 0;
+            SYS_LOG("There is no 10m calibration in this scheme!\r\n");
+            #endif
+            break;
+        case 0x03: //35M�궨
+            #if (SYS_CAL_DIST_MODE_SWITCH & SYS_CAL_DIST_35M_EN)
+            state = 2;
+            #else
+            state = 0;
+            SYS_LOG("There is no 35m calibration in this scheme!\r\n");
+            #endif
+            break;
+        case 0x04: //244.5M�궨
+            #if (SYS_CAL_DIST_MODE_SWITCH & SYS_CAL_DIST_244_5M_EN)
+            state = 3;
+            #else
+            state = 0;
+            SYS_LOG("There is no 244.5m calibration in this scheme!\r\n");
+            #endif
+            break;
+        case 0x05: //598.5M�궨
+            state = 0;
+            SYS_LOG("There is no 598.5m calibration in this scheme!\r\n");
+            break;
+        default:
+            break;
+    }
+    
+    if(!state)
+    {
+        Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+        sys_protocol->distance_cal_cmd = 0;
+        return;
+    }
+    for(uint8_t i=0; i<5; i++)
+	{
+		result = measured_distance(4);
+		SYS_MDELAY(10);
+		measure_result += result.Cal_dist;
+	}
+    measure_result = measure_result*0.2f;
+    //printf("result %d\n", result.Uncal_dist);
+    switch(state)
+    {
+        case 1: //10M�궨
+            if((measure_result >= 85) && (measure_result <= 115))
+            {
+                cal_dist = measure_result - 100;
+                cal_freq = result.Freq - 7875;
+                sys_par->Cal_Dist[0] = cal_dist;
+				sys_par->Cal_Freq = cal_freq;
+				sys_par->Cal_state.cal_dist_flag = 1;
+				sys_par->Cal_state.cal_dist_module =1;
+				//printf("sys_par %d %d %d\n", sys_par->Cal_Dist[0], sys_par->Cal_Freq, sys_par->Cal_state.cal_dist_flag);
+                save_config_params(sys_par);
+                
+                sys_par->Cal_Dist[0] = 0;
+				sys_par->Cal_Freq = 0;
+				sys_par->Cal_state.cal_dist_flag = 0;
+				sys_par->Cal_state.cal_dist_module =0;
+                load_config_params();
+                //printf("sys_par %d %d %d\n", sys_par->Cal_Dist[0], sys_par->Cal_Freq, sys_par->Cal_state.cal_dist_flag);
+                if(sys_par->Cal_Dist[0] == cal_dist && sys_par->Cal_Freq == cal_freq && sys_par->Cal_state.cal_dist_flag ==1)
+                {
+                    result.Cal_dist = result.Uncal_dist - sys_par->Cal_Dist[0];
+                    SYS_LOG("10M Calibration sucess : %.1fM\r\n", (float)result.Cal_dist/10.0); //�궨�ɹ�
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+                }
+                else
+                {
+                    SYS_LOG("10M Calibration save error!\r\n"); //����ʧ��
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+                }
+            }
+            else
+            {
+                SYS_LOG("10M Calibration error!\r\n"); //�궨ʧ��
+                Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+            }
+            break;
+        case 2: //35M�궨
+            if((result.Uncal_dist >= 300) && (result.Uncal_dist <= 400))
+            {
+                cal_dist = result.Uncal_dist - 350;
+                
+                sys_par->Cal_Dist[1] = cal_dist;
+                save_config_params(sys_par);
+                
+                sys_par->Cal_Dist[1] = 0;
+                load_config_params();
+                
+                if(sys_par->Cal_Dist[1] == cal_dist)
+                {
+                    result.Cal_dist = result.Uncal_dist - sys_par->Cal_Dist[1];
+                    SYS_LOG("35M Calibration sucess : %.1fM\r\n", (float)result.Cal_dist/10.0); //�궨�ɹ�
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+                }
+                else
+                {
+                    SYS_LOG("35M Calibration save error!\r\n"); //����ʧ��
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+                }
+            }
+            else
+            {
+                SYS_LOG("35M Calibration error!\r\n"); //�궨ʧ��
+                Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+            }
+            break;
+        case 3: //244.5M�궨
+            if((result.Uncal_dist >= 2400) && (result.Uncal_dist <= 2500))
+            {
+                cal_dist = result.Uncal_dist - 2445;
+                
+                sys_par->Cal_Dist[2] = cal_dist;
+                save_config_params(sys_par);
+                
+                sys_par->Cal_Dist[2] = 0;
+                load_config_params();
+                
+                if(sys_par->Cal_Dist[2] == cal_dist)
+                {
+                    result.Cal_dist = result.Uncal_dist - sys_par->Cal_Dist[2];
+                    SYS_LOG("244.5M Calibration sucess : %.1fM\r\n", (float)result.Cal_dist/10.0); //�궨�ɹ�
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+                }
+                else
+                {
+                    SYS_LOG("244.5M Calibration save error!\r\n"); //����ʧ��
+                    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+                }
+            }
+            else
+            {
+                SYS_LOG("244.5M Calibration error!\r\n"); //�궨ʧ��
+                Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+            }
+            break;
+        default:
+            break;
+    }
+	if(!flag)
+    {
+        sys_par->Cal_state.cal_dist_flag = 1;
+        save_config_params(sys_par);
+        sys_par->Cal_state.cal_dist_flag = 0;
+        load_config_params();
+        if(sys_par->Cal_state.cal_dist_flag == 1)
+        {
+           Serial_calibration_Protocol(cmd1, cmd2, OS_TRUE);
+        }
+        else
+        {
+           Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+        }
+    }
+    else
+    {
+       Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+    }
+    sys_protocol->distance_cal_cmd = 0;
+}
+#else
+/**
+ *  �� �� �� : ����У׼
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void Cal_Distance(void)
+{
+    os_uint8_t cmd1, cmd2;
+    
+    cmd1 = SERIAL_CMD_SYSTEM_CALIBRATION_DIST;
+    cmd2 = sys_protocol->distance_cal_cmd;
+    
+    SYS_LOG("Distance Calibration error!\r\n"); //�궨ʧ��
+    Serial_calibration_Protocol(cmd1, cmd2, OS_FALSE);
+    sys_protocol->distance_cal_cmd = 0;
+}
+#endif /* end of __SYS_CAL_DIST_MODE_SWITCH__ */
+
+/**
+ *  �� �� �� : У׼������
+ *  ��    �� : ��
+ *  �� �� ֵ : ��
+ */
+void System_application(void)
+{
+    os_uint8_t Cal_Mode = 0;
+    
+    sys_par = get_config_params();
+    
+    switch(sys_protocol->sys_calibration)
+    {
+        case 1:
+            Cal_Mode = 2;
+            break;
+        case 2:
+            Cal_Mode = 3;
+            break;
+        case 3:
+            Cal_Mode = 4;
+            break;
+        default:
+            break;
+    }
+    
+    if(!Cal_Mode)
+    {
+        if(sys_protocol->version_info != 0)
+        {
+            Cal_Mode = 1;
+        }
+    }
+    
+    switch(Cal_Mode)
+    {
+        case 1: //�汾��Ϣ��ѯ
+            Version_information_query();
+            break;
+        case 2: //����/���յ�ѹУ׼
+            Cal_LD_APD_VBR();
+            break;
+        case 3: //�Ƕ�У׼
+            Cal_angle();
+            break;
+        case 4: //����У׼
+            Cal_Distance();
+            break;
+        default:
+            break;
+    }
+    
+    load_config_params(); //����ϵͳ���ò���
+    
+    sys_protocol->serial_com_lock = 0;
+    sys_protocol->sys_calibration = 0;
+}
+EXTE_INIT_CALL(System_application);

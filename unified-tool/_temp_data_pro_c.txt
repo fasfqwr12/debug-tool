@@ -1,0 +1,1362 @@
+﻿#include "data_pro.h"
+#include "stdio.h"
+#include "stdint.h"
+#ifdef USING_DATAPRO_ALG
+
+/**
+ *  �� �� �� : ���ݽ��洦��
+ *  ��    �� : (out) src_buff  ԭʼ���ݻ�����
+ *           : (out) prev_buff ��һ���ֵı������ݻ�����
+ *           : (in)  total     ���������ܳ���
+ *           : (in)  cross_num ��������(��������)����
+ *           : (in)  mode      ����ģʽ //Э��: 0: ��һ�δ���; n: n�δ���;
+ *  �� �� ֵ : ��
+ */
+void Data_Crossing(os_uint16_t *src_buff, os_uint16_t *prev_buff, os_uint16_t total, os_uint16_t cross_num, os_uint8_t mode)
+{
+    int i;
+    int index = 0;
+    
+    if(0 != mode)
+    {   
+        //����ǰ����ȫ���������
+        index = total+cross_num-1;
+        for(i=total-1; i>=0; i--)
+        {
+            src_buff[index] = src_buff[i];
+            index -= 1;
+        }
+        
+        //����һ�ε����ݲ����ͷ
+        for(i=0; i<cross_num; i++)
+        {
+            src_buff[i] = prev_buff[i];
+        }
+        
+        //����ĩβ����
+        index = total;
+        for(i=0; i<cross_num; i++)
+        {
+            prev_buff[i] = src_buff[index];
+            index += 1;
+        }
+    }
+    else
+    {
+        //�����һ�ε�ĩβ����
+        index = total-cross_num;
+        for(i=0; i<cross_num; i++)
+        {
+            prev_buff[i] = src_buff[index];
+            index += 1;
+        }
+    }   
+}
+
+/**
+ *  �� �� �� : �����ֵ����(ǰ�к����ֵ)
+ *  ��    �� : (in) buff  ԭʼ���ݻ�����
+ *           : (in) first ���ݿ�ʼλ��
+ *           : (in) last  ���ݽ���λ��
+ *           : (in) width ǰ��Χ���ƿ��
+ *  �� �� ֵ : _Max_res�ṹ��
+ */
+_Max_res Maximum_search(os_uint16_t *buff, os_uint16_t first, os_uint16_t last, os_uint16_t width)
+{
+    os_uint16_t i;
+    
+    _Max_res max_res = {0};
+    
+    //�ҳ�first - last֮������ֵ�Լ���Ӧ��
+    for(i=first; i<last; i++)
+    {
+        if(buff[i] > max_res.max.value)
+        {
+            max_res.max.value = buff[i];
+            max_res.max.index = i;
+        }
+    }
+    
+    //�ҳ�first - (max.index - width)֮������ֵ�Լ���Ӧ��
+    for(i=first; i<max_res.max.index-width; i++)
+    {
+        if(buff[i] > max_res.front.value)
+        {
+            max_res.front.value = buff[i];
+            max_res.front.index = i;
+        }
+    }
+    
+    //�ҳ�(max.index + width) - last֮������ֵ�Լ���Ӧ��
+    for(i=max_res.max.index+width; i<last; i++)
+    {
+        if(buff[i] > max_res.back.value)
+        {
+             max_res.back.value = buff[i];
+             max_res.back.index = i;
+        }
+    }
+    
+    return max_res;
+}
+
+/**
+ *  �� �� �� : �����ֵ����(ǰ�к���󲨷�)
+ *  ��    �� : (in) buff  ԭʼ���ݻ�����
+ *           : (in) first ���ݿ�ʼλ��
+ *           : (in) last  ���ݽ���λ��
+ *  �� �� ֵ : _Max_res�ṹ��
+ */
+_Max_res Maximum_search_peak(os_uint16_t *buff, os_uint16_t first, os_uint16_t last)
+{
+    os_uint16_t i;
+    
+    _Max_res max_res = {0};
+    
+    //�ҳ�first - last֮�����󲨷�
+    for(i=first; i<last; i++)
+    {
+        if(buff[i] > max_res.max.value)
+        {
+            max_res.max.value = buff[i];
+            max_res.max.index = i;
+        }
+    }
+    
+    //�ҳ�first - max.index֮�����󲨷�
+    for(i=first+1; i<max_res.max.index-1; i++)
+    {
+        if(buff[i] > max_res.front.value)
+        {
+            if((buff[i]>buff[i-1]) && (buff[i]>=buff[i+1]))
+            {
+                max_res.front.value = buff[i];
+                max_res.front.index = i;
+            }
+        }
+    }
+    
+    //�ҳ�max.index - last֮�����󲨷�
+    for(i=max_res.max.index+1; i<last-1; i++)
+    {
+        if(buff[i] > max_res.back.value)
+        {
+            if((buff[i]>buff[i-1]) && (buff[i]>=buff[i+1]))
+            {
+                max_res.back.value = buff[i];
+                max_res.back.index = i;
+            }
+        }
+    }
+    
+    return max_res;
+}
+
+/**
+ *  �� �� �� : ��ȡ�����
+ *  ��    �� : (in) result   _Max_res�ṹ��ԭʼ���ݵ�ַ
+ *           : (in) mode     ��ȡģʽ //Э��: 0: ���ֵ; 1: ǰ�����ֵ; 2: ������ֵ
+ *           : (in) soft_thr ���������ֵ�ż�
+ *  �� �� ֵ : _Max_val�ṹ��
+ */
+_Max_val Maximum_results_get(_Max_res *result, os_uint16_t mode, os_uint16_t soft_thr)
+{
+    _Max_val max_val = {0};
+    
+    switch(mode)
+    {
+        case 0: //Distance
+            if(result->max.value > soft_thr)
+            {
+                max_val.index = result->max.index;
+                max_val.value = result->max.value;
+            }
+            break;
+        case 1: //Golf
+            if(result->front.value > soft_thr)
+            {
+                max_val.index = result->front.index;
+                max_val.value = result->front.value;
+            }
+            else if(result->max.value > soft_thr)
+            {
+                max_val.index = result->max.index;
+                max_val.value = result->max.value;
+            }
+            break;
+        case 2: //Hunting
+            if(result->back.value > soft_thr)
+            {
+                max_val.index = result->back.index;
+                max_val.value = result->back.value;
+            }
+            else if(result->max.value > soft_thr)
+            {
+                max_val.index = result->max.index;
+                max_val.value = result->max.value;
+            }
+            break;
+        default:
+            break;
+    }
+    
+    return max_val;
+}
+
+/**
+ *  �� �� �� : ��ȡ�����ʽ��
+ *  ��    �� : (in) buff ԭʼ���ݵ�ַ
+ *           : (in) num  ��������
+ *           : (in) thr  ���������ֵ�ż�
+ *  �� �� ֵ : ���������ʵĽ��
+ */
+os_uint16_t Get_max_probability(os_uint16_t *buff, os_uint16_t num, os_uint16_t thr)
+{
+    os_uint16_t i, j;
+    os_uint16_t res = 0;
+    os_uint16_t max_probability=0, probability=0;
+    
+    for(i = 0; i < num; i++)
+    {
+        if(buff[i] < thr)
+            continue;
+        
+        probability = 0;
+        
+        for(j=0; j<num; j++)
+        {
+            if(buff[i] == buff[j])
+                probability++;
+        }
+        
+        if(probability > max_probability)
+        {
+            max_probability = probability;
+            res = buff[i];
+        }
+    }
+    
+    if(max_probability < 2)
+        res = 0;
+    
+    return res;
+}
+
+/**
+ *  �� �� �� : ��ȡ����ֵ���
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *  �� �� ֵ : _Max_val�ṹ��
+ */
+_Max_val Get_max_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end)
+{
+    os_uint16_t i;
+    
+    _Max_val max_val = {0};
+    
+    for(i=start; i<end; i++)
+    {
+        if(buff[i] > max_val.value)
+        {
+            max_val.value = buff[i];
+            max_val.index = i;
+        }
+    }
+    
+    return max_val;
+}
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ�ط�ֵ
+ */
+os_uint16_t Get_front_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr)
+{
+    os_uint16_t i, peak=0;
+    
+    for(i=start; i<end; i++)
+    {
+        if(buff[i] < thr)
+        {
+            continue;
+        }
+        else
+        {
+            peak = i;
+            break;
+        }
+    }
+    
+    return peak;
+}
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵβѰ��(�Ӻ���ǰ��Ѱ)
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ�ط�ֵ
+ */
+os_uint16_t Get_front_peak_tail(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr)
+{
+    os_uint16_t i, peak=0;
+    
+    for(i=end; i>start; i--)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            peak = i;
+            break;
+        }
+    }
+    
+    return peak;
+}
+
+/**
+ *  �� �� �� : ��ȡ��һ����ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż������Է�ֵ
+ */
+os_uint16_t Get_first_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr)
+{
+    os_uint16_t i, peak=0;
+    
+    for(i=start; i<end; i++)
+    {
+        if(buff[i] < thr)
+        {
+            continue;
+        }
+        else
+        {
+            if((buff[i] == buff[i+1]) || ((buff[i] > buff[i-1]) && (buff[i] > buff[i+1])))
+            {
+                peak = i;
+                break;
+            }
+        }
+    }
+    
+    return peak;
+}
+
+/**
+ *  �� �� �� : ��ȡǰ/���ط�ֵ
+ *  ��    �� : (in) src_buff ԭʼ���ݵ�ַ
+ *           : (in) start    ���ݿ�ʼλ��
+ *           : (in) end      ���ݽ���λ��
+ *           : (in) thr      ���������ֵ�ż�
+ *  �� �� ֵ : ��һ������ֵ�ż���ǰ/���ط�ֵ
+ */
+_Peak_val Get_front_back_peak(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr)
+{
+    os_uint16_t i;
+    _Peak_val peak = {0};
+    
+    //��ȡǰ�ط�ֵ
+    for(i=start; i<end; i++)
+    {
+        if(buff[i] < thr)
+        {
+            continue;
+        }
+        else
+        {
+            peak.front = i;
+            break;
+        }
+    }
+    
+    //��ȡ���ط�ֵ
+    for(i=end; i>start; i--)
+    {
+        if(buff[i] < thr)
+        {
+            continue;
+        }
+        else
+        {
+            peak.back = i;
+            break;
+        }
+    }
+    
+    return peak;
+}
+
+/**
+ *  �� �� �� : ����ֵУ׼
+ *  ��    �� : (in) uncal_data ԭʼ���ݵ�ַ
+ *           : (in) phase    ���ݿ�ʼλ��
+ *  �� �� ֵ : У׼���ֵ
+ */
+float measure_result_cal(os_uint16_t uncal_data, os_uint16_t phase)
+{
+	double p1;
+	double p2;
+	double p3;
+	double p4;
+	double p5;
+	double x = phase*0.001f;
+	double cal_data=0;
+	float measure_cal=0;
+	
+//	if(phase<=4000)
+//	{
+//		p1 = -0.1209f;
+//		p2 = 1.956f;
+//		cal_data = p1*x + p2;
+//	}
+//	else if(phase>4000 && phase<6000)
+//	{
+//		p1 = -0.6459f;
+//		p2 = 4.126f;
+//		cal_data = p1*x + p2;
+//	}
+	if(phase<=6000)
+	{
+		cal_data = 1.3f;
+	}
+	else if(phase>6000 && phase<=9000)
+	{
+		p1 = -0.07723f;
+		p2 = 0.8396f;
+		p3 = -1.007f;
+		cal_data = p1*x*x+p2*x+p3;
+		
+		if(cal_data<=0.2)
+			cal_data =0.2f;
+		else if(cal_data>=1.3)
+			cal_data =1.3f;
+	}
+//	else if (phase>13000 && phase<=14000)
+//	{
+//		cal_data = -0.2f;
+//	}
+////	else if(phase>5500 && phase<=7000)
+//	{
+//		p1 = -0.4171f;
+//		p2 = 3.502f;
+//		
+//		cal_data = p1*x+p2;
+//	}
+	
+	else
+	{
+		cal_data = 0.2f;
+	}
+	//printf("cal_data %f phase %d\n", cal_data, phase);
+	measure_cal = uncal_data - cal_data*10.0f;
+	
+	return measure_cal;
+}
+
+
+Filter_Data_List Phase_Filte_Small(float *angle_t,uint8_t num,float shake,uint8_t return_mode,uint8_t mode)
+{
+    Filter_Data_List filter_data;
+    uint16_t i,j,temp_midu;
+    float temp_angle;
+    uint8_t midu[16];
+    uint8_t t;
+    float sum=0,sum2=0;
+    uint8_t m=0,n=0;
+    float a[16]= {0};
+    float angle[16] = {0.0};
+    float temp_shake;
+    float tempnum1;
+    uint16_t tempnum;
+    if(num > 16)
+    {
+        num = 16;
+    }
+    tempnum= 0;
+    for(i = 0 ; i < num ; i++)
+    {
+        angle[i] = angle_t[i] ;
+    }
+    sum = 0;
+
+    if(num == 1 )
+    {
+        filter_data.Result = angle_t[0];
+        filter_data.D_Value = 0;
+        return filter_data;
+    }
+
+    for(i = 0; i < num ; i++ )
+    {
+        for(j = 0; j < num -1 -i; j++)
+        {
+            if(angle[j+1] < angle[j])
+            {
+                temp_angle = angle[j+1];
+                angle[j+1] = angle[j];
+                angle[j] = temp_angle;
+            }
+        }
+    }
+
+    filter_data.D_Value = angle[num-1]- angle[0];
+    if(mode == 2)
+    {
+        temp_shake = shake;
+
+    }
+    else if(mode == 1)
+    {
+        temp_shake = filter_data.D_Value;
+        if(filter_data.D_Value > 1 )
+        {
+            temp_shake = 1;
+        }
+    }
+
+    for( i = 0 ; i < num; i++)
+    {
+        t = 0;
+        for( j = 0 ; j < num; j++)
+        {
+            if(angle[j] >= (angle[i] - temp_shake) && angle[j] <= (angle[i] + temp_shake))
+            {
+                t ++;
+            }
+        }
+
+        midu[i] = t;
+
+        if(i == 0)
+        {
+            temp_midu =  midu[0];
+        }
+        if(i > 0)
+        {
+            if(temp_midu <= midu[i] )
+            {
+
+                temp_midu = midu[i];
+                m=i;
+            }
+        }
+    }
+    tempnum1 = num/4.0f;
+    if(tempnum1 <= 1)
+    {
+        tempnum = 1;
+    }
+    else
+    {
+        tempnum = (uint16_t)tempnum1;
+    }
+
+    for( j = 0 ; j < num; j++)
+    {
+        if((midu[j] >= (temp_midu - tempnum) && midu[j]<= (temp_midu +tempnum)&&((angle[m]-angle[j]) >= 0 ? (angle[m]-angle[j]) : -(angle[m]-angle[j])) < temp_shake)||midu[j] ==temp_midu )
+        {
+            a[n]=angle[j];
+            n++;
+        }
+    }
+
+
+    for( i = 0 ; i < n; i++)  sum += a[i];
+    filter_data.Pass_num = n;
+
+    for( i = 0 ; i < num; i++)  sum2 += angle[i];
+
+
+    filter_data.Result = sum/n;
+
+    return filter_data;
+
+}
+
+Filter_Data_List Phase_Filte(float *angle_t,uint8_t num,float shake,uint8_t return_mode,uint8_t mode)
+{
+    Filter_Data_List filter_data;
+    uint16_t i,j,temp_midu;
+    float temp_angle;
+    uint8_t midu[250];
+    uint8_t t;
+    float sum=0,sum2=0;
+    uint8_t m=0,n=0;
+    float a[250]= {0};
+    float angle[250] = {0.0};
+    float temp_shake;
+    float tempnum1;
+    uint16_t tempnum;
+    /* ��ʼ��  */
+    tempnum= 0;
+    for(i = 0 ; i < num ; i++)
+    {
+        angle[i] = angle_t[i] ;
+    }
+    sum = 0;
+
+    if(num == 1 )
+    {
+        filter_data.Result = angle_t[0];
+        filter_data.D_Value = 0;
+        return filter_data;
+    }
+
+    /*���Բ�Ҫ����*/
+    for(i = 0; i < num ; i++ )
+    {
+        for(j = 0; j < num -1 -i; j++)
+        {
+            if(angle[j+1] < angle[j])
+            {
+                temp_angle = angle[j+1];
+                angle[j+1] = angle[j];
+                angle[j] = temp_angle;
+            }
+        }
+    }
+//
+    filter_data.D_Value = angle[num-1]- angle[0];
+    if(mode == 2)
+    {
+        temp_shake = shake;
+
+    }
+    else if(mode == 1)
+    {
+        temp_shake = filter_data.D_Value;
+        if(filter_data.D_Value > 1 )
+        {
+            temp_shake = 1;
+        }
+    }
+
+    /*ɸѡÿ�����ݶγ��ֵĴ���*/
+    for( i = 0 ; i < num; i++)
+    {
+        t = 0;
+        for( j = 0 ; j < num; j++)
+        {
+            if(angle[j] >= (angle[i] - temp_shake) && angle[j] <= (angle[i] + temp_shake))
+            {
+                t ++;
+            }
+        }
+
+        midu[i] = t;
+
+
+        /*��¼�����ܶ�λ�ü�����*/
+        if(i == 0)
+        {
+            temp_midu =  midu[0];
+        }
+        if(i > 0)
+        {
+            if(temp_midu <= midu[i] )
+            {
+
+                temp_midu = midu[i];    //cΪ����ܶ�
+                m=i;
+            }
+        }
+    }
+    tempnum1 = num/4.0f;
+    if(tempnum1 <= 1)
+    {
+        tempnum = 1;
+    }
+    else
+    {
+        tempnum = (uint16_t)tempnum1;
+    }
+
+    /* ��������ƽ�� */
+    for( j = 0 ; j < num; j++)
+    {
+        if((midu[j] >= (temp_midu - tempnum) && midu[j]<= (temp_midu +tempnum)&&((angle[m]-angle[j]) >= 0 ? (angle[m]-angle[j]) : -(angle[m]-angle[j])) < temp_shake)||midu[j] ==temp_midu )
+        {
+            a[n]=angle[j];
+            n++;
+        }
+    }
+
+
+    for( i = 0 ; i < n; i++)  sum += a[i];
+    filter_data.Pass_num = n;
+
+    for( i = 0 ; i < num; i++)  sum2 += angle[i];
+
+
+    filter_data.Result = sum/n;
+
+    return filter_data;
+
+}
+
+os_uint16_t buff_to_buff_der(os_uint16_t *buff, os_int32_t *buff_der, os_uint16_t peak, os_uint16_t end)
+{
+	os_uint16_t i=0, num=2;
+	os_uint16_t start_i = 0;
+	for(i=0; i<100; i++)
+	{
+		buff_der[i] = 0;
+	}
+	if(peak<51)
+	{
+		start_i = 51-peak+2;
+		for(i=2; i<100; i++)
+		{
+			if(i<start_i)
+				buff_der[i] = 0;
+			else
+			{
+				if(num>= end -2)
+				{
+					buff_der[i] = buff[end -1]-buff[end -2];
+					break;
+				}
+				buff_der[i] = buff[num+1] - buff[num];
+				num++;
+			}
+		}
+	}
+		
+	else
+	{
+		start_i = 2;
+		num = peak - 49;
+		for(i=2; i<100; i++)
+		{
+			if(num>= end -2)
+			{
+				buff_der[i] = buff[end -1]-buff[end -2];
+				break;
+			}
+			buff_der[i] = buff[num+1] - buff[num];
+			num++;
+		}
+	}
+
+	return i;
+}
+
+
+/**
+ *  �� �� �� : ��ȡǰ��б�����ֵ
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ǰ�ط�ֵ������ֵ
+ */
+Edge Get_Maximum_Rising_Edge_Slope(os_int32_t *buff_der, os_uint16_t peak, os_uint16_t end, os_uint16_t width)
+{
+	os_int16_t i;
+	os_int32_t max_slop =0;
+	os_uint16_t max_slop_pos=0;
+	os_uint16_t half_width= width *0.5f;
+	os_int32_t slop_num=0, slop_value=0;
+	Edge max_edge={0};
+	max_slop = 0;
+	//max_slop_pos = 0;
+	max_slop_pos = 51;
+//	for(i=40; i<=50; i++)
+//	{
+//		if(max_slop < buff_der[i])
+//		{
+//			max_slop = buff_der[i];
+//			max_slop_pos = i;
+//		}
+//	}
+//	for(i=max_slop_pos-6; i<100; i++)
+//	{
+//		if(buff_der[i]<0 && buff_der[i+1]<0) break;
+//	}
+//	
+//	max_slop_pos = i;
+	
+//	for(i = 0; i<100; i++)
+//	{
+//		printf("buff_der %d %d\n", i, buff_der[i]);
+//	}
+//	printf("-----------------\n");
+//	printf("max_slop_pos %d\n", max_slop_pos);
+	os_uint16_t j = 0;
+	for(i=max_slop_pos-1; i>max_slop_pos-6; i--)
+	{
+		if(i<2)
+		{
+			i=2;
+		}
+		//if(buff_der[i] <0 && i>max_slop_pos) break;
+		if(buff_der[i]<0) continue;
+		//printf("buff_der %d %d\n", i, buff_der[i]);
+		//for (os_uint16_t j = 0; j < 7; j++) {
+            
+//		if(j>4) break;
+//               fx += a[4-j] * buff_der[i];
+        //}
+		
+		slop_value += buff_der[i];
+		slop_num += (buff_der[i])*i;
+	}
+	if(slop_value ==0 && slop_num ==0)
+	{
+		max_edge.Edge_front = 51- peak;
+	}
+	else
+	{
+		max_edge.Edge_front = (float)slop_num/slop_value;//+(51-max_slop_pos);
+	}
+	//printf("Edge_front %f\n", max_edge.Edge_front);
+	slop_value =0;
+	slop_num =0;
+	for(i=max_slop_pos-1; i<max_slop_pos+6; i++)
+	{
+		//if(buff_der[i] <0 && i>max_slop_pos) break;
+		if(buff_der[i]>0) continue;
+		//printf("buff_der %d %d\n", i, buff_der[i]);
+		//for (os_uint16_t j = 0; j < 7; j++) {
+            
+//		if(j>4) break;
+//               fx += a[4-j] * buff_der[i];
+        //}
+		
+		slop_value += buff_der[i];
+		slop_num += (buff_der[i])*i;
+	}
+	if(slop_value ==0 && slop_num ==0)
+	{
+		max_edge.Edge_back = 51- peak;
+	}
+	else
+	{
+		max_edge.Edge_back = (float)slop_num/slop_value;//+(51-max_slop_pos);
+	}
+	//printf("Edge_back %f\n", max_edge.Edge_back);
+	//printf("slop_max %f\n", slop_max);
+//	slop_max +=51-max_slop_pos;
+//	printf("slop_max %f\n", slop_max);
+	return max_edge;
+}
+
+/**
+ *  �� �� �� : ��ȡǰ�ط�ֵ������ֵ
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ǰ�ط�ֵ������ֵ
+ */
+double Get_front_peak_intersection(os_uint16_t *buff, os_uint16_t start, os_uint16_t thr, os_uint16_t peak)
+{
+    os_uint16_t i;
+    os_uint16_t x1, x2, x3;
+    os_uint16_t y1, y2, y3;
+    os_uint16_t y_max = 0;
+    os_uint16_t front_peak = 0;
+    double k=0.0, b= 0.0;
+    
+    //��ȡǰ�ط�ֵ
+    for(i=peak; i>start; i--)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            front_peak = i;
+            break;
+        }
+    }
+    
+    x1 = front_peak + 1;
+    x2 = front_peak;
+    
+    x3 = front_peak + 3;
+    y3 = buff[x3];
+    
+    y_max = buff[peak];
+    
+    y1 = buff[x1];
+    y2 = buff[x2];
+    
+    if(y1 != y2)
+    {
+        k = (y1 - y2) / (x1 - x2);
+        b = ((y2*x1) - (y1*x2)) / (x1 - x2);
+    }
+    else
+    {
+        if(y3 != y2)
+        {
+            k =  (y3-y2) / (x3-x2);
+            b = ((y2*x3) - (y3*x2)) / (x3-x2);
+        }
+        else
+        {
+            k = (y_max-y2) / (peak-x2);
+            b = ((y2*peak) - (y_max*x2)) / (peak-x2);
+        }
+    }
+    
+    return (double)( (k != 0.0) ? ((thr-b) / k) : (front_peak) );
+}
+
+/**
+ *  �� �� �� : ��ȡ���履�Ϳ��
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���Ͷ���ֵ //Э��: ==0: ��ʹ�ñ�����ֵ���ο�; !=0: ʹ�ñ�����ֵ���ο�; 
+ *  �� �� ֵ : ���履�Ϳ��
+ */
+os_uint16_t Get_saturation_width(os_uint16_t *buff, os_uint16_t index, os_uint16_t start, os_uint16_t end, os_uint16_t thr)
+{
+    os_uint16_t i, width=0;
+    
+    if(thr == 0)
+    {
+        //ʹ������ֵ��ȡ���履�Ϳ��
+        for(i=start; i<end; i++)
+        {
+            if(width != 0)
+            {
+                if(buff[i] < buff[index])
+                {
+                    break;
+                }
+            }
+            
+            if(buff[i] == buff[index])
+            {
+                width++;
+            }
+        }
+    }
+    else
+    {
+        //ʹ�ñ��Ͷ���ֵ��ȡ���履�Ϳ��
+        for(i=start; i<end; i++)
+        {
+            if(width != 0)
+            {
+                if(buff[i] < thr)
+                {
+                    break;
+                }
+            }
+            
+            if(buff[i] >= thr)
+            {
+                width++;
+            }
+        }
+    }
+    
+    return width;
+}
+
+/**
+ *  �� �� �� : ��ȡ������
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak)
+{
+    os_uint16_t i, width=0;
+    os_uint16_t front_peak=0, back_peak=0;
+    
+    //��ȡǰ�ط�ֵ
+    for(i=start; i<=peak; i++)
+    {
+        if(buff[i] < thr)
+        {
+            continue;
+        }
+        else
+        {
+            front_peak = i;
+            break;
+        }
+    }
+    
+    //��ȡ���ط�ֵ
+    for(i=peak; i<end; i++)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            back_peak = i;
+            break;
+        }
+    }
+    
+    //�ж������Ƿ���Ч
+    if((front_peak == 0) || (back_peak == 0))
+    {
+        width = 0xffff;
+    }
+    else
+    {
+        width = back_peak - front_peak;
+    }
+    
+    return width;
+}
+
+/**
+ *  �� �� �� : ��ȡ������(��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak)
+{
+    os_uint16_t i, width=0;
+    os_uint16_t front_peak=0, back_peak=0;
+    
+    //��ȡǰ�ط�ֵ
+    for(i=peak; i>start; i--)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            front_peak = i;
+            break;
+        }
+    }
+    
+    //��ȡ���ط�ֵ
+    for(i=peak; i<end; i++)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            back_peak = i;
+            break;
+        }
+    }
+    
+    //�ж������Ƿ���Ч
+    if((front_peak == 0) || (back_peak == 0))
+    {
+        width = 0xffff;
+    }
+    else
+    {
+        width = back_peak - front_peak;
+    }
+    
+    return width;
+}
+
+/**
+ *  �� �� �� : ��ȡ������(��������-��ȡ������ȫ����)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) thr   ���������ֵ�ż�
+ *           : (in) peak  ��ֵ��λ
+ *  �� �� ֵ : ������
+ */
+os_uint16_t Get_pulse_width_window_security(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint16_t thr, os_uint16_t peak)
+{
+    os_uint16_t i, width=0;
+    os_uint16_t front_peak=0, back_peak=0;
+    
+    //��ȡǰ�ط�ֵ
+    for(i=peak; i>start; i--)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            front_peak = i;
+            break;
+        }
+    }
+    
+    //��ȡ���ط�ֵ
+    for(i=peak; i<end; i++)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            back_peak = i;
+            break;
+        }
+    }
+    
+    //�ж������Ƿ���Ч
+    if(front_peak == 0)
+    {
+        front_peak = start + 1;
+    }
+    
+    //�ж������Ƿ���Ч
+    if(back_peak == 0)
+    {
+        back_peak = end - 1;
+    }
+    
+    width = back_peak - front_peak;
+    
+    return width;
+}
+
+/**
+ *  �� �� �� : ��ȡ����ǰ����������(ǰ���صĲ�ֵ)
+ *  ��    �� : (in) buff        ԭʼ���ݵ�ַ
+ *           : (in) peak        ����ֵ��λ
+ *           : (in) front_peak  ǰ�ط�ֵ��λ
+ *           : (in) end         ���ݽ���λ��
+ *           : (in) thr         ���������ֵ�ż�
+ *           : (in) pulse_width ������
+ *           : (in) fbit        ����ĸ���λ��
+ *  �� �� ֵ : ����ǰ����������
+ */
+os_uint32_t Get_pulse_width_window_FBedge(os_uint16_t *buff, os_uint16_t peak, double front_peak, 
+                                          os_uint16_t end, os_uint16_t thr, os_uint16_t pulse_width, double fbit)
+{
+    os_uint16_t i;
+    os_uint16_t back_peak = 0;
+    os_int32_t x1, y1, x2, y2;
+    double x3, k, b;
+    double width = 0;
+    
+    //��ȡ���ط�ֵ
+    for(i=peak; i<end; i++)
+    {
+        if(buff[i] > thr)
+        {
+            continue;
+        }
+        else
+        {
+            back_peak = i;
+            break;
+        }
+    }
+    
+    //�ж������Ƿ���Ч
+    if(back_peak == 0)
+    {
+        back_peak = end - 1;
+        width = (back_peak-front_peak) * fbit;
+        
+        return (os_uint32_t)width;
+    }
+    
+    x1 = back_peak;
+    y1 = buff[x1];
+    x2 = x1-1;
+    y2 = buff[x2];
+    k  = (double)(y1-y2) / (double)(x1-x2);
+    b  = (double)(y2*x1-y1*x2) / (double)(x1-x2);
+    
+    if(y1 != y2)
+        x3 = (thr - b) / k;
+    else
+        x3 = x1;
+    
+    width = (x3-front_peak) * fbit;
+    
+    return (os_uint32_t)( (width > 0) ? (width) : ((pulse_width*fbit)) );
+}
+
+/**
+ *  �� �� �� : ���ķ�
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) width ������(width=0; ���ֵ)
+ *  �� �� ֵ : ���ĵ�
+ */
+double Centre_OF_Mass(os_uint16_t *buff, os_uint16_t index, os_uint16_t width)
+{
+    os_uint16_t i, half_width=0;//, buff_min=0;
+    os_uint32_t peak_max=0, peak_num=0;
+    double peak_result = 0.0;
+    
+    if(width > 1)
+    {
+        half_width = width / 2;
+//        buff_min = buff[index-half_width];
+//		for(i=(index-half_width); i<=(index+half_width); i++)
+//		{
+//			if(buff[i]<buff_min)
+//				buff_min = buff[i];
+//		}
+		//printf("buff_min %d\n", buff_min);
+        for(i=(index-half_width); i<=(index+half_width); i++)
+        {
+//            peak_max = peak_max + i * (buff[i]-buff_min)*((buff[i]-buff_min));
+//            peak_num = peak_num + (buff[i]-buff_min)*(buff[i]-buff_min);
+						peak_max = peak_max + i * ((buff[i]));
+            peak_num = peak_num + ((buff[i]));
+						//printf("peak_max %d peak_num %d\n", peak_max, peak_num);
+			//printf("buff[i] %d\n", buff[i]);
+        }
+        
+        peak_result = ((double)peak_max / (double)peak_num);
+		//peak_result = (double)(peak_max / peak_num);
+				//printf("peak_result %f\n", peak_result);
+    }
+    else
+    {
+        peak_result = (double)index;
+		//printf("peak_result2 %f\n", peak_result);
+    }
+    
+	//printf("peak_result %f\n", peak_result);
+    return peak_result;
+}
+
+/**
+ *  �� �� �� : ���ķ�(���ǻ�ȡ��)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) index ����ֵ��λ
+ *           : (in) width ������(width=0; ���ֵ)
+ *  �� �� ֵ : ���ĵ�
+ */
+double Centre_OF_Mass_Triangle(os_uint16_t *buff, os_uint16_t index, os_uint16_t width)
+{
+    os_uint16_t i;
+    os_uint32_t peak_max=0, peak_num=0;
+    double peak_result = 0.0;
+    
+    if(width > 0)
+    {
+        for(i=(index-width); i<=(index+width); i += width)
+        {
+            peak_max = peak_max + (i * buff[i]);
+            peak_num = peak_num + buff[i];
+        }
+        
+        peak_result = ((double)peak_max / (double)peak_num);
+    }
+    else
+    {
+        peak_result = (double)index;
+    }
+    
+    return peak_result;
+}
+
+/**
+ *  �� �� �� : ��ȡ��ֵ����
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *  �� �� ֵ : �����ֵ
+ */
+os_uint32_t Get_average_noise(os_uint16_t *buff, os_uint16_t start, os_uint16_t end)
+{
+    os_uint16_t i;
+    os_uint32_t avg_noise = 0;
+    
+    for(i=start; i<end; i++)
+    {
+        avg_noise += buff[i];
+    }
+    
+    avg_noise = avg_noise / (end - start);
+    
+    return avg_noise;
+}
+
+/**
+ *  �� �� �� : ��ȡ��ֵ����(��̬��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) noise ���ݵ���
+ *           : (in) width ���ڿ��
+ *  �� �� ֵ : �����ֵ
+ */
+os_uint32_t Get_average_noise_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint32_t noise, os_uint16_t width)
+{
+    os_uint16_t i, count=0;
+    os_uint32_t avg_noise = 0;
+    
+    for(i=start; i<end; i++)
+    {
+        if((buff[i] >= (noise - width)) && (buff[i] <= (noise + width)))
+        {
+            avg_noise += buff[i];
+            
+            count++;
+        }
+    }
+    
+    if((avg_noise != 0) && (count != 0))
+        avg_noise = avg_noise / count;
+    
+    return avg_noise;
+}
+
+/**
+ *  �� �� �� : ��ȡ���뷽��(��̬��������)
+ *  ��    �� : (in) buff  ԭʼ���ݵ�ַ
+ *           : (in) start ���ݿ�ʼλ��
+ *           : (in) end   ���ݽ���λ��
+ *           : (in) noise ���ݵ���
+ *           : (in) width ���ڿ��
+ *  �� �� ֵ : ���뷽��ֵ
+ */
+os_uint32_t Get_noise_variance_window(os_uint16_t *buff, os_uint16_t start, os_uint16_t end, os_uint32_t noise, os_uint16_t width)
+{
+    os_uint16_t i, count=0;
+    os_uint32_t noise_variance = 0;
+    
+    for(i=start; i<end; i++)
+    {
+        if((buff[i] >= (noise - width)) && (buff[i] <= (noise + width)))
+        {
+            noise_variance += (buff[i] - noise) * (buff[i] - noise);
+            
+            count++;
+        }
+    }
+    
+    if((noise_variance != 0) && (count != 0))
+        noise_variance = noise_variance / count;
+    
+    return noise_variance;
+}
+
+#endif /* end of USING_DATAPRO_ALG */

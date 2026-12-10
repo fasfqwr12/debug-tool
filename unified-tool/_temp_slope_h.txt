@@ -1,0 +1,46 @@
+﻿#ifndef __SLOPE_H__
+#define __SLOPE_H__
+
+#include "osconfig.h"
+
+#ifdef USING_SLOPE_ALG
+
+#include "os_def.h"
+
+#ifdef __cplusplus
+extern "C"{
+#endif
+
+/**
+ *  �� �� �� : ��������(�¶Ȳ���)
+ *  ��    �� : (in) distance ����
+ *           : (in) angle    �Ƕ�
+ *  �� �� ֵ : �������������
+ */
+os_uint16_t Distance_Amendment(float distance, float angle);
+
+/**
+ *  �� �� �� : ��������(�¶Ȳ���)(Magic Slope)
+ *  ��    �� : (in) distance ����
+ *           : (in) angle    �Ƕ�
+ *  �� �� ֵ : �������������
+ */
+double Distance_Amendment_Magic(double distance, double angle);
+
+/**
+ *  �� �� �� : ��������(�¶Ȳ���) + ����(�¶�-����-ʪ��)
+ *  ��    �� : (in) dist ����
+ *           : (in) temp �¶�
+ *           : (in) alti ����
+ *           : (in) humi ʪ��
+ *  �� �� ֵ : �������������
+ */
+os_uint16_t Distance_Amendment_environment(double dist, double temp, double alti, double humi);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* end of USING_SLOPE_ALG */
+
+#endif /* end of __SLOPE_H__ */

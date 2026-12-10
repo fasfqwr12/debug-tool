@@ -1,0 +1,28 @@
+/* 深色主题 - Dark Theme */
+:root {
+    /* 背景色 */
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --bg-hover: #334155;
+    --border: #334155;
+    
+    /* 文字色 */
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    
+    /* 强调色 */
+    --accent: #3b82f6;
+    --accent-light: rgba(59,130,246,0.15);
+    
+    /* 状态色 */
+    --success: #22c55e;
+    --success-light: rgba(34,197,94,0.15);
+    --warning: #f59e0b;
+    --warning-light: rgba(245,158,11,0.15);
+    --error: #ef4444;
+    --error-light: rgba(239,68,68,0.15);
+    
+    /* 阴影 */
+    --shadow-sm: none;
+    --shadow-md: none;
+}

@@ -1,0 +1,207 @@
+<style>
+.uilib-root{display:flex;flex-direction:column;height:calc(100vh - 120px);gap:8px;font-size:13px}
+.uilib-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card-bg,#1a1a26);border:1px solid var(--border,#2a2a3c);border-radius:8px;padding:8px 12px}
+.uilib-tabs{display:flex;gap:4px}
+.uilib-tab{background:transparent;border:1px solid transparent;color:#8b949e;padding:5px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.uilib-tab:hover{background:#20202e;color:#c9d1d9}
+.uilib-tab.active{background:#00ff88;color:#0c0c14;font-weight:700}
+.uilib-btn{background:#20202e;border:1px solid #33334a;color:#c9d1d9;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.uilib-btn:hover{border-color:#00ff88}
+.uilib-btn.sm{padding:2px 8px;font-size:11.5px}
+.uilib-btn.danger:hover{border-color:#ff6b6b;color:#ff9a9a}
+.uilib-count{margin-left:auto;color:#6b7280;font-size:12px}
+.uilib-body{display:flex;gap:8px;flex:1;min-height:0}
+.uilib-left{width:240px;background:var(--card-bg,#1a1a26);border:1px solid #2a2a3c;border-radius:8px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.uilib-right{flex:1;background:var(--card-bg,#1a1a26);border:1px solid #2a2a3c;border-radius:8px;padding:10px;overflow:auto;min-width:0}
+.uilib-previewcol{width:320px;background:var(--card-bg,#1a1a26);border:1px solid #2a2a3c;border-radius:8px;padding:10px;overflow:auto}
+.uilib-cbs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.uilib-cb{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#8b949e;background:#0f0f18;
+  border:1px solid #262636;border-radius:5px;padding:4px 7px;cursor:pointer;user-select:none;overflow:hidden}
+.uilib-cb:hover{border-color:#3a3a52;color:#c9d1d9}
+.uilib-cb.on{background:#11301f;border-color:#00ff88;color:#7ee7a0;font-weight:600}
+.uilib-cb input{accent-color:#00ff88}
+.uilib-cnt{margin-left:auto;font-size:11px;color:#5f6672;font-weight:400}
+.uilib-tools{display:flex;gap:4px;margin-left:10px}
+.uilib-ty{display:flex;gap:4px;margin:6px 0 8px}
+.uilib-ty .uilib-btn{border-radius:20px;padding:2px 10px;font-size:11px}
+#uilib-screen{display:block;margin:0 auto;border-radius:50%;background:#07070c;box-shadow:inset 0 0 40px #000,0 0 0 6px #14141f,0 0 22px #00ff8833}
+.uilib-legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:#6b7280;margin-top:8px}
+.uilib-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.uilib-node{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;cursor:pointer;border-left:3px solid #4dabf7;margin-bottom:3px;background:#20202e}
+.uilib-node:hover{background:#28283a}
+.uilib-node.sel{background:#12351f;box-shadow:0 0 0 1px #00ff88 inset}
+.uilib-node.lv0{border-left-color:#ff6b6b}
+.uilib-node.lv1{border-left-color:#ffd93d}
+.uilib-node.lv2{border-left-color:#4dabf7}
+.lvt{font-size:10px;color:#6b7280;background:#00000055;padding:0 4px;border-radius:3px}
+.nmt{font-weight:600;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nct{font-size:10.5px;color:#5f6672}
+.uilib-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2a2a3c}
+.uilib-hd b{color:#00ff88;font-size:15px}
+.uilib-lv{background:#16303f;color:#8ecbff;padding:1px 6px;border-radius:4px;font-size:11px}
+.uilib-note{color:#6b7280;font-size:12px}
+.uilib-card{background:#16161f;border:1px solid #262636;border-radius:7px;padding:10px;margin-bottom:10px}
+.uilib-ct{font-size:12.5px;color:#8b949e;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.uilib-tip{font-weight:400;font-size:11px;color:#5f6672}
+.uilib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.uilib-grid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#6b7280}
+.uilib-grid input,.uilib-grid select{background:#0f0f18;border:1px solid #2e2e42;color:#c9d1d9;border-radius:5px;padding:4px 6px;font-size:12px}
+.uilib-keys{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.uilib-chk{display:flex;align-items:center;gap:5px;font-size:12px;color:#c9d1d9;cursor:pointer}
+.uilib-tb{width:100%;border-collapse:collapse;font-size:12px}
+.uilib-tb th{text-align:left;color:#6b7280;font-weight:600;font-size:11px;padding:4px 6px;border-bottom:1px solid #2a2a3c}
+.uilib-tb td{padding:3px 6px;border-bottom:1px solid #20202e}
+.uilib-tb input,.uilib-tb select{background:#0f0f18;border:1px solid #2e2e42;color:#c9d1d9;border-radius:4px;padding:3px 5px;font-size:11.5px;width:100%}
+.uilib-del{background:transparent;border:none;color:#5f6672;cursor:pointer;font-size:15px;line-height:1}
+.uilib-del:hover{color:#ff6b6b}
+.uilib-empty{color:#5f6672;font-size:12px;text-align:center;padding:24px 0}
+.uilib-dim{color:#6b7280;font-size:11px;line-height:1.5}
+#uilib-report{min-height:22px;font-size:12px;padding:0 4px}
+#uilib-report .ok{color:#7ee7a0}
+#uilib-report .err{color:#ff9a9a}
+.uilib-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:7px 16px;border-radius:6px;
+  font-size:12.5px;opacity:0;transition:.2s;pointer-events:none;z-index:9999;background:#2a1f1f;border:1px solid #ff6b6b;color:#ff9a9a}
+.uilib-toast.show{opacity:1}
+.uilib-toast.ok{background:#14251a;border-color:#00ff88;color:#7ee7a0}
+
+    .uilib-previewcol { position: relative; }
+    .uilib-pickpop { position:absolute; right:8px; top:60px; background:#1b2130; border:1px solid #00ff88;
+        border-radius:8px; padding:8px; z-index:60; box-shadow:0 6px 20px rgba(0,0,0,.5); min-width:170px; }
+    .uilib-pickpop .hp-t { font-size:11px; color:#8fa0b8; margin-bottom:6px; }
+    .uilib-pickpop button { display:block; width:100%; text-align:left; margin:2px 0; padding:4px 8px;
+        background:#243044; color:#cfe3ff; border:1px solid #33465f; border-radius:5px; cursor:pointer; font-size:12px; }
+    .uilib-pickpop button:hover { border-color:#00ff88; color:#00ff88; }
+    .uilib-toast { position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+        background:rgba(0,255,136,.14); border:1px solid #00ff88; color:#00ff88;
+        padding:4px 12px; border-radius:14px; font-size:12px; z-index:60; pointer-events:none; }
+        /* 效果行：每行 组件 / 效果 / 参数 / × 固定列宽，不再乱换行 */
+        .uilib-effrow select, .uilib-effrow input { width: 100%; min-width: 0; box-sizing: border-box; }
+        .uilib-effrow + .uilib-effrow { border-top: 1px dashed rgba(255,255,255,.06); padding-top: 3px; }
+        .uilib-tb td { vertical-align: top; }
+            /* 动作卡片：一条动作一张卡，效果行固定列宽不再挤 */
+        .uilib-actlist { display: flex; flex-direction: column; gap: 8px; }
+        .uilib-actcard { border: 1px solid rgba(255,255,255,.10); border-left: 3px solid #4caf50;
+                         border-radius: 6px; padding: 8px 10px; background: rgba(255,255,255,.03); }
+        .uilib-acthead { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+        .uilib-acthead select { min-width: 150px; }
+        .uilib-lbl { font-size: 11px; color: #5f6672; }
+        .uilib-actbody { display: flex; flex-direction: column; gap: 4px; }
+        .uilib-effrow select, .uilib-effrow input { width: 100%; min-width: 0; box-sizing: border-box; }
+            .uilib-cycrow { display: grid; grid-template-columns: 16px 78px minmax(90px,1fr) 16px;
+                        gap: 4px; align-items: center; margin: 2px 0; }
+        .uilib-cycrow select, .uilib-cycrow input { width: 100%; min-width: 0; box-sizing: border-box; }
+        .uilib-cycno { font-size: 10px; color: #4ade80; text-align: right; }
+        .uilib-cycval { font-size: 11px; color: #4ade80; font-family: monospace; }
+        .uilib-cycdel { color: #f66; cursor: pointer; font-weight: 400; }
+        .uilib-cycempty { font-size: 11px; color: #5f6672; }
+    
+        /* ===== 全局统一：小字号 + 统一高度 + 统一圆角 ===== */
+        #uilib-pane-detail select,
+        #uilib-pane-detail input,
+        #uilib-pane-detail button,
+        .uilib-card select,
+        .uilib-card input,
+        .uilib-card button {
+            font-size: 11px !important;
+            height: 22px !important;
+            line-height: 20px !important;
+            padding: 0 4px !important;
+            box-sizing: border-box !important;
+            border-radius: 3px !important;
+        }
+        .uilib-card table, .uilib-tb { font-size: 11px !important; }
+        .uilib-tb th { font-size: 11px !important; padding: 3px 4px !important; font-weight: 500; }
+        .uilib-tb td { padding: 2px 4px !important; }
+
+        /* 动作卡：四列严格对齐 */
+        .uilib-effrow { display: grid !important;
+            grid-template-columns: 120px 96px minmax(150px, 1fr) 16px !important;
+            gap: 4px !important; align-items: center !important; margin: 2px 0 !important; }
+        .uilib-effrow > select, .uilib-effrow > input { width: 100% !important; min-width: 0 !important; }
+        .uilib-effrow > b { font-size: 12px; }
+
+        /* 循环档行：序号 / 类型 / 值 / 删 */
+        .uilib-cycrow { grid-template-columns: 14px 62px minmax(80px,1fr) 14px !important; gap: 4px !important; }
+        .uilib-cycrow select, .uilib-cycrow input { font-size: 11px !important; height: 20px !important; }
+
+        /* 卡片头：动作 + 跳转 一行 */
+        .uilib-acthead select { min-width: 128px !important; max-width: 200px !important; }
+        .uilib-lbl { font-size: 10px !important; }
+
+        /* 装载组件表格：三列固定 */
+        .uilib-tb td select { width: 100% !important; min-width: 0 !important; }
+    
+        /* 效果行：改成 flex，控件从左往右紧排，空白只留在最右 */
+        .uilib-effrow { display: flex !important; flex-wrap: nowrap !important;
+            gap: 6px !important; align-items: center !important;
+            justify-content: flex-start !important; width: 100% !important; }
+        .uilib-effrow > select:first-child { flex: 0 0 120px !important; }
+        .uilib-effrow > select:nth-of-type(2) { flex: 0 0 96px !important; }
+        .uilib-effrow > select:nth-of-type(3) { flex: 0 0 auto !important; }
+        .uilib-effrow > input { flex: 1 1 auto !important; min-width: 0 !important; }
+        .uilib-effrow > div { flex: 1 1 auto !important; min-width: 0 !important; }
+        .uilib-effrow > b { flex: 0 0 14px !important; text-align: center; }
+    
+        /* 事件绑定行：允许换行，控件收窄，绝不超出卡片 */
+        .uilib-effrow { flex-wrap: wrap !important; row-gap: 4px !important; max-width: 100% !important; }
+        .uilib-effrow > select { min-width: 0 !important; }
+        .uilib-effrow > select[data-f="ufield"] { flex: 0 1 92px !important; }
+        .uilib-effrow > select[data-f="uwhen"] { flex: 0 1 70px !important; }
+        .uilib-effrow > select:first-child { flex: 0 1 110px !important; }
+        .uilib-effrow > select:nth-of-type(2) { flex: 0 1 88px !important; }
+        .uilib-actcard { overflow: hidden; }
+    </style>
+
+<div class="uilib-root">
+  <div class="uilib-top">
+    <div class="uilib-tabs" id="uilib-tabs">
+      <button class="uilib-tab active" data-tab="pages">界面</button>
+      <button class="uilib-tab" data-tab="actions">动作库</button>
+      <button class="uilib-tab" data-tab="events">事件库</button>
+      <button class="uilib-tab" data-tab="params">参数库</button>
+    </div>
+    <select id="uilib-device" class="uilib-btn" style="max-width:170px"></select>
+    <button class="uilib-btn" onclick="UiLibEditor.check()">校验</button>
+    <button class="uilib-btn" onclick="UiLibEditor.reload()">重新加载</button>
+    <button class="uilib-btn" onclick="UiLibEditor.save()">保存</button>
+    <span class="uilib-count" id="uilib-count"></span>
+  </div>
+
+  <div class="uilib-body">
+    <div class="uilib-left">
+      <div style="display:flex;gap:6px;margin-bottom:4px">
+        <button class="uilib-btn sm" onclick="UiLibEditor.addPage()">+ 新建界面</button>
+        <button class="uilib-btn sm danger" onclick="UiLibEditor.delPage()">删除</button>
+      </div>
+      <div id="uilib-tree"></div>
+    </div>
+
+    <div class="uilib-right">
+      <div id="uilib-pane-pages"><div id="uilib-detail"></div></div>
+      <div id="uilib-pane-actions" style="display:none"></div>
+      <div id="uilib-pane-events" style="display:none"></div>
+      <div id="uilib-pane-params" style="display:none"></div>
+    </div>
+
+    <div class="uilib-previewcol" id="uilib-previewcol">
+      <div class="uilib-card">
+        <div class="uilib-ct">屏幕预览 <span class="uilib-tip" id="uilib-prev-name"></span></div>
+        <canvas id="uilib-screen" width="288" height="288"></canvas>
+        <div class="uilib-legend">
+          <span><i style="background:#00ff88"></i>点亮</span>
+          <span><i style="background:#1d3b2c"></i>未点亮</span>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:8px">
+          <button class="uilib-btn sm" onclick="UiLibEditor.hardRefresh()">刷新预览（重读文件）</button>
+          <button class="uilib-btn sm" onclick="UiLibEditor.toggleDim()">底图</button>
+          <button class="uilib-btn sm" id="uilib-pv-state" onclick="UiLibEditor.setMode('state')">按档位</button>
+          <button class="uilib-btn sm" id="uilib-pv-screen" onclick="UiLibEditor.setMode('screen')">整屏全亮</button>
+        </div>
+        <div class="uilib-dim" id="uilib-prev-info" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="uilib-report"></div>
+  <div id="ui-lib-toast" class="uilib-toast"></div>
+</div>

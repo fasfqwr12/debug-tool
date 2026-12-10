@@ -1,0 +1,36 @@
+{
+ "screenId": "oled1312",
+ "version": "1.0.0",
+ "name": "OLED1312 1.31\" 透明OLED 圆屏",
+ "status": "draft-readonly",
+ "panel": {
+  "technology": "transparent OLED",
+  "segments": 187,
+  "bufferBits": 384,
+  "banks": [
+   "SA",
+   "SB",
+   "SC"
+  ],
+  "bufferSize": 48,
+  "comCount": 3,
+  "imageSize": [
+   2400,
+   2400
+  ]
+ },
+ "files": {
+  "segments": "segments.json"
+ },
+ "counts": {
+  "segments": 187,
+  "truthRows": 187
+ },
+ "provenance": {
+  "segments": "由 data/devices/oled1312/lcd/project.json 提取",
+  "truth": "段位真值表.csv（187行）"
+ },
+ "hashes": {
+  "segments.json": "d61d22a406052a03e623c8eaa3b27096ff5add96089ef8a0fe38044c84727aca"
+ }
+}

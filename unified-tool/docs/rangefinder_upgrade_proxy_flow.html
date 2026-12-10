@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>测距板 BLE 代理升级交互流程</title>
+  <style>
+    :root {
+      --bg: #0f141b;
+      --panel: #151d27;
+      --panel2: #1b2633;
+      --line: #2d4054;
+      --text: #e8eef5;
+      --muted: #9dafc3;
+      --accent: #25d6a2;
+      --blue: #55a8ff;
+      --warn: #f4c95d;
+      --danger: #ff6b73;
+      --code: #0b1016;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+    .page {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: #101720;
+      padding: 20px 16px;
+    }
+    .brand strong {
+      display: block;
+      color: var(--accent);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .brand span, nav a, .muted { color: var(--muted); }
+    nav { display: grid; gap: 4px; margin-top: 20px; }
+    nav a {
+      text-decoration: none;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    nav a:hover { background: var(--panel2); color: var(--text); }
+    main {
+      width: min(1180px, 100%);
+      padding: 28px 32px 72px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { color: var(--accent); margin: 0 0 14px; font-size: 20px; }
+    h3 { color: #d9e8ff; margin: 18px 0 8px; font-size: 16px; }
+    section, .hero {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 22px;
+      margin-top: 16px;
+    }
+    .hero {
+      background: linear-gradient(180deg, #16202b 0%, #121923 100%);
+      margin-top: 0;
+    }
+    .lead { color: var(--muted); max-width: 900px; margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      background: rgba(27, 38, 51, 0.7);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card b { display: block; color: var(--accent); margin-bottom: 6px; }
+    .card span { color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { color: var(--accent); background: #101720; }
+    code, pre { font-family: Consolas, "Cascadia Mono", monospace; }
+    code {
+      background: var(--code);
+      color: #d6f7ff;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #1d2b3a;
+    }
+    pre {
+      overflow: auto;
+      background: var(--code);
+      border: 1px solid #1d2b3a;
+      border-radius: 8px;
+      padding: 14px;
+      color: #d9f2ff;
+      line-height: 1.45;
+    }
+    ul, ol { padding-left: 22px; }
+    .note {
+      border-left: 4px solid var(--warn);
+      background: rgba(244, 201, 93, 0.08);
+      color: #ffe8a5;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+    .ok { border-left-color: var(--accent); background: rgba(37, 214, 162, 0.08); color: #bdf9e8; }
+    .danger { border-left-color: var(--danger); background: rgba(255, 107, 115, 0.08); color: #ffd0d3; }
+    @media (max-width: 980px) {
+      .page { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 18px 14px 48px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside>
+      <div class="brand">
+        <strong>测距板代理升级</strong>
+        <span>W515 主控 + N32G430/SP56622 测距板</span>
+      </div>
+      <nav>
+        <a href="#files">固件位置</a>
+        <a href="#roles">板子角色</a>
+        <a href="#memory">Flash 分区</a>
+        <a href="#baud">波特率</a>
+        <a href="#state">主控状态机</a>
+        <a href="#proxy">代理控制帧</a>
+        <a href="#boot">N32 Boot 协议</a>
+        <a href="#flow">升级流程</a>
+        <a href="#timeout">超时恢复</a>
+        <a href="#verify">当前验证</a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <h1>测距板 BLE 代理升级交互流程</h1>
+        <p class="lead">
+          上位机只直接连接主控 BLE。主控默认服务自己的调试和升级；当用户选择测距板升级时,
+          主控不复位、不进 Boot, 只临时把 UART2(BLE) 透传到 UART1。测距板自己进 N32 Boot,
+          擦写自己的 App, 完成后主控恢复 NORMAL。
+        </p>
+        <div class="grid">
+          <div class="card"><b>主控默认 NORMAL</b><span>BLE/UART2 默认归主控 App。</span></div>
+          <div class="card"><b>测距走代理</b><span>proxy_start 后 UART2 与 UART1 透明转发。</span></div>
+          <div class="card"><b>N32 自己 Boot</b><span>主控不替测距板擦写 Flash。</span></div>
+          <div class="card"><b>超时恢复</b><span>idle/total timeout 自动回 NORMAL。</span></div>
+        </div>
+      </div>
+
+      <section id="files">
+        <h2>1. 固件位置</h2>
+        <h3>测距板 Boot</h3>
+        <pre>E:\tof\qiangmiao\data\J57AACode_20260507\J57AACode_20260507\MCU_Slave_Boot_N32\output\range_n32_boot.hex</pre>
+        <h3>测距板 Boot Keil 工程</h3>
+        <pre>E:\tof\qiangmiao\data\J57AACode_20260507\J57AACode_20260507\MCU_Slave_Boot_N32\Keil_project\Range_N32_Boot.uvprojx</pre>
+        <p>如果用 <code>.bin</code> 烧录, 基地址是 <code>0x08000000</code>:</p>
+        <pre>E:\tof\qiangmiao\data\J57AACode_20260507\J57AACode_20260507\MCU_Slave_Boot_N32\output\range_n32_boot.bin</pre>
+        <h3>测距板 App Keil 工程</h3>
+        <pre>E:\tof\qiangmiao\data\J57AACode_20260507\J57AACode_20260507\MCU_Slave\Keil_project\SP56622-Coaxial-N32G430.uvprojx</pre>
+        <h3>测距板 App</h3>
+        <pre>E:\tof\qiangmiao\data\J57AACode_20260507\J57AACode_20260507\MCU_Slave\Keil_project\output\SP56622-mMod-N32G430_v01p2.hex</pre>
+      </section>
+
+      <section id="roles">
+        <h2>2. 板子角色</h2>
+        <table>
+          <tr><th>角色</th><th>说明</th></tr>
+          <tr><td>上位机</td><td>unified-tool, 只直接连接主控 BLE。</td></tr>
+          <tr><td>E104 BLE</td><td>BLE GATT 到主控 UART2 的透传模块。</td></tr>
+          <tr><td>主控板 W515</td><td>默认接管 BLE/UART2, 负责主控调试、主控升级、测距代理。</td></tr>
+          <tr><td>测距板 N32G430</td><td>挂在主控 UART1 后面, 运行 SP56622 单光子测距 App/Boot。</td></tr>
+        </table>
+        <h3>默认链路</h3>
+        <pre>上位机 -> BLE/E104 -> 主控 UART2 -> 主控 App(NORMAL)</pre>
+        <h3>测距代理链路</h3>
+        <pre>上位机 -> BLE/E104 -> 主控 UART2 -> 主控 App(RANGE_PROXY) -> 主控 UART1 -> 测距板 App/Boot</pre>
+      </section>
+
+      <section id="memory">
+        <h2>3. Flash 分区</h2>
+        <table>
+          <tr><th>区域</th><th>地址</th></tr>
+          <tr><td>N32 Boot</td><td><code>0x08000000..0x08001FFF</code></td></tr>
+          <tr><td>N32 App</td><td><code>0x08002000..0x0800F7FF</code></td></tr>
+          <tr><td>N32 Config</td><td><code>0x0800F800..0x0800FFFF</code></td></tr>
+        </table>
+        <div class="note danger">上位机和 Boot 都禁止擦写 <code>0x0800F800</code> 配置页。</div>
+      </section>
+
+      <section id="baud">
+        <h2>4. 波特率</h2>
+        <table>
+          <tr><th>链路</th><th>当前设置</th></tr>
+          <tr><td>上位机 BLE 到主控 UART2</td><td><code>460800</code></td></tr>
+          <tr><td>主控代理到测距 App UART1</td><td>固定 <code>460800</code></td></tr>
+          <tr><td>测距 N32 Boot UART1</td><td>固定 <code>460800</code></td></tr>
+          <tr><td>测距 App 内部 UART2/Ballistic</td><td>不属于上位机测距升级链路</td></tr>
+        </table>
+        <pre>#define RANGE_UART1_BAUD 460800U</pre>
+      </section>
+
+      <section id="state">
+        <h2>5. 主控状态机</h2>
+        <pre>NORMAL
+  | proxy_start target=range
+  v
+RANGE_PROXY_ARMING
+  | UART1 ready + ACK
+  v
+RANGE_PROXY
+  | proxy_stop / idle_timeout / total_timeout / uart_error
+  v
+RANGE_PROXY_EXITING
+  | restored
+  v
+NORMAL</pre>
+        <ul>
+          <li>测距板升级时主控不复位、不进主控 Boot。</li>
+          <li>主控只做 UART2 和 UART1 之间的透明转发。</li>
+          <li>主控重启后必须回 <code>NORMAL</code>。</li>
+        </ul>
+      </section>
+
+      <section id="proxy">
+        <h2>6. 代理控制帧</h2>
+        <pre>AA 7E LEN_H LEN_L PAYLOAD CRC_H CRC_L</pre>
+        <pre>magic[4]       = "GLPX"
+mode[1]        = 0x01 start, 0x02 stop, 0x03 status, 0x04 keepalive
+session_id[4]  = 上位机随机数, 大端
+baud[4]        = UART1 波特率, 大端
+idle_ms[4]     = 空闲超时, 大端
+total_ms[4]    = 总超时, 大端</pre>
+        <p>当前固件只支持测距板代理, 收到 <code>start</code> 后内部 target 固定为 range。CRC16 Modbus 覆盖 <code>AA + 7E + LEN_H + LEN_L + PAYLOAD</code>, 帧内 CRC 大端发送。</p>
+        <p>当前默认: <code>target=range</code>, <code>idle_ms=60000</code>, <code>total_ms=300000</code>, <code>force=true</code>, <code>timeout=3000</code>。</p>
+      </section>
+
+      <section id="boot">
+        <h2>7. N32 Boot 协议</h2>
+        <div class="note">调用边界: <code>range_n32_enter_boot</code>、<code>range_n32_boot_probe</code>、<code>range_n32_boot_flash</code>、<code>range_n32_boot_reset</code> 必须在 <code>upgrade_proxy_start(target=range)</code> 成功之后调用。后端已加 <code>need_proxy</code> 保护, 未接管 UART1 时不会把测距 Boot 命令误发给主控。</div>
+        <pre>AA CMD LEN_H LEN_L DATA CRC_H CRC_L 55</pre>
+        <p>CRC16 Modbus 覆盖 <code>CMD + LEN_H + LEN_L + DATA</code>, 帧内 CRC 大端发送。响应命令为 <code>CMD|0x80</code>, payload 首字节是 status。</p>
+        <table>
+          <tr><th>CMD</th><th>用途</th></tr>
+          <tr><td><code>0x31</code></td><td>handshake, payload 为 <code>N32B</code></td></tr>
+          <tr><td><code>0x33</code></td><td>erase App 区</td></tr>
+          <tr><td><code>0x34</code></td><td>write, 512 字节以内, 4B 对齐</td></tr>
+          <tr><td><code>0x35</code></td><td>verify, 上位机给 size + CRC32</td></tr>
+          <tr><td><code>0x37</code></td><td>enter app</td></tr>
+        </table>
+      </section>
+
+      <section id="flow">
+        <h2>8. 测距板升级流程</h2>
+        <ol>
+          <li>上位机 BLE 连接主控 App, 确认主控处于 <code>NORMAL</code>。</li>
+          <li>用户选择“测距板”升级。</li>
+          <li>上位机校验固件: 必须是 <code>.hex/.bin</code>, 起始 <code>0x08002000</code>, 不超过 <code>0x0800F7FF</code>。</li>
+          <li>上位机先确认当前连接对象是主控 App: 发送主控握手, 如果返回 Boot 魔数则先提示“请先升级主控 App”, 如果状态未知则先提示“请先确认主控在线”。</li>
+          <li>上位机调用 <code>upgrade_start</code>, 暂停普通读线程。</li>
+          <li><code>proxy_start range @ 460800</code>, 先探测测距 N32 Boot。</li>
+          <li>如果已经在 Boot, 直接进入擦写。</li>
+          <li>如果不在 Boot, 保持 <code>RANGE_PROXY</code> 不退出, 通过同一代理按 <code>460800</code> 发送 <code>0x38</code> 协议帧, 等 N32 App 复位后继续在代理窗口内探测 Boot。</li>
+          <li>Boot 探测成功后执行 <code>handshake -> erase -> write 512B -> verify CRC32 -> enter_app</code>。</li>
+          <li><code>proxy_stop</code>, <code>upgrade_end</code>, 主控恢复 <code>NORMAL</code>。</li>
+        </ol>
+        <p>上位机对测距板的每一次查询、进 Boot、擦写、校验命令都必须在主控 <code>RANGE_PROXY</code> 状态内完成。</p>
+        <p>如果当前主控已经是 Boot, 这里会直接拦截并提示先升级主控 App, 不进入测距升级流程。</p>
+      </section>
+
+      <section id="timeout">
+        <h2>9. 超时恢复</h2>
+        <table>
+          <tr><th>超时</th><th>当前值</th><th>触发</th><th>动作</th></tr>
+          <tr><td><code>idle_timeout</code></td><td><code>60000 ms</code></td><td>代理中 UART2/UART1 长时间无有效数据</td><td>自动退出代理, 回 <code>NORMAL</code></td></tr>
+          <tr><td><code>total_timeout</code></td><td><code>300000 ms</code></td><td>代理会话总时长超过上限</td><td>强制退出代理, 回 <code>NORMAL</code></td></tr>
+          <tr><td><code>arming/response</code></td><td>约 <code>3000 ms</code></td><td>代理启动/停止无 ACK</td><td>上位机报错, 主控不应留在异常中间态</td></tr>
+        </table>
+        <h3>上位机 finally 恢复</h3>
+        <pre>if proxyActive:
+    proxy_stop
+upgrade_end</pre>
+        <p>成功、失败、取消、BLE/后端异常都要尝试 <code>proxy_stop</code>。如果 <code>proxy_stop</code> 没有回包, 等主控按 idle/total timeout 自动恢复后重新握手主控。</p>
+        <p>超时只在代理窗口内生效: <code>proxy_start</code> 成功后开始计时, <code>range_n32_*</code> 有效交互刷新 idle, <code>proxy_stop</code> 成功后结束计时并回 <code>NORMAL</code>。窗口外不能直接发测距 N32 Boot 命令。</p>
+      </section>
+
+      <section id="verify">
+        <h2>10. 当前验证</h2>
+        <ul>
+          <li>N32 Boot 编译通过。脚本版 <code>range_n32_boot.bin</code> = 2452 B；Keil 版 clean build 后 <code>range_n32_boot.bin</code> = 2632 B，均小于 8 KB Boot 区。</li>
+          <li>N32 App 编译通过, <code>0 Error(s), 1 Warning(s)</code>。</li>
+          <li>新增真机闭环跟踪脚本 <code>tools\range_n32_upgrade_trace.py</code>。</li>
+          <li>协议级 5 次闭环通过。</li>
+        </ul>
+        <pre>python tools\range_n32_protocol_selftest.py --loops 5 --chunk-size 512</pre>
+        <table>
+          <tr><th>项目</th><th>结果</th></tr>
+          <tr><td>次数</td><td>5/5 通过</td></tr>
+          <tr><td>App 地址</td><td><code>0x08002000-0x0800976B</code></td></tr>
+          <tr><td>固件大小</td><td>30572 B</td></tr>
+          <tr><td>每轮包数</td><td>60 包</td></tr>
+          <tr><td>CRC32</td><td><code>0x4DF0E7D4</code></td></tr>
+        </table>
+        <div class="note">尚未完成真机 5 次升级闭环。需要先烧录 <code>range_n32_boot.hex</code>, 再运行下面脚本。</div>
+        <h3>真机跟踪命令</h3>
+        <pre>python tools\range_n32_upgrade_trace.py --probe-only
+python tools\range_n32_upgrade_trace.py --loops 1
+python tools\range_n32_upgrade_trace.py --loops 5</pre>
+        <h3>环节判断</h3>
+        <table>
+          <tr><th>阶段</th><th>含义</th></tr>
+          <tr><td><code>backend_status</code></td><td>后端是否连着主控 BLE/串口。</td></tr>
+          <tr><td><code>proxy_start_boot_probe</code></td><td>主控是否能切 UART1 代理。</td></tr>
+          <tr><td><code>boot_probe_initial</code></td><td>测距板是否已经在 N32 Boot。</td></tr>
+          <tr><td><code>enter_boot_038_460800</code></td><td>测距 App 是否收到 <code>0x38</code> 协议帧并复位进 Boot。</td></tr>
+          <tr><td><code>range_n32_writing</code></td><td>Boot 写入中, 看包号/地址/速度。</td></tr>
+          <tr><td><code>range_n32_verifying</code></td><td>最终 CRC32 校验。</td></tr>
+          <tr><td><code>proxy_stop_flash</code></td><td>主控恢复 NORMAL。</td></tr>
+        </table>
+        <p>日志输出到 <code>data\range_n32_upgrade_traces\range_n32_upgrade_trace_*.jsonl</code>、<code>*_summary.json</code>、<code>*_summary.csv</code>。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+/* I2_TARGET_COMP_BEGIN */
+#define I2_TARGET_COMP_VERSION "func-20260609-150743"
+#define I2_TARGET_COMP_BASE "stage_point_linear"
+#define I2_TARGET_COMP_MODEL "poly3_stage_stage_freq_pulse_s0s1s2"
+#define I2_TARGET_COMP_FEATURES "compact poly3(bias,freq_k,pulse_100,freq_k^2,pulse_100^2,freq_k*pulse_100,freq_k^3,pulse_100^3,freq_k^2*pulse_100,pulse_100^2*freq_k); stage S0/S1/S2"
+#define I2_TARGET_COMP_HAS_RUNTIME 1
+#define I2_TARGET_COMP_POLY_TERMS 10
+#define I2_TARGET_COMP_POLY_Q 1000
+typedef struct {
+    int8_t stage_id;
+    uint16_t freq_min_raw;
+    uint16_t freq_max_raw;
+    int16_t clamp_min_mm;
+    int16_t clamp_max_mm;
+    int32_t coef_x1000[I2_TARGET_COMP_POLY_TERMS];
+} i2_tof_target_poly_stage_t;
+static const i2_tof_target_poly_stage_t g_i2_target_poly[] = {
+    {
+        0, 0, 65535, -762, 722,
+        {-1597132, -1178312, 2905, 239566, -1872, 21442, -2539, 14171, -43467, 48060}
+    }, /* S0 S0 freq=[0,2147483647) S0 n=60 train=54 clamp=[-762,722] */
+    {
+        1, 0, 65535, -500, 500,
+        {-904374, -456135, 111, 66334, 1318, 2319, 487, 10541, -17500, 25186}
+    }, /* S1 S1 freq=[0,2147483647) S1 n=48 train=43 clamp=[-500,500] */
+};
+static const int32_t g_i2_target_poly_count = (int32_t)(sizeof(g_i2_target_poly) / sizeof(g_i2_target_poly[0]));
+
+static int32_t i2_target_poly_round_i32(float v) { return (int32_t)((v >= 0.0f) ? (v + 0.5f) : (v - 0.5f)); }
+
+static const i2_tof_target_poly_stage_t *i2_target_poly_find_model(int32_t stage_id, int32_t freq_raw)
+{
+    int32_t i;
+    for (i = 0; i < g_i2_target_poly_count; ++i) {
+        if (g_i2_target_poly[i].stage_id == stage_id && freq_raw >= g_i2_target_poly[i].freq_min_raw && freq_raw < g_i2_target_poly[i].freq_max_raw) return &g_i2_target_poly[i];
+    }
+    return NULL;
+}
+
+static float i2_target_poly_eval_mm(const i2_tof_target_poly_stage_t *m, int32_t freq_raw, int32_t pulse_width)
+{
+    float freq_k;
+    float pulse_100;
+    const int32_t *c;
+    float y;
+    if (m == NULL) return 0.0f;
+    freq_k = (float)freq_raw / 1000.0f;
+    pulse_100 = (float)pulse_width / 100.0f;
+    c = m->coef_x1000;
+    y = 0.0f;
+    y += ((float)c[0] / (float)I2_TARGET_COMP_POLY_Q) * (1.0f); /* bias */
+    y += ((float)c[1] / (float)I2_TARGET_COMP_POLY_Q) * (freq_k); /* freq_k */
+    y += ((float)c[2] / (float)I2_TARGET_COMP_POLY_Q) * (pulse_100); /* pulse_100 */
+    y += ((float)c[3] / (float)I2_TARGET_COMP_POLY_Q) * ((freq_k * freq_k)); /* freq_k^2 */
+    y += ((float)c[4] / (float)I2_TARGET_COMP_POLY_Q) * ((pulse_100 * pulse_100)); /* pulse_100^2 */
+    y += ((float)c[5] / (float)I2_TARGET_COMP_POLY_Q) * ((freq_k * pulse_100)); /* freq_k*pulse_100 */
+    y += ((float)c[6] / (float)I2_TARGET_COMP_POLY_Q) * ((freq_k * freq_k * freq_k)); /* freq_k^3 */
+    y += ((float)c[7] / (float)I2_TARGET_COMP_POLY_Q) * ((pulse_100 * pulse_100 * pulse_100)); /* pulse_100^3 */
+    y += ((float)c[8] / (float)I2_TARGET_COMP_POLY_Q) * (((freq_k * freq_k) * pulse_100)); /* freq_k^2*pulse_100 */
+    y += ((float)c[9] / (float)I2_TARGET_COMP_POLY_Q) * (((pulse_100 * pulse_100) * freq_k)); /* pulse_100^2*freq_k */
+    return y;
+}
+
+static int32_t i2_tof_target_comp_runtime_mm(const i2_tof_algo_out_t *out, int32_t base_mm, int32_t freq_raw)
+{
+    int32_t stage_id = out ? out->stage_id : 0;
+    int32_t pulse_width = g_runtime_pulse_width > 0 ? g_runtime_pulse_width : (out ? out->pulse_width : 0);
+    const i2_tof_target_poly_stage_t *m = i2_target_poly_find_model(stage_id, freq_raw);
+    int32_t corr;
+    if (m == NULL) return base_mm;
+    corr = i2_target_poly_round_i32(i2_target_poly_eval_mm(m, freq_raw, pulse_width));
+    corr = clamp_i32(corr, m->clamp_min_mm, m->clamp_max_mm);
+    return base_mm + corr;
+}
+/* I2_TARGET_COMP_END */

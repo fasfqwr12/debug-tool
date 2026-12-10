@@ -1,0 +1,287 @@
+{
+  "_version": "1.0",
+  "saveTime": "2026-05-22T09:00:05.347Z",
+  "_manualSort": true,
+  "commands": [
+    {
+      "hex": "AA EE F7 00 00 00 00 F7 BB FF",
+      "name": "ℹ️ 获取设备信息",
+      "delay": 500,
+      "_originalOrder": 0,
+      "_cmdId": "device_info",
+      "_code": "F7",
+      "_category": "系统",
+      "_function": "device_info"
+    },
+    {
+      "hex": "55 AA 88 01 FF 00 01 89",
+      "name": "📏 单次测距(55协议)",
+      "delay": 2000,
+      "_originalOrder": 1,
+      "_cmdId": "fast_range",
+      "_code": "88",
+      "_category": "测距",
+      "_function": "fast_range"
+    },
+    {
+      "hex": "55 AA 89 01 FF FF FF 87",
+      "name": "📊 连续测距(55协议)",
+      "delay": 2000,
+      "_originalOrder": 2,
+      "_cmdId": "continuous_range",
+      "_code": "89",
+      "_category": "测距",
+      "_function": "continuous_range"
+    },
+    {
+      "hex": "55 AA 8E 01 FF FF FF 8C",
+      "name": "⏹ 停止连续测距",
+      "delay": 500,
+      "_originalOrder": 3,
+      "_cmdId": "stop_continuous",
+      "_code": "8E",
+      "_category": "测距",
+      "_function": "stop_continuous"
+    },
+    {
+      "hex": "AA BB 01 00 00 00 00 00 BB AA",
+      "name": "📸 微影测距+快照回包(AA BB)",
+      "delay": 3000,
+      "_originalOrder": 4,
+      "_cmdId": "range_snapshot",
+      "_code": "01",
+      "_category": "测距",
+      "_function": "range_snapshot"
+    },
+    {
+      "hex": "AA BB 02 00 00 00 00 00 BB AA",
+      "name": "📐 普通测距+快照(AA BB)",
+      "delay": 3000,
+      "_originalOrder": 5,
+      "_cmdId": "normal_measure_snapshot",
+      "_code": "02",
+      "_category": "测距",
+      "_function": "normal_measure_snapshot"
+    },
+    {
+      "hex": "55 AA 8A 01 FF FF FF 88",
+      "name": "📐 单次角度测量",
+      "delay": 2000,
+      "_originalOrder": 6,
+      "_cmdId": "angle_single",
+      "_code": "8A",
+      "_category": "测距",
+      "_function": "angle_single"
+    },
+    {
+      "hex": "55 AA 86 01 FF FF FF 84",
+      "name": "📊 连续角度测量",
+      "delay": 2000,
+      "_originalOrder": 7,
+      "_cmdId": "angle_continuous",
+      "_code": "86",
+      "_category": "测距",
+      "_function": "angle_continuous"
+    },
+    {
+      "hex": "55 AA 87 01 FF FF FF 85",
+      "name": "⏹ 停止角度测量",
+      "delay": 500,
+      "_originalOrder": 8,
+      "_cmdId": "angle_stop",
+      "_code": "87",
+      "_category": "测距",
+      "_function": "angle_stop"
+    },
+    {
+      "hex": "55 AA 90 01 FF FF FF 8E",
+      "name": "🔴 开激光",
+      "delay": 500,
+      "_originalOrder": 9,
+      "_cmdId": "laser_enable",
+      "_code": "90",
+      "_category": "control",
+      "_function": "laser_enable"
+    },
+    {
+      "hex": "55 AA 66 01 FF FF 00 65",
+      "name": "⚡ 电压校准(LD+APD)",
+      "delay": 15000,
+      "_originalOrder": 10,
+      "_cmdId": "cal_voltage",
+      "_code": "66",
+      "_category": "校准",
+      "_function": "cal_voltage"
+    },
+    {
+      "hex": "55 AA 67 01 FF FF FF 65",
+      "name": "📐 角度校准",
+      "delay": 5000,
+      "_originalOrder": 11,
+      "_cmdId": "cal_angle",
+      "_code": "67",
+      "_category": "校准",
+      "_function": "cal_angle"
+    },
+    {
+      "hex": "55 AA 68 01 FF FF 02 69",
+      "name": "📏 10m距离标定",
+      "delay": 10000,
+      "_originalOrder": 12,
+      "_cmdId": "cal_dist_10m",
+      "_code": "68",
+      "_category": "校准",
+      "_function": "cal_dist_10m"
+    },
+    {
+      "hex": "55 AA 68 01 FF FF 03 6A",
+      "name": "📏 35m距离标定",
+      "delay": 10000,
+      "_originalOrder": 13,
+      "_cmdId": "cal_dist_35m",
+      "_code": "68",
+      "_category": "校准",
+      "_function": "cal_dist_35m"
+    },
+    {
+      "hex": "55 AA 68 01 FF FF 04 6B",
+      "name": "📏 244.5m距离标定",
+      "delay": 10000,
+      "_originalOrder": 14,
+      "_cmdId": "cal_dist_244m",
+      "_code": "68",
+      "_category": "校准",
+      "_function": "cal_dist_244m"
+    },
+    {
+      "hex": "55 AA CE 01 FF FF FF CC",
+      "name": "📋 校准状态查询",
+      "delay": 500,
+      "_originalOrder": 15,
+      "_cmdId": "cal_info_query",
+      "_code": "CE",
+      "_category": "校准",
+      "_function": "cal_info_query"
+    },
+    {
+      "hex": "55 AA B0 01 FF FF FF AE",
+      "name": "🔧 硬件版本查询",
+      "delay": 500,
+      "_originalOrder": 16,
+      "_cmdId": "hw_version",
+      "_code": "B0",
+      "_category": "系统",
+      "_function": "hw_version"
+    },
+    {
+      "hex": "55 AA B1 01 FF FF FF AF",
+      "name": "🔧 软件版本查询",
+      "delay": 500,
+      "_originalOrder": 17,
+      "_cmdId": "sw_version",
+      "_code": "B1",
+      "_category": "系统",
+      "_function": "sw_version"
+    },
+    {
+      "hex": "55 AA C1 01 FF FF FF BF",
+      "name": "📡 串口通讯状态查询",
+      "delay": 500,
+      "_originalOrder": 18,
+      "_cmdId": "comm_state_query",
+      "_code": "C1",
+      "_category": "系统",
+      "_function": "comm_state_query"
+    },
+    {
+      "hex": "55 AA C2 01 FF FF FF C0",
+      "name": "🔧 模块软件版本查询",
+      "delay": 500,
+      "_originalOrder": 19,
+      "_cmdId": "module_sw_info",
+      "_code": "C2",
+      "_category": "系统",
+      "_function": "module_sw_info"
+    },
+    {
+      "hex": "55 AA C3 01 FF FF FF C1",
+      "name": "📏 模块距离信息查询",
+      "delay": 500,
+      "_originalOrder": 20,
+      "_cmdId": "module_range_info",
+      "_code": "C3",
+      "_category": "系统",
+      "_function": "module_range_info"
+    },
+    {
+      "hex": "55 AA 01 00 FF FF 06 05",
+      "name": "📶 波特率设置(115200,55协议)",
+      "delay": 500,
+      "_originalOrder": 21,
+      "_cmdId": "baud_set_115200",
+      "_code": "01",
+      "_category": "config",
+      "_function": "baud_set"
+    },
+    {
+      "hex": "55 AA 3C 01 FF FF FF 3A",
+      "name": "⏱ 初始延时查询(触发重启)",
+      "delay": 1000,
+      "_originalOrder": 22,
+      "_cmdId": "init_delay_query",
+      "_code": "3C",
+      "_category": "config",
+      "_function": "init_delay_query"
+    },
+    {
+      "hex": "AA EE 10 01 00 00 00 00 BB FF",
+      "name": "📝 开启运行日志",
+      "delay": 200,
+      "_originalOrder": 23,
+      "_cmdId": "log_on",
+      "_code": "10",
+      "_category": "debug",
+      "_function": "log_on"
+    },
+    {
+      "hex": "AA EE 10 00 00 00 00 00 BB FF",
+      "name": "🔇 关闭运行日志",
+      "delay": 200,
+      "_originalOrder": 24,
+      "_cmdId": "log_off",
+      "_code": "10",
+      "_category": "debug",
+      "_function": "log_off"
+    },
+    {
+      "hex": "AA EE 21 00 00 00 00 00 BB FF",
+      "name": "〰️ 波形打印切换",
+      "delay": 200,
+      "_originalOrder": 25,
+      "_cmdId": "wave_print_toggle",
+      "_code": "21",
+      "_category": "debug",
+      "_function": "wave_print_toggle"
+    },
+    {
+      "hex": "AA EE 20 00 00 00 00 00 BB FF",
+      "name": "🔬 调试测距(AA EE)",
+      "delay": 3000,
+      "_originalOrder": 26,
+      "_cmdId": "debug_measure",
+      "_code": "20",
+      "_category": "debug",
+      "_function": "debug_measure"
+    },
+    {
+      "hex": "AA EE CC 00 00 00 00 00 BB FF",
+      "name": "📏 数据采集模式测距(AA EE)",
+      "delay": 3000,
+      "_originalOrder": 27,
+      "_cmdId": "data_acq_measure",
+      "_code": "CC",
+      "_category": "data_acq",
+      "_function": "data_acq_measure"
+    }
+  ]
+}

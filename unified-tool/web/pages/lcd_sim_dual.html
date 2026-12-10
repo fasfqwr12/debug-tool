@@ -1,0 +1,156 @@
+<!-- LCD 仿真(组件 × 寄存器) - 左:上位机组件状态  右:固件回传48B寄存器 -->
+<style>
+.sd-page { display:flex; flex-direction:column; height:100%; overflow:hidden; background:var(--panel-bg); }
+.sd-toolbar { padding:8px 12px; border-bottom:1px solid var(--border-color); display:flex;
+              gap:8px; align-items:center; flex-wrap:wrap; }
+.sd-body { flex:1; display:flex; overflow:hidden; min-height:0; }
+.sd-left { width:230px; border-right:1px solid var(--border-color); display:flex;
+           flex-direction:column; overflow:hidden; }
+.sd-left-hd { padding:8px 10px; border-bottom:1px solid var(--border-color); font-size:12px;
+              color:var(--text-muted); }
+.sd-screens { flex:1; overflow-y:auto; padding:5px; }
+.sd-scr { padding:5px 8px; margin:2px 0; border-radius:3px; cursor:pointer; font-size:12px;
+          color:var(--text-muted); border:1px solid transparent; }
+.sd-scr:hover { background:var(--input-bg); }
+.sd-scr.on { background:rgba(0,255,136,.12); color:#00ff88; border-color:rgba(0,255,136,.4); }
+.sd-scr .id { font-size:10px; opacity:.55; font-family:Consolas,monospace; }
+.sd-main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+.sd-dual { flex:1; display:flex; gap:12px; padding:12px; overflow:auto; align-items:flex-start;
+           justify-content:center; background:#0a0a0a; min-height:0; }
+.sd-pane { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.sd-pane-h { font-size:11px; color:var(--text-muted); letter-spacing:.04em; }
+.sd-pane svg { background:#fff; border-radius:8px; border:1px solid #2a3444; display:block; }
+/* 比对结果行：固定高度 + 单行省略
+ *
+ * 原来 word-break:break-all 且高度自适应，文字长短一变（「一致」很短、
+ * 「左多[4A,4C,...] 右多[...] 固件位 00 00 ...」很长）就把下面按钮条
+ * 上下推挤，用户反馈「操作的时候控件会跳转界面会跳动」。
+ *
+ * 现在：高度锁死 34px，超出省略号，完整内容放 title 里悬停看。
+ * 布局不再随内容变化。 */
+.sd-cmp { margin:0 12px; padding:0 12px; border-radius:5px; font:12px/32px Consolas,monospace;
+          height:34px; box-sizing:border-box; overflow:hidden;
+          white-space:nowrap; text-overflow:ellipsis;
+          background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-muted);
+          cursor:default; }
+.sd-cmp.ok { border-color:#238636; color:#3fb950; }
+.sd-cmp.bad { border-color:#da3633; color:#ff7b72; }
+.sd-fwbar { padding:8px 12px; border-top:1px solid var(--border-color); display:flex;
+            gap:6px; align-items:center; flex-wrap:wrap; }
+.sd-fwbar input { flex:1; min-width:180px; background:var(--input-bg); border:1px solid var(--border-color);
+                  color:var(--text-color); border-radius:4px; padding:5px 8px;
+                  font:11px/1.4 Consolas,monospace; }
+.sd-btn { padding:5px 10px; background:var(--input-bg); border:1px solid var(--border-color);
+          color:var(--text-color); border-radius:4px; cursor:pointer; font-size:12px; white-space:nowrap; }
+.sd-btn:hover { border-color:var(--accent); }
+.sd-btn.primary { background:var(--accent); color:var(--text-on-accent); border-color:var(--accent); }
+.sd-nav { padding:8px 12px; border-top:1px solid var(--border-color); display:flex; gap:8px;
+          align-items:center; justify-content:center; }
+
+.sd-spec { max-height:38%; overflow-y:auto; padding:6px 8px; font-size:11px; line-height:1.55;
+           color:var(--text-muted); border-top:none; }
+.sd-spec .t { color:var(--text-color); font-size:12px; margin-bottom:4px; }
+.sd-spec .k { color:#8fa3bf; }
+.sd-spec .v { color:#c9d1d9; }
+.sd-spec .badge { display:inline-block; padding:0 5px; border-radius:8px; font-size:10px;
+                  border:1px solid var(--border-color); margin-left:4px; }
+.sd-spec .badge.ok { color:#3fb950; border-color:#238636; }
+.sd-spec .badge.warn { color:#d29922; border-color:#9e6a03; }
+
+.sd-scr .lvt { display:inline-block; padding:0 4px; border-radius:6px; font-size:9px;
+               border:1px solid var(--border-color); margin-left:3px; opacity:.85; }
+.sd-scr .lvt.lv2 { color:#3fb950; border-color:#238636; }
+.sd-scr .lvt.lv1 { color:#d29922; border-color:#9e6a03; }
+.sd-scr .lvt.lv0 { color:#8b949e; }
+.sd-scr .ps { display:inline-block; padding:0 3px; border-radius:5px; font-size:9px;
+              color:#2f81f7; border:1px solid #1f6feb; margin-left:2px; }
+.sd-btn:disabled {opacity:.4;cursor:not-allowed}.sd-screens summary {cursor:pointer;padding:5px;font-weight:bold}
+</style>
+
+<div class="sd-page">
+  <div class="sd-toolbar">
+    <div id="sd-device-selector" style="display:flex;align-items:center;gap:6px;"></div>
+    <span id="sd-screen-info" style="font-size:12px;color:var(--text-muted);"></span>
+    <label style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:3px;cursor:pointer">
+      <input type="checkbox" id="sd-show-bbox"> 显示组件框
+    </label>
+    <label style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px">
+      坡度开关
+      <select id="sd-slope" style="background:var(--input-bg);border:1px solid var(--border-color);
+              color:var(--text-color);border-radius:4px;font-size:11px;padding:1px 4px">
+        <option value="slopeOn" selected>ON</option>
+        <option value="slopeOff">OFF</option>
+      </select>
+    </label>
+    <label style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px">
+      亮度
+      <select id="sd-bright" style="background:var(--input-bg);border:1px solid var(--border-color);
+              color:var(--text-color);border-radius:4px;font-size:11px;padding:1px 4px">
+        <option value="0">0（黑）</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+      </select>
+    </label>
+    <span style="flex:1"></span>
+    <span style="font-size:11px;color:var(--text-muted)">设备按键 / ⚡环境事件：</span>
+    <div id="sd-actions" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+  </div>
+  <div class="sd-body">
+    <div class="sd-left">
+      <div class="sd-left-hd">业务分组 · 调试定位</div>
+      <div class="sd-screens" id="sd-screens"></div>
+      <div class="sd-left-hd" style="border-top:1px solid var(--border-color)">产品定义（原文）</div>
+      <div id="sd-spec" class="sd-spec">—</div>
+    </div>
+    <div class="sd-main">
+      <div class="sd-dual">
+        <div class="sd-pane">
+          <div class="sd-pane-h">左 · 组件预期 ｜ 蓝色＝闪烁，常亮段不标蓝</div>
+          <svg id="sd-stage-left" viewBox="0 0 1300 1300" width="430" height="430"></svg>
+        </div>
+        <div class="sd-pane">
+          <div class="sd-pane-h">右 · 输入帧快照 ｜ 单帧不判闪烁</div>
+          <svg id="sd-stage-right" viewBox="0 0 1300 1300" width="430" height="430"></svg>
+        </div>
+      </div>
+      <div id="sd-cmp" class="sd-cmp">—</div>
+
+      <!-- ============================================================
+           测距组输入（直注结果）
+           ============================================================
+           界面测试不该为了凑出 135 去反推俯仰角——那是测几何不是测界面。
+           这里直接给测距组结果，页面看到什么画什么。
+
+           球距 / 旗距 / 两点距 三个值对应产品定义 P6 示例（50 / 120 / 135）。
+           输入后点「注入」，左栏立刻按这份结果重绘，不经过算法。
+           ============================================================ -->
+      <div class="sd-fwbar" id="sd-measbar">
+        <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">测距组输入</span>
+        <input id="sd-meas-ball"  type="number" step="0.1" value="50"  placeholder="球距" style="width:70px" title="球距离（米）">
+        <span style="font-size:12px;color:var(--text-muted)">/</span>
+        <input id="sd-meas-pin"   type="number" step="0.1" value="120" placeholder="旗距" style="width:70px" title="旗距离（米）">
+        <span style="font-size:12px;color:var(--text-muted)">/</span>
+        <input id="sd-meas-twopt" type="number" step="0.1" value="135" placeholder="两点距" style="width:70px" title="球到旗两点距（米）">
+        <button class="sd-btn primary" id="sd-meas-apply" title="把这三个值直接注入测距组（跳过算法）">注入</button>
+        <button class="sd-btn" id="sd-meas-fail" title="注入一次测距失败（ok=0）">注入失败</button>
+        <button class="sd-btn" id="sd-meas-clear" title="清掉注入，恢复走算法">清除</button>
+        <span id="sd-meas-note" style="font-size:11px;color:var(--text-muted);margin-left:auto">未注入</span>
+      </div>
+
+      <div class="sd-fwbar">
+        <input id="sd-fw-hex" placeholder="粘贴固件回传 hex（48B），如 00 00 C0 40 ..." spellcheck="false">
+        <button class="sd-btn" id="sd-fw-apply">套用</button>
+        <button class="sd-btn" id="sd-fw-from-left">用左边位生成</button>
+        <button class="sd-btn" id="sd-fw-corrupt">注入1位错误</button>
+        <button class="sd-btn primary" id="sd-fw-read" title="从串口向固件请求 48B 段码缓冲">📡 从固件读取</button>
+      </div>
+      <div class="sd-nav">
+        <div id="sd-back-wrap" style="display:flex;gap:6px"></div>
+        <button class="sd-btn" id="sd-prev">◀ 上一屏</button>
+        <button class="sd-btn" id="sd-next">下一屏 ▶</button>
+        <span id="sd-scr-name" style="font-size:12px;color:var(--text-muted);">—</span>
+      </div>
+    </div>
+  </div>
+</div>

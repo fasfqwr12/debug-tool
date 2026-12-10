@@ -1,0 +1,9 @@
+{
+  "id": "j57aa_w515",
+  "name": "J57AA-W515",
+  "description": "J57AA W515 gun sight main controller, BLE boot upgrade and sensor debug",
+  "lcdType": "segment",
+  "modelPattern": "^J57AA-W515$",
+  "createdAt": "2026-06-02",
+  "updatedAt": "2026-06-02T16:20:00"
+}

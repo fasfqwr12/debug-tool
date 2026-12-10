@@ -1,0 +1,34 @@
+=== 启动于 2026-05-30 16:44:36 ===
+[16:44:36] 激光测距仪诊断维修上位机
+[16:44:36] 程序目录: E:\phase1\debug_toll\激光诊断工具\激光诊断工具\激光诊断工具
+[16:44:36] 服务器已启动: http://127.0.0.1:5000
+[16:44:36] [扫描] 设备监控线程启动
+[16:44:37] [扫描] 系统COM口: [('COM1', '通信端口 (COM1)'), ('COM27', 'STMicroelectronics STLink Virtual COM Port (COM27)')]
+[16:44:37] [扫描] 有效端口: ['COM27']
+[16:44:37] [扫描] COM27 发送D9: AAEED901000000D8BBFF
+[16:44:37] [扫描] COM27 无响应
+[16:44:37] [扫描] COM27 发送D9: AAEED901000000D8BBFF
+[16:44:37] [扫描] COM27 无响应
+[16:44:38] [扫描] COM27 发送D9: AAEED901000000D8BBFF
+[16:44:38] [扫描] COM27 无响应
+[16:44:40] [API] status: connected=False, port=None, version=
+[16:44:41] [API] status: connected=False, port=None, version=
+[16:44:41] [API] status: connected=False, port=None, version=
+[16:44:41] [API] status: connected=False, port=None, version=
+[16:44:42] [API] status: connected=False, port=None, version=
+[16:44:42] [API] status: connected=False, port=None, version=
+[16:44:42] [API] status: connected=False, port=None, version=
+[16:44:43] [API] status: connected=False, port=None, version=
+[16:44:43] [API] status: connected=False, port=None, version=
+[16:44:43] [API] status: connected=False, port=None, version=
+[16:44:43] [API] status: connected=False, port=None, version=
+[16:44:44] [API] status: connected=False, port=None, version=
+[16:44:44] [API] status: connected=False, port=None, version=
+[16:44:44] [API] status: connected=False, port=None, version=
+[16:44:45] [API] status: connected=False, port=None, version=
+[16:44:45] [API] status: connected=False, port=None, version=
+[16:44:45] [API] status: connected=False, port=None, version=
+[16:44:46] [API] status: connected=False, port=None, version=
+[16:44:46] [API] status: connected=False, port=None, version=
+[16:44:46] [API] status: connected=False, port=None, version=
+[16:44:47] [API] status: connected=False, port=None, version=

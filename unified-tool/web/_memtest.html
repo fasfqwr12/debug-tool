@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<div id="log">starting...</div>
+<script src="/js/pixel_mask.js"></script>
+<script>
+(async () => {
+  const log = (m) => { document.getElementById('log').innerHTML += '<br>' + m; };
+  const pm = () => performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) + 'MB' : 'n/a';
+  const forceGC = () => { if (window.gc) { window.gc(); return 'gc'; } return 'no-gc'; };
+  log('start heap=' + pm());
+  const r = await fetch('/api/call', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({method:'dm_config_load', params:['oled1312','lcd']})});
+  const text = await r.text();
+  log('fetch text(' + Math.round(text.length/1024) + 'KB) heap=' + pm());
+  const data = JSON.parse(text);
+  log('JSON.parse done heap=' + pm() + ' forceGC=' + forceGC() + ' heap=' + pm());
+  // 1) 只建位图, 立即丢 data 引用
+  let masks = [];
+  for (const el of data.data.elements) for (const sg of el.segments) {
+    if (sg.pixels && sg.pixels.length) masks.push(new PixelBitmap(sg.pixels));
+  }
+  log('masks=' + masks.length + ' heap=' + pm());
+  data.data = null; // 丢 JSON 引用(位图持有外堆)
+  await new Promise(r2=>setTimeout(r2,1500)); forceGC();
+  log('after drop data heap=' + pm());
+  // 2) Image 解码(外堆) + ImageData
+  const img = new Image();
+  img.onerror = () => log('IMG ERROR');
+  await new Promise(res => { img.onload = res; img.onerror = res; img.src = '/data/devices/oled1312/image/全显图.png'; });
+  log('img ' + img.naturalWidth + ' heap=' + pm());
+  const cv = document.createElement('canvas'); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+  const cx = cv.getContext('2d', {willReadFrequently:true});
+  cx.drawImage(img,0,0);
+  const idata = cx.getImageData(0,0,cv.width,cv.height);
+  log('imagedata heap=' + pm());
+  await new Promise(r2=>setTimeout(r2,2000)); forceGC();
+  log('final settle heap=' + pm());
+  log('DONE');
+})();
+</script>
+</body></html>

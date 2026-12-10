@@ -1,0 +1,2070 @@
+{
+  "success": true,
+  "created_at": "2026-05-21 23:43:15",
+  "db_path": "E:\\phase1\\debug_toll\\unified-tool\\data\\i2_debug.db",
+  "data_dir": "E:\\phase1\\debug_toll\\unified-tool\\data",
+  "sessions": [
+    99,
+    101
+  ],
+  "target_mm": 300.0,
+  "session_summary": [
+    {
+      "id": 99,
+      "project_name": "J5A10-F-1200M-_CC3B0059_0xF11B_slipway_0mm-38m_step1m",
+      "note": null,
+      "snap_count": 1540,
+      "truth_count": 1520,
+      "min_mm": 0.0,
+      "max_mm": 38000.0,
+      "stages": "1,2",
+      "reflectance": "80,90"
+    },
+    {
+      "id": 101,
+      "project_name": "J5A10-F-1200M_NOID_NOCRC_slipway_38m-0mm_step1m",
+      "note": null,
+      "snap_count": 195,
+      "truth_count": 190,
+      "min_mm": 0.0,
+      "max_mm": 38000.0,
+      "stages": "3,1",
+      "reflectance": "10"
+    }
+  ],
+  "runtime_group_modes": [
+    "stage_base_distance"
+  ],
+  "diagnostic_group_modes": [],
+  "baselines": [
+    "firmware"
+  ],
+  "best_runtime": {
+    "params": {
+      "session_ids": [
+        99,
+        101
+      ],
+      "limit_per_session": 20,
+      "group_mode": "stage_base_distance",
+      "baseline": "firmware",
+      "train_ratio": 0.8,
+      "seed": 20260521,
+      "filter_mode": 0,
+      "ridge": 0.001,
+      "min_group_train": 6,
+      "target_mm": 300.0
+    },
+    "elapsed_ms": 121.336,
+    "summary": {
+      "success": true,
+      "error": null,
+      "baseline": "firmware",
+      "group_mode": "stage_base_distance",
+      "used": 25,
+      "loaded": 40,
+      "train_count": 21,
+      "test_count": 4,
+      "all_fit": {
+        "count": 25,
+        "mae": 40.204,
+        "rmse": 53.577,
+        "max_abs": 183.175,
+        "mean": 12.43,
+        "p95": 94.912,
+        "le30_pct": 52.0,
+        "le50_pct": 72.0,
+        "le100_pct": 96.0,
+        "le200_pct": 100.0,
+        "le300_pct": 100.0,
+        "le500_pct": 100.0,
+        "le300_count": 25
+      },
+      "train_fit": {
+        "count": 21,
+        "mae": 30.336,
+        "rmse": 34.264,
+        "max_abs": 65.276,
+        "mean": 0.048,
+        "p95": 57.891,
+        "le30_pct": 57.14,
+        "le50_pct": 80.95,
+        "le100_pct": 100.0,
+        "le200_pct": 100.0,
+        "le300_pct": 100.0,
+        "le500_pct": 100.0,
+        "le300_count": 21
+      },
+      "test_fit": {
+        "count": 4,
+        "mae": 92.011,
+        "rmse": 108.522,
+        "max_abs": 183.175,
+        "mean": 77.435,
+        "p95": 183.175,
+        "le30_pct": 25.0,
+        "le50_pct": 25.0,
+        "le100_pct": 75.0,
+        "le200_pct": 100.0,
+        "le300_pct": 100.0,
+        "le500_pct": 100.0,
+        "le300_count": 4
+      },
+      "best_candidate_key": "ridge_selected",
+      "best_candidate_label": "相关性筛选ridge",
+      "best_candidate_test": {
+        "count": 4,
+        "mae": 67.701,
+        "rmse": 83.506,
+        "max_abs": 142.889,
+        "mean": 67.701,
+        "p95": 142.889,
+        "le30_pct": 25.0,
+        "le50_pct": 50.0,
+        "le100_pct": 75.0,
+        "le200_pct": 100.0,
+        "le300_pct": 100.0,
+        "le500_pct": 100.0,
+        "le300_count": 4
+      },
+      "target_mm": 300.0,
+      "meets_p95_target": true,
+      "meets_strict_target": true,
+      "meets_target": true,
+      "warnings": [
+        "样本偏少: train=21, feature=16; 当前结果只能看趋势, 不能当最终校准系数",
+        "部分模型训练样本少于 16, 已回退全局模型",
+        "部分会话记录超过每会话上限 20, 本次只使用已加载记录"
+      ]
+    },
+    "formula": {
+      "target": "residual_mm = true_mm - baseline_mm",
+      "prediction": "fit_mm = baseline_mm + correction_mm",
+      "correction_template": "correction_mm = b0 + Σ(bi * feature_i)",
+      "baseline": "firmware",
+      "baseline_label": "固件distance",
+      "group_mode": "stage_base_distance",
+      "feature_order": [
+        "bias",
+        "base_m",
+        "freq_k",
+        "pulse_100",
+        "front_bin_100",
+        "peak_bin_100",
+        "front_peak_gap_100",
+        "peak_val_k",
+        "signal_k",
+        "noise_k",
+        "z_10",
+        "acc_100",
+        "apd_100",
+        "ld_100",
+        "width_100",
+        "reflectance_100"
+      ],
+      "feature_scales": [
+        {
+          "name": "bias",
+          "label": "常数",
+          "expr": "1"
+        },
+        {
+          "name": "base_m",
+          "label": "基准距离(m)",
+          "expr": "base_mm/1000"
+        },
+        {
+          "name": "freq_k",
+          "label": "频率(kHz)",
+          "expr": "freq_raw/1000"
+        },
+        {
+          "name": "pulse_100",
+          "label": "脉宽/100",
+          "expr": "pulse_width/100"
+        },
+        {
+          "name": "front_bin_100",
+          "label": "前沿点/100",
+          "expr": "(front_x10/10)/100"
+        },
+        {
+          "name": "peak_bin_100",
+          "label": "峰位/100",
+          "expr": "peak_index/100"
+        },
+        {
+          "name": "front_peak_gap_100",
+          "label": "峰-前沿/100",
+          "expr": "(peak_index-front_x10/10)/100"
+        },
+        {
+          "name": "peak_val_k",
+          "label": "峰值/1000",
+          "expr": "peak_val/1000"
+        },
+        {
+          "name": "signal_k",
+          "label": "峰高/1000",
+          "expr": "(peak_val-noise)/1000"
+        },
+        {
+          "name": "noise_k",
+          "label": "底噪/1000",
+          "expr": "noise/1000"
+        },
+        {
+          "name": "z_10",
+          "label": "z/10",
+          "expr": "z_like/10"
+        },
+        {
+          "name": "acc_100",
+          "label": "累加/100",
+          "expr": "add_num_wave/100"
+        },
+        {
+          "name": "apd_100",
+          "label": "APD/100",
+          "expr": "apd_vol/100"
+        },
+        {
+          "name": "ld_100",
+          "label": "LD/100",
+          "expr": "ld_vol/100"
+        },
+        {
+          "name": "width_100",
+          "label": "候选宽度/100",
+          "expr": "candidate_width/100"
+        },
+        {
+          "name": "reflectance_100",
+          "label": "靶反射率/100",
+          "expr": "reflectance/100"
+        }
+      ],
+      "global_formula_text": "correction_mm = -1545.39 - 3.3748*base_m + 381.8*freq_k - 27.6622*pulse_100 - 279.616*front_bin_100 + 283.623*peak_bin_100 + 563.239*front_peak_gap_100 - 111.199*peak_val_k - 90.3341*signal_k - 20.8646*noise_k - 16.2183*z_10 + 1.27032e-11*acc_100 - 6.10952e-10*apd_100 + 0*ld_100 + 13.1626*width_100 + 812.22*reflectance_100",
+      "global_terms": [
+        {
+          "name": "bias",
+          "label": "常数",
+          "expr": "1",
+          "coef": -1545.387571
+        },
+        {
+          "name": "base_m",
+          "label": "基准距离(m)",
+          "expr": "base_mm/1000",
+          "coef": -3.374796
+        },
+        {
+          "name": "freq_k",
+          "label": "频率(kHz)",
+          "expr": "freq_raw/1000",
+          "coef": 381.799821
+        },
+        {
+          "name": "pulse_100",
+          "label": "脉宽/100",
+          "expr": "pulse_width/100",
+          "coef": -27.662158
+        },
+        {
+          "name": "front_bin_100",
+          "label": "前沿点/100",
+          "expr": "(front_x10/10)/100",
+          "coef": -279.616094
+        },
+        {
+          "name": "peak_bin_100",
+          "label": "峰位/100",
+          "expr": "peak_index/100",
+          "coef": 283.622833
+        },
+        {
+          "name": "front_peak_gap_100",
+          "label": "峰-前沿/100",
+          "expr": "(peak_index-front_x10/10)/100",
+          "coef": 563.238927
+        },
+        {
+          "name": "peak_val_k",
+          "label": "峰值/1000",
+          "expr": "peak_val/1000",
+          "coef": -111.19871
+        },
+        {
+          "name": "signal_k",
+          "label": "峰高/1000",
+          "expr": "(peak_val-noise)/1000",
+          "coef": -90.334089
+        },
+        {
+          "name": "noise_k",
+          "label": "底噪/1000",
+          "expr": "noise/1000",
+          "coef": -20.864622
+        },
+        {
+          "name": "z_10",
+          "label": "z/10",
+          "expr": "z_like/10",
+          "coef": -16.218279
+        },
+        {
+          "name": "acc_100",
+          "label": "累加/100",
+          "expr": "add_num_wave/100",
+          "coef": 0.0
+        },
+        {
+          "name": "apd_100",
+          "label": "APD/100",
+          "expr": "apd_vol/100",
+          "coef": -0.0
+        },
+        {
+          "name": "ld_100",
+          "label": "LD/100",
+          "expr": "ld_vol/100",
+          "coef": 0.0
+        },
+        {
+          "name": "width_100",
+          "label": "候选宽度/100",
+          "expr": "candidate_width/100",
+          "coef": 13.162585
+        },
+        {
+          "name": "reflectance_100",
+          "label": "靶反射率/100",
+          "expr": "reflectance/100",
+          "coef": 812.220323
+        }
+      ],
+      "groups": [
+        {
+          "key": "S1|30-40m",
+          "label": "S1 / 30-40m",
+          "source": "group",
+          "count": 20,
+          "train_count": 16,
+          "test_count": 4,
+          "min_model_train": 16,
+          "formula_text": "correction_mm = 2455.15 - 77.1758*base_m + 210.826*freq_k - 22.6677*pulse_100 - 96.842*front_bin_100 + 94.2377*peak_bin_100 + 191.08*front_peak_gap_100 - 304.403*peak_val_k - 304.403*signal_k - 1.09564e-10*noise_k - 100.636*z_10 - 7.86011e-11*acc_100 + 6.38363e-09*apd_100 + 0*ld_100 + 6.48346*width_100 - 1.33245e-08*reflectance_100",
+          "terms": [
+            {
+              "name": "bias",
+              "label": "常数",
+              "expr": "1",
+              "coef": 2455.147919
+            },
+            {
+              "name": "base_m",
+              "label": "基准距离(m)",
+              "expr": "base_mm/1000",
+              "coef": -77.175843
+            },
+            {
+              "name": "freq_k",
+              "label": "频率(kHz)",
+              "expr": "freq_raw/1000",
+              "coef": 210.826005
+            },
+            {
+              "name": "pulse_100",
+              "label": "脉宽/100",
+              "expr": "pulse_width/100",
+              "coef": -22.667679
+            },
+            {
+              "name": "front_bin_100",
+              "label": "前沿点/100",
+              "expr": "(front_x10/10)/100",
+              "coef": -96.841988
+            },
+            {
+              "name": "peak_bin_100",
+              "label": "峰位/100",
+              "expr": "peak_index/100",
+              "coef": 94.237728
+            },
+            {
+              "name": "front_peak_gap_100",
+              "label": "峰-前沿/100",
+              "expr": "(peak_index-front_x10/10)/100",
+              "coef": 191.079716
+            },
+            {
+              "name": "peak_val_k",
+              "label": "峰值/1000",
+              "expr": "peak_val/1000",
+              "coef": -304.403072
+            },
+            {
+              "name": "signal_k",
+              "label": "峰高/1000",
+              "expr": "(peak_val-noise)/1000",
+              "coef": -304.403072
+            },
+            {
+              "name": "noise_k",
+              "label": "底噪/1000",
+              "expr": "noise/1000",
+              "coef": -0.0
+            },
+            {
+              "name": "z_10",
+              "label": "z/10",
+              "expr": "z_like/10",
+              "coef": -100.636412
+            },
+            {
+              "name": "acc_100",
+              "label": "累加/100",
+              "expr": "add_num_wave/100",
+              "coef": -0.0
+            },
+            {
+              "name": "apd_100",
+              "label": "APD/100",
+              "expr": "apd_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "ld_100",
+              "label": "LD/100",
+              "expr": "ld_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "width_100",
+              "label": "候选宽度/100",
+              "expr": "candidate_width/100",
+              "coef": 6.483461
+            },
+            {
+              "name": "reflectance_100",
+              "label": "靶反射率/100",
+              "expr": "reflectance/100",
+              "coef": -0.0
+            }
+          ]
+        },
+        {
+          "key": "S1|0-10m",
+          "label": "S1 / 0-10m",
+          "source": "global_fallback",
+          "count": 5,
+          "train_count": 5,
+          "test_count": 0,
+          "min_model_train": 16,
+          "formula_text": "correction_mm = -1545.39 - 3.3748*base_m + 381.8*freq_k - 27.6622*pulse_100 - 279.616*front_bin_100 + 283.623*peak_bin_100 + 563.239*front_peak_gap_100 - 111.199*peak_val_k - 90.3341*signal_k - 20.8646*noise_k - 16.2183*z_10 + 1.27032e-11*acc_100 - 6.10952e-10*apd_100 + 0*ld_100 + 13.1626*width_100 + 812.22*reflectance_100",
+          "terms": [
+            {
+              "name": "bias",
+              "label": "常数",
+              "expr": "1",
+              "coef": -1545.387571
+            },
+            {
+              "name": "base_m",
+              "label": "基准距离(m)",
+              "expr": "base_mm/1000",
+              "coef": -3.374796
+            },
+            {
+              "name": "freq_k",
+              "label": "频率(kHz)",
+              "expr": "freq_raw/1000",
+              "coef": 381.799821
+            },
+            {
+              "name": "pulse_100",
+              "label": "脉宽/100",
+              "expr": "pulse_width/100",
+              "coef": -27.662158
+            },
+            {
+              "name": "front_bin_100",
+              "label": "前沿点/100",
+              "expr": "(front_x10/10)/100",
+              "coef": -279.616094
+            },
+            {
+              "name": "peak_bin_100",
+              "label": "峰位/100",
+              "expr": "peak_index/100",
+              "coef": 283.622833
+            },
+            {
+              "name": "front_peak_gap_100",
+              "label": "峰-前沿/100",
+              "expr": "(peak_index-front_x10/10)/100",
+              "coef": 563.238927
+            },
+            {
+              "name": "peak_val_k",
+              "label": "峰值/1000",
+              "expr": "peak_val/1000",
+              "coef": -111.19871
+            },
+            {
+              "name": "signal_k",
+              "label": "峰高/1000",
+              "expr": "(peak_val-noise)/1000",
+              "coef": -90.334089
+            },
+            {
+              "name": "noise_k",
+              "label": "底噪/1000",
+              "expr": "noise/1000",
+              "coef": -20.864622
+            },
+            {
+              "name": "z_10",
+              "label": "z/10",
+              "expr": "z_like/10",
+              "coef": -16.218279
+            },
+            {
+              "name": "acc_100",
+              "label": "累加/100",
+              "expr": "add_num_wave/100",
+              "coef": 0.0
+            },
+            {
+              "name": "apd_100",
+              "label": "APD/100",
+              "expr": "apd_vol/100",
+              "coef": -0.0
+            },
+            {
+              "name": "ld_100",
+              "label": "LD/100",
+              "expr": "ld_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "width_100",
+              "label": "候选宽度/100",
+              "expr": "candidate_width/100",
+              "coef": 13.162585
+            },
+            {
+              "name": "reflectance_100",
+              "label": "靶反射率/100",
+              "expr": "reflectance/100",
+              "coef": 812.220323
+            }
+          ]
+        }
+      ]
+    },
+    "firmware_export": {
+      "purpose": "firmware compensation preview",
+      "baseline": "firmware",
+      "recommended_model": "active_formula",
+      "feature_order": [
+        "bias",
+        "base_m",
+        "freq_k",
+        "pulse_100",
+        "front_bin_100",
+        "peak_bin_100",
+        "front_peak_gap_100",
+        "peak_val_k",
+        "signal_k",
+        "noise_k",
+        "z_10",
+        "acc_100",
+        "apd_100",
+        "ld_100",
+        "width_100",
+        "reflectance_100"
+      ],
+      "groups": [
+        {
+          "key": "S1|30-40m",
+          "label": "S1 / 30-40m",
+          "source": "group",
+          "count": 20,
+          "train_count": 16,
+          "test_count": 4,
+          "min_model_train": 16,
+          "formula_text": "correction_mm = 2455.15 - 77.1758*base_m + 210.826*freq_k - 22.6677*pulse_100 - 96.842*front_bin_100 + 94.2377*peak_bin_100 + 191.08*front_peak_gap_100 - 304.403*peak_val_k - 304.403*signal_k - 1.09564e-10*noise_k - 100.636*z_10 - 7.86011e-11*acc_100 + 6.38363e-09*apd_100 + 0*ld_100 + 6.48346*width_100 - 1.33245e-08*reflectance_100",
+          "terms": [
+            {
+              "name": "bias",
+              "label": "常数",
+              "expr": "1",
+              "coef": 2455.147919
+            },
+            {
+              "name": "base_m",
+              "label": "基准距离(m)",
+              "expr": "base_mm/1000",
+              "coef": -77.175843
+            },
+            {
+              "name": "freq_k",
+              "label": "频率(kHz)",
+              "expr": "freq_raw/1000",
+              "coef": 210.826005
+            },
+            {
+              "name": "pulse_100",
+              "label": "脉宽/100",
+              "expr": "pulse_width/100",
+              "coef": -22.667679
+            },
+            {
+              "name": "front_bin_100",
+              "label": "前沿点/100",
+              "expr": "(front_x10/10)/100",
+              "coef": -96.841988
+            },
+            {
+              "name": "peak_bin_100",
+              "label": "峰位/100",
+              "expr": "peak_index/100",
+              "coef": 94.237728
+            },
+            {
+              "name": "front_peak_gap_100",
+              "label": "峰-前沿/100",
+              "expr": "(peak_index-front_x10/10)/100",
+              "coef": 191.079716
+            },
+            {
+              "name": "peak_val_k",
+              "label": "峰值/1000",
+              "expr": "peak_val/1000",
+              "coef": -304.403072
+            },
+            {
+              "name": "signal_k",
+              "label": "峰高/1000",
+              "expr": "(peak_val-noise)/1000",
+              "coef": -304.403072
+            },
+            {
+              "name": "noise_k",
+              "label": "底噪/1000",
+              "expr": "noise/1000",
+              "coef": -0.0
+            },
+            {
+              "name": "z_10",
+              "label": "z/10",
+              "expr": "z_like/10",
+              "coef": -100.636412
+            },
+            {
+              "name": "acc_100",
+              "label": "累加/100",
+              "expr": "add_num_wave/100",
+              "coef": -0.0
+            },
+            {
+              "name": "apd_100",
+              "label": "APD/100",
+              "expr": "apd_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "ld_100",
+              "label": "LD/100",
+              "expr": "ld_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "width_100",
+              "label": "候选宽度/100",
+              "expr": "candidate_width/100",
+              "coef": 6.483461
+            },
+            {
+              "name": "reflectance_100",
+              "label": "靶反射率/100",
+              "expr": "reflectance/100",
+              "coef": -0.0
+            }
+          ]
+        },
+        {
+          "key": "S1|0-10m",
+          "label": "S1 / 0-10m",
+          "source": "global_fallback",
+          "count": 5,
+          "train_count": 5,
+          "test_count": 0,
+          "min_model_train": 16,
+          "formula_text": "correction_mm = -1545.39 - 3.3748*base_m + 381.8*freq_k - 27.6622*pulse_100 - 279.616*front_bin_100 + 283.623*peak_bin_100 + 563.239*front_peak_gap_100 - 111.199*peak_val_k - 90.3341*signal_k - 20.8646*noise_k - 16.2183*z_10 + 1.27032e-11*acc_100 - 6.10952e-10*apd_100 + 0*ld_100 + 13.1626*width_100 + 812.22*reflectance_100",
+          "terms": [
+            {
+              "name": "bias",
+              "label": "常数",
+              "expr": "1",
+              "coef": -1545.387571
+            },
+            {
+              "name": "base_m",
+              "label": "基准距离(m)",
+              "expr": "base_mm/1000",
+              "coef": -3.374796
+            },
+            {
+              "name": "freq_k",
+              "label": "频率(kHz)",
+              "expr": "freq_raw/1000",
+              "coef": 381.799821
+            },
+            {
+              "name": "pulse_100",
+              "label": "脉宽/100",
+              "expr": "pulse_width/100",
+              "coef": -27.662158
+            },
+            {
+              "name": "front_bin_100",
+              "label": "前沿点/100",
+              "expr": "(front_x10/10)/100",
+              "coef": -279.616094
+            },
+            {
+              "name": "peak_bin_100",
+              "label": "峰位/100",
+              "expr": "peak_index/100",
+              "coef": 283.622833
+            },
+            {
+              "name": "front_peak_gap_100",
+              "label": "峰-前沿/100",
+              "expr": "(peak_index-front_x10/10)/100",
+              "coef": 563.238927
+            },
+            {
+              "name": "peak_val_k",
+              "label": "峰值/1000",
+              "expr": "peak_val/1000",
+              "coef": -111.19871
+            },
+            {
+              "name": "signal_k",
+              "label": "峰高/1000",
+              "expr": "(peak_val-noise)/1000",
+              "coef": -90.334089
+            },
+            {
+              "name": "noise_k",
+              "label": "底噪/1000",
+              "expr": "noise/1000",
+              "coef": -20.864622
+            },
+            {
+              "name": "z_10",
+              "label": "z/10",
+              "expr": "z_like/10",
+              "coef": -16.218279
+            },
+            {
+              "name": "acc_100",
+              "label": "累加/100",
+              "expr": "add_num_wave/100",
+              "coef": 0.0
+            },
+            {
+              "name": "apd_100",
+              "label": "APD/100",
+              "expr": "apd_vol/100",
+              "coef": -0.0
+            },
+            {
+              "name": "ld_100",
+              "label": "LD/100",
+              "expr": "ld_vol/100",
+              "coef": 0.0
+            },
+            {
+              "name": "width_100",
+              "label": "候选宽度/100",
+              "expr": "candidate_width/100",
+              "coef": 13.162585
+            },
+            {
+              "name": "reflectance_100",
+              "label": "靶反射率/100",
+              "expr": "reflectance/100",
+              "coef": 812.220323
+            }
+          ]
+        }
+      ],
+      "c_runtime_shape": "correction_mm = sum(coef[i] * feature_i); final_mm = baseline_mm + correction_mm; select coefficient table by stage",
+      "notes": [
+        "先用上位机数据库回归验证, 不直接写固件",
+        "固件落地时需要用同一套 feature 缩放表达式, 否则系数不可复用",
+        "真值/靶子标签只用于训练和报表分类, 不能作为运行时输入特征"
+      ]
+    }
+  },
+  "best_diagnostic": null,
+  "runtime_runs": [
+    {
+      "params": {
+        "session_ids": [
+          99,
+          101
+        ],
+        "limit_per_session": 20,
+        "group_mode": "stage_base_distance",
+        "baseline": "firmware",
+        "train_ratio": 0.8,
+        "seed": 20260521,
+        "filter_mode": 0,
+        "ridge": 0.001,
+        "min_group_train": 6,
+        "target_mm": 300.0
+      },
+      "elapsed_ms": 121.336,
+      "summary": {
+        "success": true,
+        "error": null,
+        "baseline": "firmware",
+        "group_mode": "stage_base_distance",
+        "used": 25,
+        "loaded": 40,
+        "train_count": 21,
+        "test_count": 4,
+        "all_fit": {
+          "count": 25,
+          "mae": 40.204,
+          "rmse": 53.577,
+          "max_abs": 183.175,
+          "mean": 12.43,
+          "p95": 94.912,
+          "le30_pct": 52.0,
+          "le50_pct": 72.0,
+          "le100_pct": 96.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 25
+        },
+        "train_fit": {
+          "count": 21,
+          "mae": 30.336,
+          "rmse": 34.264,
+          "max_abs": 65.276,
+          "mean": 0.048,
+          "p95": 57.891,
+          "le30_pct": 57.14,
+          "le50_pct": 80.95,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 21
+        },
+        "test_fit": {
+          "count": 4,
+          "mae": 92.011,
+          "rmse": 108.522,
+          "max_abs": 183.175,
+          "mean": 77.435,
+          "p95": 183.175,
+          "le30_pct": 25.0,
+          "le50_pct": 25.0,
+          "le100_pct": 75.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 4
+        },
+        "best_candidate_key": "ridge_selected",
+        "best_candidate_label": "相关性筛选ridge",
+        "best_candidate_test": {
+          "count": 4,
+          "mae": 67.701,
+          "rmse": 83.506,
+          "max_abs": 142.889,
+          "mean": 67.701,
+          "p95": 142.889,
+          "le30_pct": 25.0,
+          "le50_pct": 50.0,
+          "le100_pct": 75.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 4
+        },
+        "target_mm": 300.0,
+        "meets_p95_target": true,
+        "meets_strict_target": true,
+        "meets_target": true,
+        "warnings": [
+          "样本偏少: train=21, feature=16; 当前结果只能看趋势, 不能当最终校准系数",
+          "部分模型训练样本少于 16, 已回退全局模型",
+          "部分会话记录超过每会话上限 20, 本次只使用已加载记录"
+        ]
+      }
+    }
+  ],
+  "diagnostic_runs": [],
+  "best_correlations": [
+    {
+      "group": "S1",
+      "count": 25,
+      "top": [
+        {
+          "name": "freq_k",
+          "label": "频率(kHz)",
+          "corr": 0.86695,
+          "abs_corr": 0.86695
+        },
+        {
+          "name": "base_m",
+          "label": "基准距离(m)",
+          "corr": -0.85509,
+          "abs_corr": 0.85509
+        },
+        {
+          "name": "reflectance_100",
+          "label": "靶反射率/100",
+          "corr": -0.85253,
+          "abs_corr": 0.85253
+        },
+        {
+          "name": "noise_k",
+          "label": "底噪/1000",
+          "corr": -0.78741,
+          "abs_corr": 0.78741
+        },
+        {
+          "name": "peak_val_k",
+          "label": "峰值/1000",
+          "corr": -0.38872,
+          "abs_corr": 0.38872
+        },
+        {
+          "name": "signal_k",
+          "label": "峰高/1000",
+          "corr": -0.30654,
+          "abs_corr": 0.30654
+        },
+        {
+          "name": "width_100",
+          "label": "候选宽度/100",
+          "corr": -0.24023,
+          "abs_corr": 0.24023
+        },
+        {
+          "name": "z_10",
+          "label": "z/10",
+          "corr": -0.19983,
+          "abs_corr": 0.19983
+        }
+      ]
+    }
+  ],
+  "best_report_sections": {
+    "by_stage": [
+      {
+        "key": "S1",
+        "label": "S1",
+        "count": 25,
+        "train_count": 21,
+        "test_count": 4,
+        "raw": {
+          "count": 25,
+          "mae": 148.0,
+          "rmse": 166.132,
+          "max_abs": 300.0,
+          "mean": 132.0,
+          "p95": 200.0,
+          "le30_pct": 12.0,
+          "le50_pct": 12.0,
+          "le100_pct": 44.0,
+          "le200_pct": 96.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 25
+        },
+        "fit": {
+          "count": 25,
+          "mae": 40.204,
+          "rmse": 53.577,
+          "max_abs": 183.175,
+          "mean": 12.43,
+          "p95": 94.912,
+          "le30_pct": 52.0,
+          "le50_pct": 72.0,
+          "le100_pct": 96.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 25
+        },
+        "improve_mae": 107.796
+      }
+    ],
+    "by_stage_freq": [
+      {
+        "key": "S1|2k",
+        "label": "S1 / 2k",
+        "count": 20,
+        "train_count": 16,
+        "test_count": 4,
+        "raw": {
+          "count": 20,
+          "mae": 175.0,
+          "rmse": 183.03,
+          "max_abs": 300.0,
+          "mean": 175.0,
+          "p95": 200.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 30.0,
+          "le200_pct": 95.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "fit": {
+          "count": 20,
+          "mae": 44.501,
+          "rmse": 58.654,
+          "max_abs": 183.175,
+          "mean": 15.487,
+          "p95": 94.912,
+          "le30_pct": 45.0,
+          "le50_pct": 65.0,
+          "le100_pct": 95.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "improve_mae": 130.499
+      },
+      {
+        "key": "S1|3-10k",
+        "label": "S1 / 3-10k",
+        "count": 5,
+        "train_count": 5,
+        "test_count": 0,
+        "raw": {
+          "count": 5,
+          "mae": 40.0,
+          "rmse": 63.246,
+          "max_abs": 100.0,
+          "mean": -40.0,
+          "p95": 100.0,
+          "le30_pct": 60.0,
+          "le50_pct": 60.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "fit": {
+          "count": 5,
+          "mae": 23.015,
+          "rmse": 24.318,
+          "max_abs": 33.985,
+          "mean": 0.203,
+          "p95": 33.985,
+          "le30_pct": 80.0,
+          "le50_pct": 100.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "improve_mae": 16.985
+      }
+    ],
+    "by_stage_target": [
+      {
+        "key": "S1|R90",
+        "label": "S1 / 90靶",
+        "count": 20,
+        "train_count": 16,
+        "test_count": 4,
+        "raw": {
+          "count": 20,
+          "mae": 175.0,
+          "rmse": 183.03,
+          "max_abs": 300.0,
+          "mean": 175.0,
+          "p95": 200.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 30.0,
+          "le200_pct": 95.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "fit": {
+          "count": 20,
+          "mae": 44.501,
+          "rmse": 58.654,
+          "max_abs": 183.175,
+          "mean": 15.487,
+          "p95": 94.912,
+          "le30_pct": 45.0,
+          "le50_pct": 65.0,
+          "le100_pct": 95.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "improve_mae": 130.499
+      },
+      {
+        "key": "S1|R10",
+        "label": "S1 / 10靶",
+        "count": 5,
+        "train_count": 5,
+        "test_count": 0,
+        "raw": {
+          "count": 5,
+          "mae": 40.0,
+          "rmse": 63.246,
+          "max_abs": 100.0,
+          "mean": -40.0,
+          "p95": 100.0,
+          "le30_pct": 60.0,
+          "le50_pct": 60.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "fit": {
+          "count": 5,
+          "mae": 23.015,
+          "rmse": 24.318,
+          "max_abs": 33.985,
+          "mean": 0.203,
+          "p95": 33.985,
+          "le30_pct": 80.0,
+          "le50_pct": 100.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "improve_mae": 16.985
+      }
+    ],
+    "by_stage_target_point": [
+      {
+        "key": "S1|R10|P3000",
+        "label": "S1 / 10靶 / 3m",
+        "count": 5,
+        "train_count": 5,
+        "test_count": 0,
+        "raw": {
+          "count": 5,
+          "mae": 40.0,
+          "rmse": 63.246,
+          "max_abs": 100.0,
+          "mean": -40.0,
+          "p95": 100.0,
+          "le30_pct": 60.0,
+          "le50_pct": 60.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "fit": {
+          "count": 5,
+          "mae": 23.015,
+          "rmse": 24.318,
+          "max_abs": 33.985,
+          "mean": 0.203,
+          "p95": 33.985,
+          "le30_pct": 80.0,
+          "le50_pct": 100.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "improve_mae": 16.985
+      },
+      {
+        "key": "S1|R90|P37500",
+        "label": "S1 / 90靶 / 37.500m",
+        "count": 10,
+        "train_count": 7,
+        "test_count": 3,
+        "raw": {
+          "count": 10,
+          "mae": 170.0,
+          "rmse": 181.659,
+          "max_abs": 300.0,
+          "mean": 170.0,
+          "p95": 300.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 40.0,
+          "le200_pct": 90.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 10
+        },
+        "fit": {
+          "count": 10,
+          "mae": 60.691,
+          "rmse": 76.184,
+          "max_abs": 183.175,
+          "mean": 38.274,
+          "p95": 183.175,
+          "le30_pct": 30.0,
+          "le50_pct": 50.0,
+          "le100_pct": 90.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 10
+        },
+        "improve_mae": 109.309
+      },
+      {
+        "key": "S1|R90|P38000",
+        "label": "S1 / 90靶 / 38m",
+        "count": 10,
+        "train_count": 9,
+        "test_count": 1,
+        "raw": {
+          "count": 10,
+          "mae": 180.0,
+          "rmse": 184.391,
+          "max_abs": 200.0,
+          "mean": 180.0,
+          "p95": 200.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 20.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 10
+        },
+        "fit": {
+          "count": 10,
+          "mae": 28.312,
+          "rmse": 32.81,
+          "max_abs": 57.891,
+          "mean": -7.299,
+          "p95": 57.891,
+          "le30_pct": 60.0,
+          "le50_pct": 80.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 10
+        },
+        "improve_mae": 151.688
+      }
+    ],
+    "by_distance": [
+      {
+        "key": "0-10m",
+        "label": "0-10m",
+        "count": 5,
+        "train_count": 5,
+        "test_count": 0,
+        "raw": {
+          "count": 5,
+          "mae": 40.0,
+          "rmse": 63.246,
+          "max_abs": 100.0,
+          "mean": -40.0,
+          "p95": 100.0,
+          "le30_pct": 60.0,
+          "le50_pct": 60.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "fit": {
+          "count": 5,
+          "mae": 23.015,
+          "rmse": 24.318,
+          "max_abs": 33.985,
+          "mean": 0.203,
+          "p95": 33.985,
+          "le30_pct": 80.0,
+          "le50_pct": 100.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "improve_mae": 16.985
+      },
+      {
+        "key": "30-40m",
+        "label": "30-40m",
+        "count": 20,
+        "train_count": 16,
+        "test_count": 4,
+        "raw": {
+          "count": 20,
+          "mae": 175.0,
+          "rmse": 183.03,
+          "max_abs": 300.0,
+          "mean": 175.0,
+          "p95": 200.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 30.0,
+          "le200_pct": 95.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "fit": {
+          "count": 20,
+          "mae": 44.501,
+          "rmse": 58.654,
+          "max_abs": 183.175,
+          "mean": 15.487,
+          "p95": 94.912,
+          "le30_pct": 45.0,
+          "le50_pct": 65.0,
+          "le100_pct": 95.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "improve_mae": 130.499
+      }
+    ],
+    "by_group": [
+      {
+        "key": "S1|30-40m",
+        "label": "S1 / 30-40m",
+        "count": 20,
+        "train_count": 16,
+        "test_count": 4,
+        "raw": {
+          "count": 20,
+          "mae": 175.0,
+          "rmse": 183.03,
+          "max_abs": 300.0,
+          "mean": 175.0,
+          "p95": 200.0,
+          "le30_pct": 0.0,
+          "le50_pct": 0.0,
+          "le100_pct": 30.0,
+          "le200_pct": 95.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "fit": {
+          "count": 20,
+          "mae": 44.501,
+          "rmse": 58.654,
+          "max_abs": 183.175,
+          "mean": 15.487,
+          "p95": 94.912,
+          "le30_pct": 45.0,
+          "le50_pct": 65.0,
+          "le100_pct": 95.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 20
+        },
+        "improve_mae": 130.499
+      },
+      {
+        "key": "S1|0-10m",
+        "label": "S1 / 0-10m",
+        "count": 5,
+        "train_count": 5,
+        "test_count": 0,
+        "raw": {
+          "count": 5,
+          "mae": 40.0,
+          "rmse": 63.246,
+          "max_abs": 100.0,
+          "mean": -40.0,
+          "p95": 100.0,
+          "le30_pct": 60.0,
+          "le50_pct": 60.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "fit": {
+          "count": 5,
+          "mae": 23.015,
+          "rmse": 24.318,
+          "max_abs": 33.985,
+          "mean": 0.203,
+          "p95": 33.985,
+          "le30_pct": 80.0,
+          "le50_pct": 100.0,
+          "le100_pct": 100.0,
+          "le200_pct": 100.0,
+          "le300_pct": 100.0,
+          "le500_pct": 100.0,
+          "le300_count": 5
+        },
+        "improve_mae": 16.985
+      }
+    ]
+  },
+  "worst_records": [
+    {
+      "id": 1612,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37800.0,
+      "fit_mm": 37683.175,
+      "raw_error_mm": 300.0,
+      "fit_error_mm": 183.175,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 6376.0,
+      "peak_index": 639.0,
+      "peak_val": 24.0,
+      "signal_margin": 6.0,
+      "noise_max": 24.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "test",
+      "model_source": "group"
+    },
+    {
+      "id": 1608,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37700.0,
+      "fit_mm": 37594.912,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 94.912,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 4385.0,
+      "peak_index": 440.0,
+      "peak_val": 23.0,
+      "signal_margin": 5.0,
+      "noise_max": 23.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "test",
+      "model_source": "group"
+    },
+    {
+      "id": 1605,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37700.0,
+      "fit_mm": 37565.276,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 65.276,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 3198.0,
+      "peak_index": 321.0,
+      "peak_val": 26.0,
+      "signal_margin": 8.0,
+      "noise_max": 26.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1610,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37700.0,
+      "fit_mm": 37560.805,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 60.805,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 9406.0,
+      "peak_index": 943.0,
+      "peak_val": 31.0,
+      "signal_margin": 13.0,
+      "noise_max": 31.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "test",
+      "model_source": "group"
+    },
+    {
+      "id": 1619,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38100.0,
+      "fit_mm": 37942.109,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -57.891,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 2230.0,
+      "peak_index": 226.0,
+      "peak_val": 24.0,
+      "signal_margin": 6.0,
+      "noise_max": 24.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1609,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37700.0,
+      "fit_mm": 37554.834,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 54.834,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 4178.0,
+      "peak_index": 419.0,
+      "peak_val": 27.0,
+      "signal_margin": 9.0,
+      "noise_max": 27.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1618,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38100.0,
+      "fit_mm": 37949.994,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -50.006,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 8486.0,
+      "peak_index": 850.0,
+      "peak_val": 24.0,
+      "signal_margin": 6.0,
+      "noise_max": 24.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1617,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 38036.62,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 36.62,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 8090.0,
+      "peak_index": 811.0,
+      "peak_val": 25.0,
+      "signal_margin": 7.0,
+      "noise_max": 29.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1606,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37700.0,
+      "fit_mm": 37535.822,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 35.822,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 3664.0,
+      "peak_index": 368.0,
+      "peak_val": 30.0,
+      "signal_margin": 12.0,
+      "noise_max": 30.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1613,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37600.0,
+      "fit_mm": 37465.656,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -34.344,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 2750.0,
+      "peak_index": 276.0,
+      "peak_val": 26.0,
+      "signal_margin": 8.0,
+      "noise_max": 26.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1889,
+      "session_id": 101,
+      "stage": 1.0,
+      "target_label": "10靶",
+      "target_point_label": "10靶 / 3m",
+      "true_mm": 3000.0,
+      "base_mm": 2900.0,
+      "fit_mm": 2966.015,
+      "raw_error_mm": -100.0,
+      "fit_error_mm": -33.985,
+      "freq_raw": 4000.0,
+      "freq_family": "3-10k",
+      "front_x10": 8013.0,
+      "peak_index": 802.0,
+      "peak_val": 25.0,
+      "signal_margin": 8.0,
+      "noise_max": 25.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 0-10m",
+      "split": "train",
+      "model_source": "global_fallback"
+    },
+    {
+      "id": 1623,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 38033.309,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 33.309,
+      "freq_raw": 2007.0,
+      "freq_family": "2k",
+      "front_x10": 6854.0,
+      "peak_index": 686.0,
+      "peak_val": 24.0,
+      "signal_margin": 6.0,
+      "noise_max": 24.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1611,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37600.0,
+      "fit_mm": 37470.048,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -29.952,
+      "freq_raw": 2125.0,
+      "freq_family": "2k",
+      "front_x10": 2560.0,
+      "peak_index": 257.0,
+      "peak_val": 27.0,
+      "signal_margin": 9.0,
+      "noise_max": 27.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1622,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 37970.849,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": -29.151,
+      "freq_raw": 2015.0,
+      "freq_family": "2k",
+      "front_x10": 5573.0,
+      "peak_index": 560.0,
+      "peak_val": 35.0,
+      "signal_margin": 17.0,
+      "noise_max": 35.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "test",
+      "model_source": "group"
+    },
+    {
+      "id": 1616,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 37973.09,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": -26.91,
+      "freq_raw": 2015.0,
+      "freq_family": "2k",
+      "front_x10": 5522.0,
+      "peak_index": 553.0,
+      "peak_val": 27.0,
+      "signal_margin": 9.0,
+      "noise_max": 27.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1886,
+      "session_id": 101,
+      "stage": 1.0,
+      "target_label": "10靶",
+      "target_point_label": "10靶 / 3m",
+      "true_mm": 3000.0,
+      "base_mm": 3000.0,
+      "fit_mm": 3026.393,
+      "raw_error_mm": 0.0,
+      "fit_error_mm": 26.393,
+      "freq_raw": 4000.0,
+      "freq_family": "3-10k",
+      "front_x10": 3160.0,
+      "peak_index": 317.0,
+      "peak_val": 20.0,
+      "signal_margin": 3.0,
+      "noise_max": 20.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 0-10m",
+      "split": "train",
+      "model_source": "global_fallback"
+    },
+    {
+      "id": 1607,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37600.0,
+      "fit_mm": 37473.617,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -26.383,
+      "freq_raw": 2062.0,
+      "freq_family": "2k",
+      "front_x10": 6651.0,
+      "peak_index": 666.0,
+      "peak_val": 25.0,
+      "signal_margin": 7.0,
+      "noise_max": 25.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1620,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 38024.36,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 24.36,
+      "freq_raw": 2007.0,
+      "freq_family": "2k",
+      "front_x10": 3666.0,
+      "peak_index": 370.0,
+      "peak_val": 29.0,
+      "signal_margin": 11.0,
+      "noise_max": 29.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1887,
+      "session_id": 101,
+      "stage": 1.0,
+      "target_label": "10靶",
+      "target_point_label": "10靶 / 3m",
+      "true_mm": 3000.0,
+      "base_mm": 2900.0,
+      "fit_mm": 2976.954,
+      "raw_error_mm": -100.0,
+      "fit_error_mm": -23.046,
+      "freq_raw": 4125.0,
+      "freq_family": "3-10k",
+      "front_x10": 8018.0,
+      "peak_index": 803.0,
+      "peak_val": 27.0,
+      "signal_margin": 10.0,
+      "noise_max": 21.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 0-10m",
+      "split": "train",
+      "model_source": "global_fallback"
+    },
+    {
+      "id": 1890,
+      "session_id": 101,
+      "stage": 1.0,
+      "target_label": "10靶",
+      "target_point_label": "10靶 / 3m",
+      "true_mm": 3000.0,
+      "base_mm": 3000.0,
+      "fit_mm": 3021.88,
+      "raw_error_mm": 0.0,
+      "fit_error_mm": 21.88,
+      "freq_raw": 4000.0,
+      "freq_family": "3-10k",
+      "front_x10": 2340.0,
+      "peak_index": 235.0,
+      "peak_val": 20.0,
+      "signal_margin": 2.0,
+      "noise_max": 20.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 0-10m",
+      "split": "train",
+      "model_source": "global_fallback"
+    },
+    {
+      "id": 1614,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 37.500m",
+      "true_mm": 37500.0,
+      "base_mm": 37600.0,
+      "fit_mm": 37478.591,
+      "raw_error_mm": 100.0,
+      "fit_error_mm": -21.409,
+      "freq_raw": 2250.0,
+      "freq_family": "2k",
+      "front_x10": 5125.0,
+      "peak_index": 514.0,
+      "peak_val": 27.0,
+      "signal_margin": 9.0,
+      "noise_max": 27.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1624,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 37986.63,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": -13.37,
+      "freq_raw": 2031.0,
+      "freq_family": "2k",
+      "front_x10": 6008.0,
+      "peak_index": 602.0,
+      "peak_val": 28.0,
+      "signal_margin": 10.0,
+      "noise_max": 28.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1615,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 38010.773,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": 10.773,
+      "freq_raw": 2015.0,
+      "freq_family": "2k",
+      "front_x10": 5295.0,
+      "peak_index": 530.0,
+      "peak_val": 26.0,
+      "signal_margin": 8.0,
+      "noise_max": 26.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    },
+    {
+      "id": 1888,
+      "session_id": 101,
+      "stage": 1.0,
+      "target_label": "10靶",
+      "target_point_label": "10靶 / 3m",
+      "true_mm": 3000.0,
+      "base_mm": 3000.0,
+      "fit_mm": 3009.772,
+      "raw_error_mm": 0.0,
+      "fit_error_mm": 9.772,
+      "freq_raw": 4000.0,
+      "freq_family": "3-10k",
+      "front_x10": 6446.0,
+      "peak_index": 647.0,
+      "peak_val": 23.0,
+      "signal_margin": 6.0,
+      "noise_max": 21.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 0-10m",
+      "split": "train",
+      "model_source": "global_fallback"
+    },
+    {
+      "id": 1621,
+      "session_id": 99,
+      "stage": 1.0,
+      "target_label": "90靶",
+      "target_point_label": "90靶 / 38m",
+      "true_mm": 38000.0,
+      "base_mm": 38200.0,
+      "fit_mm": 37999.273,
+      "raw_error_mm": 200.0,
+      "fit_error_mm": -0.727,
+      "freq_raw": 2007.0,
+      "freq_family": "2k",
+      "front_x10": 1662.0,
+      "peak_index": 167.0,
+      "peak_val": 27.0,
+      "signal_margin": 9.0,
+      "noise_max": 27.0,
+      "add_num_wave": 1.0,
+      "apd_vol": 84.0,
+      "ld_vol": null,
+      "group_label": "S1 / 30-40m",
+      "split": "train",
+      "model_source": "group"
+    }
+  ],
+  "verified_level": "backend DLL replay + SQLite workflow; not UI/live hardware"
+}

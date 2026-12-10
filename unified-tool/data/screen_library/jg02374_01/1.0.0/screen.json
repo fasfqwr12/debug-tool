@@ -1,0 +1,47 @@
+{
+ "screenId": "jg02374_01",
+ "version": "1.0.0",
+ "name": "JG02374-01 HTN 高透屏",
+ "status": "draft-readonly",
+ "panel": {
+  "technology": "HTN / R-PNLCD",
+  "duty": "STATIC 1/1 DUTY",
+  "com": 1,
+  "seg": 76,
+  "vop": "22V",
+  "ic": "UC7701",
+  "va_mm": [
+   13.0,
+   13.0
+  ],
+  "outline_mm": [
+   18.5,
+   15.4,
+   1.6
+  ],
+  "glass": {
+   "cx": 289.742,
+   "cy": 265.03,
+   "r": 6.5
+  }
+ },
+ "files": {
+  "segments": "segments.json",
+  "truth": "glass_truth.csv",
+  "geometry": "segments_geom.json"
+ },
+ "counts": {
+  "segments": 76,
+  "truthRows": 76
+ },
+ "provenance": {
+  "geometry": "真值表(2).dwg → dwg2dxf → seg_extract_geom.py",
+  "truth": "真值表(2).dwg 内嵌 PIN/COM 表，76/76 零差异",
+  "ruling_S9_S10": "用户 2026-12-05：S9=圆，S10=其余4臂"
+ },
+ "hashes": {
+  "segments.json": "c2c8679f98f52ae168df93d959e8c1d73f84d8940372ee2aacdc58f06ad1dbdb",
+  "glass_truth.csv": "81aa83fdb1202706d5ed9f27d1f0cdaac27f340d188b1db033d74f8e4d137d42",
+  "segments_geom.json": "d1a23016790f9db74ab59d72b369aa763b549a1c6ac69e353a4907032900d364"
+ }
+}

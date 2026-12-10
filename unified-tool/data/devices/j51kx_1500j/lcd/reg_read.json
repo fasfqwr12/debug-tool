@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "deviceId": "j51kx_1500j",
+ "note": "L2 真机实时点：固件导出 48 字节段码缓冲。当前 protocols/commands.json 只有 F0/F1/F2/F3/A0，无读缓冲命令；A1 为按 A0 同构推导的建议命令（info 类只读、code-only 无参数），待固件实现。",
+ "requestHex": "A1",
+ "expectBytes": 48,
+ "timeoutMs": 1500,
+ "frameNote": "待固件定义。参考：真值表 76 段 + COM，48 字节 = 384 bit，bit=y_index。",
+ "status": "pending-firmware",
+ "proposedCode": "A1",
+ "proposedName": "读取 LCD 显示缓冲",
+ "recvParams": [
+  {
+   "name": "lcd_buf",
+   "type": "uint8",
+   "length": 48
+  }
+ ],
+ "basis": "A0=get_version 为 info 类只读、send_params=[]；读 LCD 缓冲同属 info 类只读，取 A0 的下一自然编号 A1；recv 48 字节见 expectBytes",
+ "reviewNeeded": true,
+ "decidedBy": "assistant-derived",
+ "decidedAt": "2026-12-08"
+}

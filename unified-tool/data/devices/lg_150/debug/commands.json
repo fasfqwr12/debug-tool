@@ -1,0 +1,2192 @@
+{
+  "_version": "2.0",
+  "saveTime": "2026-05-12T03:47:07.710Z",
+  "_manualSort": false,
+  "commands": [
+    {
+      "hex": "AA EE FB 00 00 00 00 FB BB FF",
+      "name": "📏 单次测距",
+      "delay": 200,
+      "_originalOrder": 0,
+      "_template": true,
+      "_cmdId": "FB",
+      "_code": "FB",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "格式",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "旧10B",
+              "value": 0
+            },
+            {
+              "label": "扩展57B",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "旧格式",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "扩展详情",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "测距",
+      "_response": "FE FB status dist[31:0] XOR BB FF",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE FD 00 00 00 00 FD BB FF",
+      "name": "🔍 距离调试",
+      "delay": 200,
+      "_originalOrder": 1,
+      "_template": true,
+      "_cmdId": "FD",
+      "_code": "FD",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "功率",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "LL",
+              "value": 0
+            },
+            {
+              "label": "HH",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "APD码",
+          "type": "uint16_be",
+          "default": 0,
+          "min": 0,
+          "max": 4095
+        }
+      ],
+      "_presets": [
+        {
+          "label": "LL",
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "HH",
+          "values": [
+            1,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        0
+      ],
+      "_category": "测距",
+      "_response": "FE FD status dist[31:0] phase[15:0] XOR BB FF",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE 0C 00 00 00 00 0C BB FF",
+      "name": "📏 老协议测距",
+      "delay": 200,
+      "_originalOrder": 2,
+      "_template": true,
+      "_cmdId": "0C",
+      "_code": "0C",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "发送",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "测距",
+      "_response": "31B老格式",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE CC 00 0A 00 00 C6 BB FF",
+      "name": "🔁 连续测距",
+      "delay": 200,
+      "_originalOrder": 3,
+      "_template": true,
+      "_cmdId": "CC",
+      "_code": "CC",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "次数(HEX)",
+          "type": "uint16_be",
+          "default": 10,
+          "min": 1,
+          "max": 65535,
+          "unit": "次"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "10次",
+          "values": [
+            10
+          ]
+        },
+        {
+          "label": "50次",
+          "values": [
+            50
+          ]
+        },
+        {
+          "label": "100次",
+          "values": [
+            100
+          ]
+        }
+      ],
+      "_paramValues": [
+        10
+      ],
+      "_category": "测距",
+      "_response": "连续返回,结束帧CD",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE C8 00 00 00 00 C8 BB FF",
+      "name": "⚡ 强制功率测距",
+      "delay": 200,
+      "_originalOrder": 4,
+      "_template": true,
+      "_cmdId": "C8",
+      "_code": "C8",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "功率模式",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "LL",
+              "value": 0
+            },
+            {
+              "label": "HH",
+              "value": 1
+            },
+            {
+              "label": "LH",
+              "value": 2
+            },
+            {
+              "label": "HL",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "LL",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "HH",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "测距",
+      "_response": "同FB格式",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE BA 00 64 00 00 DE BB FF",
+      "name": "📊 稳定性测试",
+      "delay": 200,
+      "_originalOrder": 5,
+      "_template": true,
+      "_cmdId": "BA",
+      "_code": "BA",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "频点|功率",
+          "type": "uint8",
+          "default": 0,
+          "hint": "高4位=频点(0-3) 低4位=功率(0-3)"
+        },
+        {
+          "name": "段数",
+          "type": "uint8",
+          "default": 100,
+          "min": 1,
+          "max": 255,
+          "unit": "seg"
+        },
+        {
+          "name": "APD码",
+          "type": "uint16_be",
+          "default": 0,
+          "min": 0,
+          "max": 4095
+        }
+      ],
+      "_presets": [
+        {
+          "label": "默认",
+          "values": [
+            0,
+            100,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        100,
+        0
+      ],
+      "_category": "测距",
+      "_response": "统计结果",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F1 40 00 75 30 F4 BB FF",
+      "name": "📐 相位校准",
+      "delay": 200,
+      "_originalOrder": 6,
+      "_template": true,
+      "_cmdId": "F1",
+      "_code": "F1",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "距离(mm)",
+          "type": "uint32_be",
+          "default": 1000,
+          "min": 0,
+          "max": 2147483647,
+          "unit": "mm",
+          "hint": "D0[7]=1=HH低反模式"
+        },
+        {
+          "name": "功率模式",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "LL",
+              "value": 0
+            },
+            {
+              "label": "HH",
+              "value": 128
+            },
+            {
+              "label": "合并(F4+F1)",
+              "value": 64
+            }
+          ],
+          "hint": "自动OR到D0高位; 0x40=合并F4+F1"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "1m LL",
+          "values": [
+            1000,
+            0
+          ]
+        },
+        {
+          "label": "1m HH",
+          "values": [
+            1000,
+            128
+          ]
+        },
+        {
+          "label": "5m LL",
+          "values": [
+            5000,
+            0
+          ]
+        },
+        {
+          "label": "10m LL",
+          "values": [
+            10000,
+            0
+          ]
+        },
+        {
+          "label": "5m 合并",
+          "values": [
+            5000,
+            64
+          ]
+        },
+        {
+          "label": "10m 合并",
+          "values": [
+            10000,
+            64
+          ]
+        }
+      ],
+      "_paramValues": [
+        10000,
+        64
+      ],
+      "_category": "校准",
+      "_response": "F1 error 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": "distance_or_power"
+    },
+    {
+      "hex": "AA EE F2 00 00 07 D0 25 BB FF",
+      "name": "🔬 光速P1",
+      "delay": 200,
+      "_originalOrder": 7,
+      "_template": true,
+      "_cmdId": "F2",
+      "_code": "F2",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "距离(mm)",
+          "type": "uint32_be",
+          "default": 2000,
+          "min": 0,
+          "max": 99999999,
+          "unit": "mm"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "2m",
+          "values": [
+            2000
+          ]
+        },
+        {
+          "label": "5m",
+          "values": [
+            5000
+          ]
+        },
+        {
+          "label": "10m",
+          "values": [
+            10000
+          ]
+        }
+      ],
+      "_paramValues": [
+        2000
+      ],
+      "_category": "校准",
+      "_response": "F2 error 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F3 00 00 27 10 C4 BB FF",
+      "name": "🔬 光速P2",
+      "delay": 200,
+      "_originalOrder": 8,
+      "_template": true,
+      "_cmdId": "F3",
+      "_code": "F3",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "距离(mm)",
+          "type": "uint32_be",
+          "default": 10000,
+          "min": 0,
+          "max": 99999999,
+          "unit": "mm"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "10m",
+          "values": [
+            10000
+          ]
+        },
+        {
+          "label": "15m",
+          "values": [
+            15000
+          ]
+        },
+        {
+          "label": "20m",
+          "values": [
+            20000
+          ]
+        }
+      ],
+      "_paramValues": [
+        10000
+      ],
+      "_category": "校准",
+      "_response": "F3 error 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F4 00 00 00 00 F4 BB FF",
+      "name": "🔍 APD工作点",
+      "delay": 200,
+      "_originalOrder": 9,
+      "_template": true,
+      "_cmdId": "F4",
+      "_code": "F4",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "模式",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "LL",
+              "value": 0
+            },
+            {
+              "label": "HH",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "LL",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "HH",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "校准",
+      "_response": "F4 error work_apd[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F5 00 00 00 00 F5 BB FF",
+      "name": "⏹ 停止调试",
+      "delay": 200,
+      "_originalOrder": 10,
+      "_template": true,
+      "_cmdId": "F5",
+      "_code": "F5",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "停止",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "校准",
+      "_response": "中断F1/F4/A3/B6",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE 01 00 00 00 00 01 BB FF",
+      "name": "📖 读校准数据",
+      "delay": 200,
+      "_originalOrder": 11,
+      "_template": true,
+      "_cmdId": "01",
+      "_code": "01",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "读取",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "校准",
+      "_response": "~66B变长",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE 02 00 00 03 E8 E9 BB FF",
+      "name": "📐 旧相位校准",
+      "delay": 200,
+      "_originalOrder": 12,
+      "_template": true,
+      "_cmdId": "02",
+      "_code": "02",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "距离(mm)",
+          "type": "uint32_be",
+          "default": 1000,
+          "min": 0,
+          "max": 99999999,
+          "unit": "mm"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "1m",
+          "values": [
+            1000
+          ]
+        },
+        {
+          "label": "5m",
+          "values": [
+            5000
+          ]
+        }
+      ],
+      "_paramValues": [
+        1000
+      ],
+      "_category": "校准",
+      "_response": "旧版相位校准",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE 09 00 00 27 10 3E BB FF",
+      "name": "🔬 旧光速校准",
+      "delay": 200,
+      "_originalOrder": 13,
+      "_template": true,
+      "_cmdId": "09",
+      "_code": "09",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "距离(mm)",
+          "type": "uint32_be",
+          "default": 10000,
+          "min": 0,
+          "max": 99999999,
+          "unit": "mm"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "10m",
+          "values": [
+            10000
+          ]
+        },
+        {
+          "label": "20m",
+          "values": [
+            20000
+          ]
+        }
+      ],
+      "_paramValues": [
+        10000
+      ],
+      "_category": "校准",
+      "_response": "旧版光速校准",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE AC 00 00 00 00 AC BB FF",
+      "name": "📡 4通道APD",
+      "delay": 200,
+      "_originalOrder": 14,
+      "_template": true,
+      "_cmdId": "AC",
+      "_code": "AC",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "光路",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "内光路",
+              "value": 0
+            },
+            {
+              "label": "外光路",
+              "value": 1
+            }
+          ],
+          "hint": "0=inner 1=outer"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "内光路",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "外光路",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "校准",
+      "_response": "9B: status LL内 LL外 HH内 HH外",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F0 9B 00 00 00 6B BB FF",
+      "name": "💡 开激光",
+      "delay": 200,
+      "_originalOrder": 15,
+      "_template": true,
+      "_cmdId": "F0",
+      "_code": "F0",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "标志位",
+          "type": "uint8",
+          "default": 0,
+          "hint": "[7]=EXT [5]=dual [4]=PWR_VALID [3]=PATH_VALID [2]=high [1]=outer [0]=ON",
+          "options": [
+            {
+              "label": "旧(默认)",
+              "value": 0
+            },
+            {
+              "label": "内+LOW",
+              "value": 153
+            },
+            {
+              "label": "内+HIGH",
+              "value": 157
+            },
+            {
+              "label": "外+LOW",
+              "value": 155
+            },
+            {
+              "label": "外+HIGH",
+              "value": 159
+            },
+            {
+              "label": "双发",
+              "value": 161
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "旧默认",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "内LOW",
+          "values": [
+            153
+          ]
+        },
+        {
+          "label": "内HIGH",
+          "values": [
+            157
+          ]
+        },
+        {
+          "label": "外LOW",
+          "values": [
+            155
+          ]
+        },
+        {
+          "label": "外HIGH",
+          "values": [
+            159
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "激光",
+      "_response": "F0 status 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F6 00 00 00 00 F6 BB FF",
+      "name": "⭕ 关激光",
+      "delay": 200,
+      "_originalOrder": 16,
+      "_template": true,
+      "_cmdId": "F6",
+      "_code": "F6",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "关闭",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "激光",
+      "_response": "force_off",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE AD 00 00 00 00 AD BB FF",
+      "name": "🔄 内光路功率循环",
+      "delay": 200,
+      "_originalOrder": 17,
+      "_template": true,
+      "_cmdId": "AD",
+      "_code": "AD",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "循环",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "激光",
+      "_response": "AD state 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE AE 00 00 00 00 AE BB FF",
+      "name": "🔄 外光路功率循环",
+      "delay": 200,
+      "_originalOrder": 18,
+      "_template": true,
+      "_cmdId": "AE",
+      "_code": "AE",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "循环",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "激光",
+      "_response": "AE state 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F7 00 00 00 00 F7 BB FF",
+      "name": "ℹ️ 设备信息",
+      "delay": 200,
+      "_originalOrder": 19,
+      "_template": true,
+      "_cmdId": "F7",
+      "_code": "F7",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "查询",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "系统",
+      "_response": "48B: device_id hw_ver sw_ver model flash app",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F8 00 00 00 00 F8 BB FF",
+      "name": "❤️ 心跳",
+      "delay": 200,
+      "_originalOrder": 20,
+      "_template": true,
+      "_cmdId": "F8",
+      "_code": "F8",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "心跳",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "系统",
+      "_response": "FE F8 00 00 00 00 F8 BB FF",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE FC 00 00 00 00 FC BB FF",
+      "name": "🔃 重启",
+      "delay": 200,
+      "_originalOrder": 21,
+      "_template": true,
+      "_cmdId": "FC",
+      "_code": "FC",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "重启",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "系统",
+      "_response": "回包后NVIC_SystemReset",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B0 00 00 00 00 B0 BB FF",
+      "name": "📝 日志等级",
+      "delay": 200,
+      "_originalOrder": 22,
+      "_template": true,
+      "_cmdId": "B0",
+      "_code": "B0",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "等级",
+          "type": "uint8",
+          "default": 2,
+          "options": [
+            {
+              "label": "DETAIL(最详)",
+              "value": 0
+            },
+            {
+              "label": "MONITOR",
+              "value": 1
+            },
+            {
+              "label": "SUMMARY",
+              "value": 2
+            },
+            {
+              "label": "ERROR",
+              "value": 3
+            },
+            {
+              "label": "PROTOCOL(最少)",
+              "value": 4
+            }
+          ],
+          "hint": "值=最低可打印等级;越小越详细;不发参数=循环切换"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "DETAIL",
+          "values": [
+            0
+          ]
+        },
+        {
+          "label": "MONITOR",
+          "values": [
+            1
+          ]
+        },
+        {
+          "label": "SUMMARY",
+          "values": [
+            2
+          ]
+        },
+        {
+          "label": "ERROR",
+          "values": [
+            3
+          ]
+        },
+        {
+          "label": "PROTOCOL",
+          "values": [
+            4
+          ]
+        }
+      ],
+      "_paramValues": [
+        0
+      ],
+      "_category": "系统",
+      "_response": "B0 current_level 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE A3 00 03 0C 03 AF BB FF",
+      "name": "📈 波形采集",
+      "delay": 200,
+      "_originalOrder": 23,
+      "_template": true,
+      "_cmdId": "A3",
+      "_code": "A3",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "功率|暗噪声",
+          "type": "uint8",
+          "default": 0,
+          "hint": "[0]=pwr [7]=dark_raw",
+          "options": [
+            {
+              "label": "LOW",
+              "value": 0
+            },
+            {
+              "label": "HIGH",
+              "value": 1
+            },
+            {
+              "label": "暗噪声",
+              "value": 128
+            }
+          ]
+        },
+        {
+          "name": "APD码",
+          "type": "uint16_be",
+          "default": 0,
+          "min": 0,
+          "max": 4095
+        },
+        {
+          "name": "频点",
+          "type": "uint8",
+          "default": 3,
+          "options": [
+            {
+              "label": "0",
+              "value": 0
+            },
+            {
+              "label": "1",
+              "value": 1
+            },
+            {
+              "label": "2",
+              "value": 2
+            },
+            {
+              "label": "3",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "LOW f3",
+          "values": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "label": "HIGH f3",
+          "values": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "label": "暗噪声",
+          "values": [
+            128,
+            0,
+            3
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        820,
+        3
+      ],
+      "_category": "调试",
+      "_response": "变长波形数据",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE A4 00 00 00 00 A4 BB FF",
+      "name": "⬆️ APD加压",
+      "delay": 200,
+      "_originalOrder": 24,
+      "_template": true,
+      "_cmdId": "A4",
+      "_code": "A4",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "+2",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "A4 00 apd[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE A5 00 00 00 00 A5 BB FF",
+      "name": "⬇️ APD减压",
+      "delay": 200,
+      "_originalOrder": 25,
+      "_template": true,
+      "_cmdId": "A5",
+      "_code": "A5",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "-2",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "A5 00 apd[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE A6 03 84 00 00 21 BB FF",
+      "name": "🎯 设置APD码",
+      "delay": 200,
+      "_originalOrder": 26,
+      "_template": true,
+      "_cmdId": "A6",
+      "_code": "A6",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "APD码",
+          "type": "uint16_be",
+          "default": 900,
+          "min": 0,
+          "max": 4095
+        }
+      ],
+      "_presets": [
+        {
+          "label": "900",
+          "values": [
+            900
+          ]
+        },
+        {
+          "label": "2000",
+          "values": [
+            2000
+          ]
+        },
+        {
+          "label": "3000",
+          "values": [
+            3000
+          ]
+        }
+      ],
+      "_paramValues": [
+        900
+      ],
+      "_category": "调试",
+      "_response": "A6 00 apd[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE E6 00 00 00 00 E6 BB FF",
+      "name": "🩺 自检",
+      "delay": 200,
+      "_originalOrder": 27,
+      "_template": true,
+      "_cmdId": "E6",
+      "_code": "E6",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "自检",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "E6 err[31:0]",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE E7 00 00 00 00 E7 BB FF",
+      "name": "🔋 APD电压",
+      "delay": 200,
+      "_originalOrder": 28,
+      "_template": true,
+      "_cmdId": "E7",
+      "_code": "E7",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "读取",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "E7 00 hv[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE E9 00 00 00 00 E9 BB FF",
+      "name": "📐 相位差",
+      "delay": 200,
+      "_originalOrder": 29,
+      "_template": true,
+      "_cmdId": "E9",
+      "_code": "E9",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "读取",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "E9 status phase[15:0] 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE EA 00 00 00 00 EA BB FF",
+      "name": "📸 状态快照",
+      "delay": 200,
+      "_originalOrder": 30,
+      "_template": true,
+      "_cmdId": "EA",
+      "_code": "EA",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "快照",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "8B: hw_state apd_mode bestapd vbrapd ref_count error",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE EB 0C 00 00 00 00 00 00 00 00 00 00 00 00 E7 BB FF",
+      "name": "📻 PLL三通道",
+      "delay": 200,
+      "_originalOrder": 31,
+      "_template": true,
+      "_cmdId": "EB",
+      "_code": "EB",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "clk0(Hz)",
+          "type": "uint32_be",
+          "default": 0,
+          "min": 0,
+          "max": 999999999,
+          "hint": "0=关"
+        },
+        {
+          "name": "clk1(Hz)",
+          "type": "uint32_be",
+          "default": 0,
+          "min": 0,
+          "max": 999999999
+        },
+        {
+          "name": "clk2(Hz)",
+          "type": "uint32_be",
+          "default": 0,
+          "min": 0,
+          "max": 999999999
+        }
+      ],
+      "_presets": [
+        {
+          "label": "全关",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "129M",
+          "values": [
+            129000000,
+            0,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        0,
+        0
+      ],
+      "_category": "调试",
+      "_response": "12B变长",
+      "_frameType": "variable",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE EC 00 00 00 00 EC BB FF",
+      "name": "📋 Profile基准",
+      "delay": 200,
+      "_originalOrder": 32,
+      "_template": true,
+      "_cmdId": "EC",
+      "_code": "EC",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "读取",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "当前profile PLL基准配置",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE AB 00 00 00 00 AB BB FF",
+      "name": "〰️ 相位波动",
+      "delay": 200,
+      "_originalOrder": 33,
+      "_template": true,
+      "_cmdId": "AB",
+      "_code": "AB",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "读取",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "AB range×10[15:0] 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B3 0F A0 00 00 1C BB FF",
+      "name": "🎛️ DAC原始值",
+      "delay": 200,
+      "_originalOrder": 34,
+      "_template": true,
+      "_cmdId": "B3",
+      "_code": "B3",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "DAC值",
+          "type": "uint16_be",
+          "default": 2048,
+          "min": 0,
+          "max": 4095,
+          "hint": "0xFFF=OFF"
+        }
+      ],
+      "_presets": [
+        {
+          "label": "2048",
+          "values": [
+            2048
+          ]
+        },
+        {
+          "label": "OFF(4095)",
+          "values": [
+            4095
+          ]
+        }
+      ],
+      "_paramValues": [
+        4000
+      ],
+      "_category": "调试",
+      "_response": "不主动STOP",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B4 00 00 00 00 B4 BB FF",
+      "name": "🔗 链路抽检",
+      "delay": 200,
+      "_originalOrder": 35,
+      "_template": true,
+      "_cmdId": "B4",
+      "_code": "B4",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "抽检",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "B4 r00 pa11 dma1 dma_ok",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B5 08 00 0F FF 4D BB FF",
+      "name": "⚙️ DAC功率配置",
+      "delay": 200,
+      "_originalOrder": 36,
+      "_template": true,
+      "_cmdId": "B5",
+      "_code": "B5",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "LOW值",
+          "type": "uint16_be",
+          "default": 2048,
+          "min": 0,
+          "max": 4095
+        },
+        {
+          "name": "HIGH值",
+          "type": "uint16_be",
+          "default": 4095,
+          "min": 0,
+          "max": 4095
+        }
+      ],
+      "_presets": [
+        {
+          "label": "默认",
+          "values": [
+            2048,
+            4095
+          ]
+        }
+      ],
+      "_paramValues": [
+        2048,
+        4095
+      ],
+      "_category": "调试",
+      "_response": "自动持久化",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B6 00 00 00 00 B6 BB FF",
+      "name": "🌡️ 温补采集",
+      "delay": 200,
+      "_originalOrder": 37,
+      "_template": true,
+      "_cmdId": "B6",
+      "_code": "B6",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "温度×10",
+          "type": "int16_be",
+          "default": 0,
+          "min": -4000,
+          "max": 8500,
+          "unit": "0.1℃"
+        },
+        {
+          "name": "覆盖",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "传感器",
+              "value": 0
+            },
+            {
+              "label": "手动",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "自动",
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "25℃",
+          "values": [
+            250,
+            1
+          ]
+        },
+        {
+          "label": "-10℃",
+          "values": [
+            -100,
+            1
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        0
+      ],
+      "_category": "调试",
+      "_response": "B6 status valid plan 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B7 02 00 00 00 B5 BB FF",
+      "name": "💾 温补保存",
+      "delay": 200,
+      "_originalOrder": 38,
+      "_template": true,
+      "_cmdId": "B7",
+      "_code": "B7",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "动作",
+          "type": "uint8",
+          "default": 2,
+          "options": [
+            {
+              "label": "clear",
+              "value": 0
+            },
+            {
+              "label": "stage",
+              "value": 1
+            },
+            {
+              "label": "commit",
+              "value": 2
+            },
+            {
+              "label": "erase",
+              "value": 3
+            },
+            {
+              "label": "clear_slot",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "name": "slot",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "_presets": [
+        {
+          "label": "commit",
+          "values": [
+            2,
+            0
+          ]
+        },
+        {
+          "label": "erase",
+          "values": [
+            3,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        2,
+        0
+      ],
+      "_category": "调试",
+      "_response": "B7 status 00 00 00",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B8 00 00 00 00 B8 BB FF",
+      "name": "📂 温补读取",
+      "delay": 200,
+      "_originalOrder": 39,
+      "_template": true,
+      "_cmdId": "B8",
+      "_code": "B8",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "模式",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "summary",
+              "value": 0
+            },
+            {
+              "label": "flash_slot",
+              "value": 2
+            },
+            {
+              "label": "latest",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "name": "slot",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "_presets": [
+        {
+          "label": "summary",
+          "values": [
+            0,
+            0
+          ]
+        },
+        {
+          "label": "latest",
+          "values": [
+            3,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        0,
+        0
+      ],
+      "_category": "调试",
+      "_response": "温补数据",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE B9 03 0A 00 00 B0 BB FF",
+      "name": "🔧 调塞子快照",
+      "delay": 200,
+      "_originalOrder": 40,
+      "_template": true,
+      "_cmdId": "B9",
+      "_code": "B9",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [
+        {
+          "name": "频点",
+          "type": "uint8",
+          "default": 3,
+          "options": [
+            {
+              "label": "0",
+              "value": 0
+            },
+            {
+              "label": "1",
+              "value": 1
+            },
+            {
+              "label": "2",
+              "value": 2
+            },
+            {
+              "label": "3",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "name": "filter_times",
+          "type": "uint8",
+          "default": 10,
+          "min": 1,
+          "max": 30
+        },
+        {
+          "name": "flags",
+          "type": "uint8",
+          "default": 0
+        },
+        {
+          "name": "功率",
+          "type": "uint8",
+          "default": 0,
+          "options": [
+            {
+              "label": "LL",
+              "value": 0
+            },
+            {
+              "label": "HH",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "_presets": [
+        {
+          "label": "默认",
+          "values": [
+            3,
+            10,
+            0,
+            0
+          ]
+        }
+      ],
+      "_paramValues": [
+        3,
+        10,
+        0,
+        0
+      ],
+      "_category": "调试",
+      "_response": "~26B变长",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE ED 00 00 00 00 ED BB FF",
+      "name": "🖥️ 系统状态",
+      "delay": 200,
+      "_originalOrder": 41,
+      "_template": true,
+      "_cmdId": "ED",
+      "_code": "ED",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "查询",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "系统",
+      "_response": "ED status flags",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    },
+    {
+      "hex": "AA EE F9 00 00 00 00 F9 BB FF",
+      "name": "🚫 VBR测试",
+      "delay": 200,
+      "_originalOrder": 42,
+      "_template": true,
+      "_cmdId": "F9",
+      "_code": "F9",
+      "_frameFormat": {
+        "header": "AA",
+        "direction": {
+          "send": "EE",
+          "recv": "FE"
+        },
+        "footer": "BB FF",
+        "checksum": "XOR",
+        "checksum_range": "from CMD byte"
+      },
+      "_sendParams": [],
+      "_presets": [
+        {
+          "label": "(禁用)",
+          "values": []
+        }
+      ],
+      "_paramValues": [],
+      "_category": "调试",
+      "_response": "当前禁用(0x05)",
+      "_frameType": "fixed",
+      "_mergeRule": ""
+    }
+  ]
+}

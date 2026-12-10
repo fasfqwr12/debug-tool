@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "default_old_baseline",
+      "name": "🛡️ 老基线守门",
+      "description": "64 65 66 67 68 (必须 100/100 的释放保护)"
+    },
+    {
+      "id": "default_air_guard",
+      "name": "🚨 air/cover 守门",
+      "description": "67 129 154 158 159 175 (空场/盖板必须 reject 100/100)"
+    },
+    {
+      "id": "default_weak_target",
+      "name": "🎯 弱目标",
+      "description": "150 152 153 161 162 173 (弱信号, cap 内可能不可分)"
+    },
+    {
+      "id": "default_full_set",
+      "name": "🌍 全集 (run 139)",
+      "description": "16 套全集 (老基线 + air + 弱目标), 对应 skill 中 run 139"
+    },
+    {
+      "id": "stress_air_3000",
+      "name": "🚨 air 千分1压力测试",
+      "description": "6 个 air session × 500 trial = 3000 air trial, 测 v8.57 FP 率"
+    },
+    {
+      "id": "default_front_stray",
+      "name": "🧱 前端结构杂光/低端相连",
+      "description": "210 211 212 214 (211黑布前挡风, 214黑靶前遮挡28m). 前端结构杂光必须被忽略, 后峰能接管或 reject"
+    }
+  ]
+}

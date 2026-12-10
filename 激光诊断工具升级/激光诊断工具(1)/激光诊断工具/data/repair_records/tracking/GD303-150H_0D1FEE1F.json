@@ -1,0 +1,418 @@
+{
+  "device_id": "0x0D1FEE1F",
+  "model": "GD303-150H",
+  "version": "65535",
+  "actions": [
+    {
+      "time": "2026-01-26 19:06:53",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-26T11:06:53.046Z"
+      },
+      "apd": 0,
+      "error_code": 415236112
+    },
+    {
+      "time": "2026-01-26 19:06:54",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:14",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-26T11:07:14.124Z"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:14",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:23",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:31",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:36",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:41",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:46",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:07:56",
+      "action": "wave",
+      "data": {
+        "inner_count": 200,
+        "outer_count": 200,
+        "dual_wave": true
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:08:06",
+      "action": "wave",
+      "data": {
+        "inner_count": 0,
+        "outer_count": 0,
+        "dual_wave": false
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-26 19:38:56",
+      "action": "device_disconnected",
+      "data": {
+        "port": "COM4",
+        "time": "2026-01-26T11:38:56.151Z",
+        "reason": "unplugged"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:27:11",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T01:27:11.801Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 09:27:13",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:28:06",
+      "action": "device_disconnected",
+      "data": {
+        "time": "2026-01-27T01:28:06.565Z"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:48:52",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T01:48:52.550Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 09:48:52",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:49:12",
+      "action": "device_disconnected",
+      "data": {
+        "time": "2026-01-27T01:49:12.326Z"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:52:42",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T01:52:42.229Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 09:52:42",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:53:03",
+      "action": "device_disconnected",
+      "data": {
+        "time": "2026-01-27T01:53:03.231Z"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:55:22",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T01:55:22.439Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 09:55:22",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:57:26",
+      "action": "device_disconnected",
+      "data": {
+        "time": "2026-01-27T01:57:26.038Z"
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 09:58:10",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T01:58:10.876Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 09:58:10",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 11:01:03",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 11:01:15",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 11:01:19",
+      "action": "cal_laser_off",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:45:38",
+      "action": "identify",
+      "data": {
+        "model": "GD303-150H",
+        "version": "65535",
+        "device_id": "0x0D1FEE1F",
+        "sw_version": "258",
+        "app_crc_full": "0xFFFFFFFF",
+        "time": "2026-01-27T06:45:38.008Z"
+      },
+      "apd": 0,
+      "error_code": 0
+    },
+    {
+      "time": "2026-01-27 14:45:38",
+      "action": "selftest",
+      "data": {
+        "passed": false,
+        "errorCode": 268435456,
+        "errors": [
+          "光速校准无效"
+        ]
+      },
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:03",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:05",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:05",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:05",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:05",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    },
+    {
+      "time": "2026-01-27 14:46:22",
+      "action": "cal_laser_on",
+      "data": {},
+      "apd": 0,
+      "error_code": 268435456
+    }
+  ],
+  "summary": {
+    "selftest_passed": false,
+    "error_code": 268435456,
+    "errors": [
+      "光速校准无效"
+    ]
+  },
+  "last_update": "2026-01-27 14:46:22"
+}

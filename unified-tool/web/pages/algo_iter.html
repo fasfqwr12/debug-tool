@@ -1,0 +1,311 @@
+<div class="ai-page">
+  <style>
+    .ai-page {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap: 10px;
+      padding: 10px;
+      color: var(--text-color, #e5edf5);
+      font-family: var(--font-ui, "Microsoft YaHei", "Segoe UI", sans-serif);
+      font-size: 13px;
+    }
+    .ai-page * { box-sizing: border-box; }
+
+    .ai-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      flex-wrap: wrap;
+    }
+    .ai-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f5b76d;
+      letter-spacing: .5px;
+    }
+    .ai-spacer { flex: 1 1 auto; }
+    .ai-btn {
+      padding: 5px 12px;
+      background: rgba(36, 60, 90, .9);
+      color: var(--text-color, #e5edf5);
+      border: 1px solid var(--border-color, rgba(90, 150, 180, 0.32));
+      border-radius: 4px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .ai-btn:hover { background: rgba(56, 90, 130, 1); border-color: rgba(255, 200, 120, .55); }
+    .ai-btn.primary { background: rgba(245, 183, 109, .14); border-color: rgba(245, 183, 109, .55); color: #ffe5c4; font-weight: 700; }
+    .ai-btn.primary:hover { background: rgba(245, 183, 109, .25); }
+    .ai-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .ai-status {
+      flex: 1 1 100%;
+      color: var(--text-muted, rgba(255,255,255,.65));
+      font-size: 12px;
+      min-height: 18px;
+    }
+    .ai-status.bad { color: #ff7d7d; }
+    .ai-status.good { color: #68e6a4; }
+
+    .ai-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .ai-card {
+      background: rgba(15, 25, 40, .92);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 8px;
+    }
+    .ai-card h3 {
+      margin: 0;
+      font-size: 13px;
+      color: #cfe8ff;
+      font-weight: 700;
+    }
+
+    /* 测试集列表 */
+    .ai-ts-list { display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; }
+    .ai-ts {
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .ai-ts:hover { border-color: rgba(255, 200, 120, .55); }
+    .ai-ts.selected { background: rgba(245, 183, 109, .12); border-color: rgba(245, 183, 109, .55); }
+    .ai-ts .name { font-weight: 700; color: #ffe5c4; font-size: 13px; }
+    .ai-ts .desc { color: rgba(255,255,255,.6); font-size: 11px; margin-top: 2px; }
+    .ai-ts .meta { color: rgba(255,255,255,.45); font-size: 11px; margin-top: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .ai-ts .preset-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      background: rgba(80, 165, 255, .15);
+      color: #79b8ff;
+      border-radius: 8px;
+      font-size: 10px;
+      margin-left: 4px;
+    }
+
+    /* 回归列表 */
+    .ai-reg-list { display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; }
+    .ai-reg {
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 4px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .ai-reg:hover { border-color: rgba(120, 200, 255, .55); }
+    .ai-reg.selected { background: rgba(80, 165, 255, .12); border-color: rgba(120, 200, 255, .65); }
+    .ai-reg .ver {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #cfe8ff;
+    }
+    .ai-reg .info {
+      font-size: 11px;
+      color: rgba(255,255,255,.65);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ai-reg .rate { font-weight: 700; font-size: 13px; }
+    .ai-reg .rate.good { color: #68e6a4; }
+    .ai-reg .rate.warn { color: #ffd166; }
+    .ai-reg .rate.bad { color: #ff7d7d; }
+
+    /* 分诊面板 */
+    .ai-triage {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .ai-triage-classes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: auto;
+    }
+    .ai-class {
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ai-class:hover { background: rgba(255,255,255,.04); }
+    .ai-class.selected { background: rgba(255, 200, 120, .15); border-color: rgba(255, 200, 120, .65); }
+    .ai-class .label-text { font-size: 12px; }
+    .ai-class .count {
+      font-weight: 700;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .ai-class.tp .count { color: #68e6a4; }
+    .ai-class.fp-action .count { color: #ff7d7d; }
+    .ai-class.fn-action .count { color: #ffd166; }
+    .ai-class.acceptable .count { color: rgba(255,255,255,.45); }
+
+    .ai-samples {
+      overflow: auto;
+      min-height: 0;
+    }
+    .ai-samples-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .ai-samples-table th, .ai-samples-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .ai-samples-table th { color: rgba(255,255,255,.55); position: sticky; top: 0; background: rgba(15, 25, 40, .98); }
+    .ai-samples-table td.num { font-family: ui-monospace, Menlo, Consolas, monospace; text-align: right; }
+    .ai-samples-table tr:hover { background: rgba(255,255,255,.04); }
+
+    .ai-empty {
+      text-align: center;
+      padding: 32px;
+      color: rgba(255,255,255,.45);
+    }
+
+    /* AI payload 模态 */
+    .ai-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.62);
+      z-index: 200;
+      display: none;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
+    }
+    .ai-modal.open { display: flex; }
+    .ai-modal .box {
+      flex: 1 1 auto;
+      max-width: 1100px;
+      background: rgba(8, 16, 26, .98);
+      border: 1px solid rgba(245, 183, 109, .55);
+      border-radius: 6px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .ai-modal .box .head {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-modal .box pre {
+      margin: 0;
+      padding: 14px 18px;
+      overflow: auto;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: #e5edf5;
+    }
+    .ai-modal .box .foot {
+      padding: 8px 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+  </style>
+
+  <div class="ai-toolbar">
+    <span class="ai-title">🧪 算法迭代台</span>
+    <span id="ai-current-algo" class="ai-status" style="flex:0 1 auto;">加载中...</span>
+    <span class="ai-spacer"></span>
+    <button id="ai-run" class="ai-btn primary">▶ 跑当前选中的测试集</button>
+    <button id="ai-refresh" class="ai-btn">↻ 刷新</button>
+    <span id="ai-status" class="ai-status">就绪</span>
+  </div>
+
+  <div id="ai-progress" style="display:none;background:rgba(245,183,109,.06);border:1px solid rgba(245,183,109,.55);border-radius:4px;padding:8px 12px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+      <strong style="color:#ffe5c4;">⏳ 正在跑回归</strong>
+      <span id="ai-progress-info" style="font-size:12px;color:rgba(255,255,255,.65);"></span>
+      <span class="ai-spacer"></span>
+      <span id="ai-progress-elapsed" style="font-size:12px;color:rgba(255,255,255,.55);">--</span>
+    </div>
+    <div style="background:rgba(0,0,0,.45);height:6px;border-radius:3px;overflow:hidden;">
+      <div id="ai-progress-bar" style="height:100%;background:linear-gradient(90deg,#f5b76d,#ffd166);width:0%;transition:width .3s;"></div>
+    </div>
+    <pre id="ai-progress-log" style="margin:8px 0 0 0;max-height:140px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;color:rgba(255,255,255,.78);background:rgba(0,0,0,.30);padding:6px 8px;border-radius:4px;white-space:pre-wrap;"></pre>
+  </div>
+
+  <div class="ai-row" style="height: 220px;">
+    <div class="ai-card">
+      <h3>① 选测试集</h3>
+      <div id="ai-ts-list" class="ai-ts-list"></div>
+    </div>
+    <div class="ai-card">
+      <h3>② 回归历史 <small style="color:rgba(255,255,255,.4);font-weight:400;">点击查看分诊报告</small></h3>
+      <div id="ai-reg-list" class="ai-reg-list"></div>
+    </div>
+  </div>
+
+  <div class="ai-card">
+    <h3>③ 当前回归分诊 <span id="ai-cur-reg" style="color:rgba(255,255,255,.55);font-weight:400;font-size:11px;"></span></h3>
+    <div id="ai-summary-line" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;"></div>
+  </div>
+
+  <div class="ai-triage">
+    <div class="ai-card" style="overflow:hidden;">
+      <h3>分类</h3>
+      <div id="ai-classes" class="ai-triage-classes">
+        <div class="ai-empty">先选一个回归</div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="ai-payload" class="ai-btn primary" style="flex:1 1 auto;" disabled>📋 复制 AI 分析包</button>
+      </div>
+      <div id="ai-session-summary" style="margin-top:8px;overflow:auto;max-height:240px;font-size:11px;"></div>
+    </div>
+    <div class="ai-card" style="overflow:hidden;">
+      <h3>样本明细 <span id="ai-samples-title" style="color:rgba(255,255,255,.55);font-weight:400;font-size:11px;"></span></h3>
+      <div id="ai-samples" class="ai-samples">
+        <div class="ai-empty">点左侧分类查看样本</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ai-modal" class="ai-modal">
+    <div class="box">
+      <div class="head">
+        <strong style="color:#ffe5c4;">📋 AI 分析包 (markdown)</strong>
+        <span style="flex:1;color:rgba(255,255,255,.6);font-size:12px;" id="ai-modal-info"></span>
+      </div>
+      <pre id="ai-modal-content">加载中...</pre>
+      <div class="foot">
+        <button id="ai-modal-copy" class="ai-btn primary">📋 复制到剪贴板</button>
+        <button id="ai-modal-close" class="ai-btn">关闭 (Esc)</button>
+      </div>
+    </div>
+  </div>
+</div>

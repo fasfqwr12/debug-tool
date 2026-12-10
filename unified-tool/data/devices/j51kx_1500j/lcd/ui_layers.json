@@ -1,0 +1,415 @@
+{
+ "version": "1",
+ "basis": "对齐参考固件 ui_page.h:201-232（ops 九回调 / ent 六字段）+ ui_pages_table.c；层级归属按用户 2026-12-09 定案：L0 共用层 / L1 系统状态 / L2 前台（设置⇄模式互斥）/ L3 模式",
+ "dispatch": {
+  "model": "直接按事件组调用，不排队（防丢事件）",
+  "order": [
+   "① L0 参数源更新（充电/电量/坡度，只改值不画）",
+   "② 唯一倒计时推进（ui_timer_kick 由任何按键重置）",
+   "③ switch(fg) 按 prio 升序 → 开机时 switch(workSub)",
+   "④ paint_base()",
+   "⑤ overlay_common()（只叠充电闪电 + 电量档）",
+   "⑥ flush()"
+  ],
+  "caseOrderIsPriority": true,
+  "evtStruct": "ui_evt_t：mask 位图 + 各字段，各层只读自己注册的字段",
+  "note": "L2 的 ①设置/②模式 互斥由结构自带：同一时刻只有一个页面在跑，设置占前台时模式不在执行路径上，不需要每拍轮询判优先级"
+ },
+ "opsContract": {
+  "basis": "ui_page.h:201-220",
+  "fields": [
+   "enter",
+   "exit",
+   "key",
+   "event",
+   "tick",
+   "resume",
+   "param",
+   "evt",
+   "paint"
+  ],
+  "rule": "只有 paint 能写屏；key/event/evt/resume 只改状态"
+ },
+ "entContract": {
+  "basis": "ui_page.h:222-232",
+  "fields": [
+   "id",
+   "ops",
+   "level",
+   "persist",
+   "ev",
+   "store_id"
+  ],
+  "levelMeaning": "1=设置页（page_goto 进它前记前拍，page_back 按此退回），0=普通页"
+ },
+ "common": {
+  "desc": "L0 共用层：只改参数、不画主内容、不抢前台；坡度只存值，画不画由页面绑定决定",
+  "params": [
+   {
+    "name": "P_CHARGING",
+    "type": "bool",
+    "src": "充电检测实时读（宿主待确认）",
+    "effect": "ui_overlay_common 每拍叠闪电 ico_bolt",
+    "basis": "p2_charge"
+   },
+   {
+    "name": "P_SLOPE",
+    "type": "bool",
+    "src": "坡度拨码开关（宿主待确认）",
+    "effect": "只存值；Mode1 绑坡度组件就显示，Mode2 不绑就不显示（P6 坡度禁用）",
+    "basis": "controls.switch + 用户裁决「坡度是公共的但是在 mode2 是禁用 ui 显示的」"
+   },
+   {
+    "name": "P_BATTERY",
+    "type": "uint8 0~3",
+    "src": "宿主 ADC_Detection.c 的 Bat_voltage()，0..4 → 4 档",
+    "effect": "ui_overlay_common 每拍叠 sel_battery 档位",
+    "basis": "P1#8 / 参考固件 P_BATTERY"
+   }
+  ],
+  "timers": [
+   {
+    "name": "TMO_SINGLE",
+    "desc": "全工程唯一倒计时槽（ui_core.c 的 s_tmo_left）；不是每页一个计时器",
+    "declaredBy": "ui_core.c::page_idle_ms() 按页面类型给时长",
+    "resetOn": [
+     "任何按键（在层级分发之前调 ui_timer_kick）",
+     "进页/回页（ui_timer_start）"
+    ],
+    "settle": "ui_core.c::ui_timeout_settle() 按页面类型收口",
+    "profiles": [
+     {
+      "page": "工作页（开机屏/就绪/Mode1/Mode2）",
+      "ms": 8000,
+      "action": "自动关机 → POWER_OFF_J51",
+      "basis": "P2 autoOff"
+     },
+     {
+      "page": "PAGE_SETTING",
+      "ms": 5000,
+      "action": "page_back() 回工作页",
+      "basis": "P3 autoReturn"
+     },
+     {
+      "page": "关机页 / 校准页",
+      "ms": 0,
+      "action": "不参与",
+      "basis": "校准是维修流程，不能被 8 秒踢出"
+     }
+    ],
+    "basis": "用户 2026-12-09 裁决「都用一个定时器 每个需要的时候重置不就行了 没必要每个都单独」",
+    "removed": [
+     "ui_page_power.c::PWR_AUTO_OFF_MS",
+     "ui_page_setting.c::SET_TIMEOUT_MS"
+    ]
+   }
+  ]
+ },
+ "layers": [
+  {
+   "fg": "FG_CAL",
+   "prio": 0,
+   "label": "校准（后台）",
+   "defined": true,
+   "alias": "用户确认：后台 = 校准，同一件事，按参考固件实现",
+   "decidedBy": "user",
+   "decidedAt": "2026-12-09",
+   "entry": {
+    "how": "按住 SHOT 不放，2 秒窗口内连按 MODE 短按 3 次",
+    "event": "UI_EV_CAL_ENTER",
+    "basis": "参考固件 ui_combo.c:38-49（COMBO_MODE_N=3, COMBO_WIN_MS=UI_KEY_LONG2S_MS）",
+    "note": "按住 SHOT 期间抑制单键动作，组合键不触发测距"
+   },
+   "exitAll": {
+    "how": "SHOT + MODE 同时按住 600ms",
+    "event": "UI_EV_COMBO_EXIT",
+    "basis": "参考固件 ui_combo.c:58-71（COMBO_BOTH_MS=600）"
+   },
+   "why": "功能结构对齐参考固件 cal_svc.h 6 项（C0调光/C1对准/C2标距/C3标角/C4版本/C5走人）；职责按本产品原理：C0 调光轴(LD亮+调电压)、C1 标定 LD/APD 电压。k3 为 FF 方案 8 项不采用",
+   "own": [
+    "UI_EV_MODE_SHORT",
+    "UI_EV_MODE_LONG",
+    "UI_EV_SHOT_SHORT",
+    "UI_EV_SHOT_LONG",
+    "UI_EV_SHOT_LONG08",
+    "UI_EV_COMBO_EXIT"
+   ],
+   "co": [],
+   "children": [
+    {
+     "id": "cal_menu",
+     "label": "菜单",
+     "displays": "上排 C0..C4 当前项 / 下排用途缩写",
+     "note": "MODE 短按换项(C5回C0,300ms保护)、SHOT 短按进项、MODE 长按2s 退出整个校准"
+    },
+    {
+     "id": "cal_c0",
+     "label": "调光轴",
+     "displays": "上排档位/下排电压 mV",
+     "note": "LD 点亮；SHOT +1 档 / MODE -1 档，长按连调（用户裁决：为了调光轴需要 LD 能亮能调电压）"
+    },
+    {
+     "id": "cal_c1",
+     "label": "标定 LD/APD 电压（硬件系统参数）",
+     "displays": "上排 APD_Vbr / 下排 LD_Vbr",
+     "note": "进项自动跑一轮标定，出 PASS/Err"
+    },
+    {
+     "id": "cal_c2",
+     "label": "距离标定",
+     "displays": "下排标定距离",
+     "note": "SHOT 执行"
+    },
+    {
+     "id": "cal_c3",
+     "label": "角度标定",
+     "displays": "角度图标+带符号角度值",
+     "note": "MODE 切子档（静态/角度），SHOT 执行"
+    },
+    {
+     "id": "cal_c4",
+     "label": "查询版本",
+     "displays": "上排 UEr / 下排版本 hex",
+     "note": ""
+    },
+    {
+     "id": "cal_c5",
+     "label": "退出",
+     "displays": "oUt",
+     "note": "进项即退出整个校准，回校准前工作页"
+    }
+   ],
+   "k3Basis": {
+    "sceneTable": "03_firmware/背光_MCU_研发_YUAN_F_9501-000-02130/Template/Keil_project/modules/GUI/GUI_List.h:28-36",
+    "stateStruct": "Interface_Display.h:71-94 GUI_CAL_STATE",
+    "render": "RPDLCP1062.c:815-1010 八个 *_Interf()",
+    "reset": "Interface_Display.c:55-62 RESET_GUI_CAL()",
+    "modbus": "modbus_data_iot.c:343-462 寄存器 0x2020..0x202B",
+    "note": "k3 是参数态驱动（GUI_Cal_state 一组字段 + Modbus 可读写），不是页面跳转表"
+   },
+   "calState": {
+    "state.cal_up_state": {
+     "bits": 2,
+     "desc": "上数码管显示开关"
+    },
+    "state.cal_down_state": {
+     "bits": 2,
+     "desc": "下数码管显示开关"
+    },
+    "state.cal_dist_unit": {
+     "bits": 1,
+     "desc": "距离单位显示开关"
+    },
+    "state.cal_OK": {
+     "bits": 1,
+     "desc": "校准通过",
+     "modbus": "0x201E"
+    },
+    "state.cal_NG": {
+     "bits": 1,
+     "desc": "校准失败",
+     "modbus": "0x201F"
+    },
+    "CAL_ID": {
+     "type": "u8",
+     "desc": "校准项号",
+     "modbus": "0x2020"
+    },
+    "Vbr_ID": {
+     "type": "u8",
+     "desc": "电压项号",
+     "modbus": "0x2021"
+    },
+    "Dist_ID": {
+     "type": "u8",
+     "desc": "距离项号",
+     "modbus": "0x2022"
+    },
+    "Angle_ID": {
+     "type": "u8",
+     "desc": "角度项号",
+     "modbus": "0x2023"
+    },
+    "Unit_ID": {
+     "type": "u8",
+     "desc": "单位项号",
+     "modbus": "0x2024"
+    },
+    "Angle": {
+     "type": "i16",
+     "desc": "角度值",
+     "modbus": "0x2025"
+    },
+    "Dist": {
+     "type": "u16",
+     "desc": "距离值",
+     "modbus": "0x2026"
+    },
+    "Sys_Ver": {
+     "type": "u16",
+     "desc": "系统版本",
+     "modbus": "0x2027"
+    },
+    "OPT_PWM": {
+     "type": "u16",
+     "desc": "同轴光功率 PWM",
+     "modbus": "0x2028"
+    },
+    "LD_Vbr": {
+     "type": "u16",
+     "desc": "LD 电压",
+     "modbus": "0x2029"
+    },
+    "APD_Vbr": {
+     "type": "u16",
+     "desc": "APD 电压",
+     "modbus": "0x202A"
+    },
+    "LD_APD_Vbr": {
+     "type": "u16",
+     "desc": "LD/APD 共用值",
+     "modbus": "0x202B"
+    }
+   },
+   "keys": {
+    "菜单MODE_SHORT": "下一项(C5回C0,300ms保护)",
+    "菜单SHOT_SHORT": "进项(C5=退出)",
+    "菜单MODE_LONG": "退出整个校准",
+    "C0": "SHOT+档/MODE-档/长按连调",
+    "C2": "SHOT执行",
+    "C3": "MODE切子档/SHOT执行"
+   }
+  },
+  {
+   "fg": "FG_BOOT",
+   "prio": 1,
+   "label": "开机（L1 系统状态之二）",
+   "defined": true,
+   "why": "P2「开机后按 Measure 进待测距」；开机后由 L2 前台决定画设置还是画模式",
+   "decidedBy": "user",
+   "decidedAt": "2026-12-09",
+   "own": [
+    "MODE_SHORT",
+    "MODE_LONG",
+    "SHOT_SHORT",
+    "SHOT_LONG08",
+    "SHOT_UP",
+    "TIMEOUT"
+   ],
+   "co": [],
+   "workSub": {
+    "desc": "L2 前台（二选一，互斥，设置优先）；对齐固件 ui_work_sub_t",
+    "note": "互斥由结构自带：同一时刻只有一个页面在跑。设置占前台时模式不在执行路径上，不需要每拍轮询判优先级。退出设置由 page_back 先 ui_l2_sync_from_page 释放前台，再 resume() 按新参数重画。",
+    "syncFromPage": "ui/core/ui_layers.c::ui_l2_sync_from_page()",
+    "states": [
+     {
+      "id": "WORK_SUB_SET",
+      "label": "① 设置（优先）· 单位 Y/M · 亮度 0-3",
+      "page": "PAGE_SETTING",
+      "l2Step": 1
+     },
+     {
+      "id": "WORK_SUB_MODE",
+      "label": "② 模式（其次）→ L3 Mode1/Mode2",
+      "page": "CLIENT_MODE1 / CLIENT_MODE2",
+      "l2Step": 2
+     }
+    ],
+    "removed": [
+     "WORK_SUB_BOOT",
+     "WORK_SUB_READY",
+     "WORK_SUB_MODE1",
+     "WORK_SUB_MODE2",
+     "WORK_SUB_EXEC（执行流：就绪→测量中→结果，属页面内部阶段，不是层级）"
+    ],
+    "why": "MODE_SHORT 在设置里=换项（P3 switchPage），在模式里=切 Mode1↔Mode2（controls.mode）"
+   },
+   "l3": {
+    "desc": "L3 模式（属 L2 模式分支内部）",
+    "states": [
+     {
+      "id": "L3_MODE1",
+      "label": "Mode1（坡度 ON）",
+      "page": "CLIENT_MODE1"
+     },
+     {
+      "id": "L3_MODE2",
+      "label": "Mode2（坡度禁用）",
+      "page": "CLIENT_MODE2"
+     }
+    ]
+   },
+   "children": [
+    {
+     "id": "L2_SET",
+     "label": "设置",
+     "page": "p3_setting"
+    },
+    {
+     "id": "L3_MODE1",
+     "label": "Mode1",
+     "page": "p5_mode1"
+    },
+    {
+     "id": "L3_MODE2",
+     "label": "Mode2",
+     "page": "p6_mode2"
+    }
+   ],
+   "level": 0,
+   "persist": 0,
+   "store_id": 0
+  },
+  {
+   "fg": "FG_OFF",
+   "prio": 2,
+   "label": "关机",
+   "defined": true,
+   "why": "P2 power_off：全屏无数字无图标；controls.shot「关机时按一下 → 开机」",
+   "own": [
+    "UI_EV_SHOT_SHORT"
+   ],
+   "co": [
+    "P_CHARGING"
+   ],
+   "level": 0,
+   "persist": 0,
+   "store_id": 0,
+   "note": "参考固件 UI_PG_POWER_OFF.ev 只注册 SHOT_SHORT/SHOT_LONG/CAL_ENTER；本产品无电源键，只留 SHOT_SHORT",
+   "chargingOverride": {
+    "rule": "关机屏 loads 为空（全灭），唯一例外：充电中只亮闪电 S12",
+    "impl": "关机页也挂 ico_bolt 绑定 P_CHARGING，未充电时自然不亮",
+    "verified": "关机未充电 0 段 / 关机+充电 1 段（仅 S12）/ 拔出 0 段",
+    "decidedBy": "user",
+    "decidedAt": "2026-12-08"
+   }
+  }
+ ],
+ "paintOrder": [
+  {
+   "step": 1,
+   "name": "paint_base",
+   "what": "按当前 fg 算底稿：Mode1/Mode2/设置/关机空白",
+   "rule": "各层只写自己那部分，互不知道对方"
+  },
+  {
+   "step": 2,
+   "name": "overlay_common",
+   "what": "叠加 P_CHARGING / P_SLOPE / P_BATTERY",
+   "rule": "只往上盖，不改底稿"
+  },
+  {
+   "step": 3,
+   "name": "flush",
+   "what": "一次性送屏",
+   "rule": "驱动自己比帧，脏了才刷"
+  }
+ ],
+ "planB": {
+  "decidedBy": "user",
+  "decidedAt": "2026-12-09",
+  "conclusion": "开机（工作态）成为一个前台层；设置是它下面的子层，不是与 Mode 并列的独立层",
+  "supersedes": "原四层设计（P0校准/P1设置/P2关机/P3正常Mode）",
+  "reason": "原四层把设置和Mode当并列两层，导致 FG_MODE 实际已包含开机屏但层级表未体现，层级与页面对不上"
+ }
+}

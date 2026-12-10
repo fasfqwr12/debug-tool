@@ -1,0 +1,21 @@
+{
+  "id": "default_old_baseline",
+  "name": "🛡️ 老基线守门",
+  "description": "64 65 66 67 68 (必须 100/100 的释放保护)",
+  "sessions": [
+    64,
+    65,
+    66,
+    67,
+    68
+  ],
+  "trials": 100,
+  "max_accum": 14,
+  "seed": 20260527,
+  "random_mode": "sample",
+  "filter_mode": 0,
+  "top_n": 5,
+  "freq_split": false,
+  "preset": true,
+  "created_at": "2026-05-27 20:06:09"
+}

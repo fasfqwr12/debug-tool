@@ -1,0 +1,21 @@
+{
+ "version": "1.0",
+ "actions": {
+  "MEASURE": {
+   "name": "短按 Measure",
+   "desc": "单次测距；关机态按一下 = 开机进入就绪屏"
+  },
+  "MEASURE_LONG": {
+   "name": "长按 Measure(>0.5s)",
+   "desc": "Pin Seek 扫旗（长按 0.5s）"
+  },
+  "MODE_SHORT": {
+   "name": "短按 Mode",
+   "desc": "切换模式/参数"
+  },
+  "MODE_LONG": {
+   "name": "长按 Mode(>2s)",
+   "desc": "进入/保存退出设置"
+  }
+ }
+}

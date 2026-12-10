@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OLED1312 固件仿真 · 实时屏</title>
+<style>
+  :root { --bg:#0b0f14; --fg:#d7e2ee; --dim:#7d8b9c; --ok:#2ecc71; --bad:#e74c3c; --card:#141b23; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.6 "Consolas","Microsoft YaHei",monospace; padding:16px; }
+  h1 { font-size:16px; margin:0 0 12px; font-weight:600; }
+  .wrap { display:flex; gap:20px; flex-wrap:wrap; }
+  .card { background:var(--card); border:1px solid #22303c; border-radius:10px; padding:12px; }
+  #screen { background:#000; border-radius:50%; border:1px solid #2a3a48; display:block; }
+  .row { display:flex; gap:8px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+  button { background:#1d2a36; color:var(--fg); border:1px solid #2f4356; border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; }
+  button:hover { background:#26384a; }
+  input { background:#0e1620; color:var(--fg); border:1px solid #2f4356; border-radius:6px; padding:4px 6px; width:78px; font:inherit; }
+  label { color:var(--dim); min-width:52px; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:12px; }
+  .kv b { color:var(--dim); font-weight:400; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--bad); margin-right:6px; }
+  .dot.on { background:var(--ok); }
+  #log { height:110px; overflow:auto; font-size:12px; color:var(--dim); white-space:normal; word-break:break-all; }
+</style>
+</head>
+<body>
+<h1>OLED1312 固件仿真 · 实时屏</h1>
+
+<div class="wrap">
+  <div class="card">
+    <canvas id="screen" width="288" height="288"></canvas>
+    <div class="row" style="justify-content:center;margin-top:8px;">
+      <span id="lit" style="color:var(--dim)">等待固件数据…</span>
+    </div>
+  </div>
+
+  <div class="card" style="min-width:320px;">
+    <div class="row"><span class="dot" id="dot"></span><span id="conn">未连接</span></div>
+    <div class="kv">
+      <b>页面</b><span id="page">-</span>
+      <b>阶段</b><span id="phase">-</span>
+      <b>测距中</b><span id="busy">-</span>
+      <b>收/发帧</b><span id="cnt">-</span>
+      <b>坏帧</b><span id="bad">-</span>
+  </div>
+  <div class="kv" style="margin-top:10px">
+    <b>物理按键</b><span id="keystate">-</span>
+  </div>
+  <div class="kv" style="margin-top:10px">
+    <b>组件槽</b><span id="slotcnt">-</span>
+  </div>
+  <div id="slots" style="max-height:200px;overflow:auto;font-size:12px;line-height:1.6"></div>
+  <div class="kv" style="display:none">
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <label>按键</label>
+      <button data-key="0">SHOT</button>
+      <button data-key="1">MODE</button>
+      <button data-key="2">DIP</button>
+      <button data-long="0">SHOT长按</button>
+      <button data-long="1">MODE长按</button>
+      <button data-long="2">DIP长按</button>
+      <button data-up="0">SHOT抬起</button>
+    </div>
+
+    <div class="row">
+      <label title="单位跟屏上一致（右上角米/码）">距离</label><input id="dist" value="150.0">
+      <label>俯仰°</label><input id="pitch" value="5.0">
+      <button id="sendMeas">单点注入</button>
+      <button id="sendMeasFail">注入失败</button>
+      <button id="reqSlots">全量槽</button>
+    </div>
+
+    <div class="row">
+      <b title="单位跟屏上一致">A点</b>
+      <label>距m</label><input id="d1" value="150.0">
+      <label>俯°</label><input id="p1" value="5.0">
+      <label>偏°</label><input id="y1" value="0.0">
+    </div>
+    <div class="row">
+      <b title="单位跟屏上一致">B点</b>
+      <label>距m</label><input id="d2" value="160.0">
+      <label>俯°</label><input id="p2" value="6.0">
+      <label>偏°</label><input id="y2" value="3.0">
+      <button id="sendTwo">两点一次出结果</button>
+    </div>
+
+    <div class="row">
+      <label>参数</label>
+      <button data-par="unit_yd" data-val="0">米</button>
+      <button data-par="unit_yd" data-val="1">码</button>
+      <button data-par="brightness" data-val="0">亮1</button>
+      <button data-par="brightness" data-val="1">亮2</button>
+      <button data-par="brightness" data-val="2">亮3</button>
+    </div>
+
+    <div class="row">
+      <label>自检</label>
+      <button id="allOn" title="384 段全亮，用来看实物屏有没有坏段">全显</button>
+      <button id="allOff">恢复</button>
+    </div>
+
+    <div class="row">
+      <label>组件</label>
+      <button id="elPrev">上一个</button>
+      <span id="elNow">-</span>
+      <button id="elNext">下一个</button>
+    </div>
+
+    <div class="row">
+      <label>逐段</label>
+      <button id="sgPrev">上一段</button>
+      <span id="sgNow">-</span>
+      <button id="sgNext">下一段</button>
+      <input id="sgJump" value="0" title="跳到指定段号">
+      <button id="sgGo">跳</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------- 桥地址：?bridge=http://127.0.0.1:8899 ---------- */
+  const qs = new URLSearchParams(location.search);
+  const BRIDGE = (qs.get('bridge') || 'http://127.0.0.1:18990').replace(/\/$/, '');   /* 18990 = tools/oled_sim_bridge.py */
+
+  const cv = document.getElementById('screen');
+  const ctx = cv.getContext('2d');
+  const SIZE = 288, SRC = 2400, K = SIZE / SRC;
+
+  let segRuns = [];
+  let lastSlots = '';
+  let unitYd = 0;   /* 屏上当前单位：1=码 0=米 */
+  let imgW = SRC;
+
+  /* 日志只留最近 8 条：以前是 2000 字符累积，一条 /api/xxx 一行，
+   * 连点几十下就把页面撑高，看着像"UI 越来越大" */
+  const LOG_MAX = 8;
+  let logLines = [];
+  function log(s) {
+    logLines.unshift('· ' + s);
+    if (logLines.length > LOG_MAX) logLines.length = LOG_MAX;
+    document.getElementById('log').innerHTML = logLines.join('<br>');
+  }
+
+  /* ---------- 段 → 像素（和 oled_sim.html 同一套 RLE 画法） ---------- */
+  async function loadGeom() {
+    const j = await (await fetch('/data/devices/oled1312/lcd/project.json?t=' + Date.now())).json();
+    imgW = j.imageWidth || SRC;
+    (j.elements || []).forEach(el => {
+      (el.segments || []).forEach(s => {
+        if (s && s.seg !== undefined) segRuns[s.seg] = (s.pixelMask && s.pixelMask.runs) || [];
+      });
+    });
+    log('段几何已加载：' + segRuns.filter(Boolean).length + ' 段');
+  }
+
+  function paint(hex) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    if (!hex) return;
+
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+
+    ctx.fillStyle = '#00ff88';
+    let litSeg = 0;
+    for (let seg = 0; seg < 384; seg++) {
+      if (!(bytes[seg >> 3] & (1 << (seg & 7)))) continue;
+      const runs = segRuns[seg];
+      if (!runs || !runs.length) continue;
+      litSeg++;
+      for (let i = 0; i + 1 < runs.length; i += 2) {
+        const start = runs[i], len = runs[i + 1];
+        const y0 = Math.floor(start / imgW);
+        const x = start % imgW;
+        const lines = Math.ceil((x + len) / imgW);
+        for (let ly = 0; ly < lines; ly++) {
+          const from = ly === 0 ? x : 0;
+          const to = Math.min(imgW, (ly === 0 ? x + len : len - (imgW - x) - (ly - 1) * imgW));
+          const w = Math.max(0, to - from);
+          if (w > 0) ctx.fillRect(from * K, (y0 + ly) * K, Math.max(1, w * K), Math.max(1, K));
+        }
+      }
+    }
+    document.getElementById('lit').textContent = `点亮 ${litSeg} 段`;
+  }
+
+  /* ---------- 轮询桥 ---------- */
+  let lastFb = '';
+  async function poll() {
+    try {
+      const r = await fetch(BRIDGE + '/api/state', { cache: 'no-store' });
+      const s = await r.json();
+      document.getElementById('dot').className = 'dot' + (s.online ? ' on' : '');
+      document.getElementById('conn').textContent = s.online ? '串口已连接' : '串口未连接（仅网页）';
+      document.getElementById('page').textContent = s.page || '-';
+      document.getElementById('phase').textContent = s.phase;
+      document.getElementById('busy').textContent = s.busy ? '是' : '否';
+      document.getElementById('cnt').textContent = s.rx + ' / ' + s.tx;
+      document.getElementById('bad').textContent = s.bad;
+      /* 物理按键：status=0 表示按着，hold 是按住 10ms 计数 */
+      const K = s.keys || {};
+      const kk = n => K[n] ? (K[n].status === 0 ? '按下' : '松开') + '(' + K[n].hold + ')' : '-';
+      document.getElementById('keystate').textContent =
+        'SHOT ' + kk('shot') + '  MODE ' + kk('mode') + '  DIP ' + kk('dial');
+      if (s.fb && s.fb !== lastFb) { lastFb = s.fb; paint(s.fb); }
+      /* 只有内容变了才重建 DOM：每 60ms 重建一次会把滚动位置打回顶部，
+       * 看着就是"列表在跳" */
+      if (s.params) unitYd = s.params.unit_yd | 0;
+      const sj = JSON.stringify(s.slots || {});
+      if (sj !== lastSlots) { lastSlots = sj; renderSlots(s.slots || {}); }
+    } catch (e) {
+      document.getElementById('dot').className = 'dot';
+      document.getElementById('conn').textContent = '桥未启动：python tools/oled_sim_bridge.py --port COM23';
+    }
+  }
+
+  /* ---------- 组件槽：固件回的 state/sel/text ---------- */
+  function renderSlots(slots) {
+    const names = Object.keys(slots).sort();
+    document.getElementById('slotcnt').textContent = names.length + ' 个';
+    const box = document.getElementById('slots');
+    if (!names.length) { box.textContent = '（还没收到 0x85 槽帧，点「全量槽」）'; return; }
+    box.innerHTML = names.map(n => {
+      const s = slots[n] || {};
+      const st = ['灭', '亮', '闪'][s.state | 0] || '?';
+      const txt = s.text ? ' “' + s.text + '”' : '';
+      return `<div><code>${n}</code> · ${st} · 档${s.sel | 0}${txt}</div>`;
+    }).join('');
+  }
+
+  /* ---------- 命令 ---------- */
+  async function post(path, params) {
+    const u = new URL(BRIDGE + path);
+    Object.keys(params || {}).forEach(k => u.searchParams.set(k, params[k]));
+    try {
+      const r = await fetch(u, { method: 'POST' });
+      const j = await r.json();
+      if (!j.ok) log(path + ' → 失败');
+    } catch (e) { log(path + ' → 桥无响应'); }
+  }
+
+  const aon = document.getElementById('allOn');
+  if (aon) aon.onclick = () => post('/api/pattern', { on: 1 });
+  const aoff = document.getElementById('allOff');
+  if (aoff) aoff.onclick = () => post('/api/pattern', { on: 0 });
+
+  let elIdx = 0;
+  function showEl() {
+    document.getElementById('elNow').textContent = '#' + elIdx;
+    post('/api/pattern', { elem: elIdx });
+  }
+  const ep = document.getElementById('elPrev');
+  if (ep) ep.onclick = () => { elIdx = Math.max(0, elIdx - 1); showEl(); };
+  const en = document.getElementById('elNext');
+  if (en) en.onclick = () => { elIdx = elIdx + 1; showEl(); };
+
+  let sgIdx = 52;
+  function showSg() {
+    document.getElementById('sgNow').textContent = 'SEG ' + sgIdx;
+    post('/api/pattern', { seg: sgIdx });
+  }
+  const sp = document.getElementById('sgPrev');
+  if (sp) sp.onclick = () => { sgIdx = Math.max(0, sgIdx - 1); showSg(); };
+  const sn = document.getElementById('sgNext');
+  if (sn) sn.onclick = () => { sgIdx = Math.min(383, sgIdx + 1); showSg(); };
+  const sgo = document.getElementById('sgGo');
+  if (sgo) sgo.onclick = () => { sgIdx = Math.max(0, Math.min(383, parseInt(document.getElementById('sgJump').value || '0', 10))); showSg(); };
+
+  const rs = document.getElementById('reqSlots');
+  if (rs) rs.onclick = () => post('/api/slots', {});
+
+  document.querySelectorAll('button[data-key]').forEach(b => {
+    b.onclick = () => post('/api/key', { k: b.dataset.key, e: 0 });
+  });
+  document.querySelectorAll('button[data-long]').forEach(b => {
+    b.onclick = () => post('/api/key', { k: b.dataset.long, e: 1 });
+  });
+  document.querySelectorAll('button[data-up]').forEach(b => {
+    b.onclick = () => post('/api/key', { k: b.dataset.up, e: 2 });
+  });
+  const num = id => document.getElementById(id).value;
+
+  /* 单点：只给距离 + 俯仰，坡度/高差由固件算法算 */
+  document.getElementById('sendMeasFail').onclick = () =>
+    post('/api/meas', { dist: num('dist'), ok: 0 });
+
+  /* 输入框跟屏上一个单位：屏上是码就按码填，这里先 ÷1.0936 换成米再发。
+   * 以前固定按米发，屏上却按码显示，照着屏上的数回填就会一次比一次大 9.36%。 */
+  const toM = v => unitYd ? (v / 1.0936133) : v;
+  const unitName = () => unitYd ? '码' : '米';
+
+  document.getElementById('sendMeas').onclick = async () => {
+    await post('/api/angle', { pitch: num('pitch'), yaw: 0 });
+    await post('/api/meas', { dist: toM(num('dist')), ok: 1 });
+    await post('/api/key', { k: 0, e: 0 });      /* 灌完值按一下 SHOT，屏上才会出结果 */
+    log('单点：' + num('dist') + ' ' + unitName() + ' / ' + num('pitch') + '° → 已按下 SHOT');
+  };
+
+  /* 两点：A、B 六个数一次下去，等于连按两下 SHOT，直接出两点距/高差 */
+  document.getElementById('sendTwo').onclick = async () => {
+    await post('/api/two', { d1: toM(num('d1')), p1: num('p1'), y1: num('y1'),
+                             d2: toM(num('d2')), p2: num('p2'), y2: num('y2') });
+    log('两点：A ' + num('d1') + unitName() + '/' + num('p1') + '°  B ' + num('d2') + unitName() +
+        '/' + num('p2') + '° Δyaw ' + num('y2') + '°');
+  };
+
+  document.querySelectorAll('button[data-par]').forEach(b => {
+    b.onclick = () => post('/api/param', { name: b.dataset.par, val: b.dataset.val });
+  });
+
+  loadGeom().then(() => { poll(); setInterval(poll, 60); });
+})();
+</script>
+</body>
+</html>
