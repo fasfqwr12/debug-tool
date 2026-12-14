@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="olive">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdfdfa">
+  <title>J57AA Scope Connect</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./src/app.css?v=status-first-1">
+  <link rel="stylesheet" href="./src/ui-refinement.css?v=inline-20">
+  <link rel="stylesheet" href="./src/ui/mobile-screens.css?v=mobile-screen-05">
+</head>
+<body data-page="device">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M17 6H9a4 4 0 0 0 0 8h6a2 2 0 0 1 0 4H7M7 18h8a4 4 0 0 0 0-8H9a2 2 0 0 1 0-4h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <div class="brand-block"><h1>Scope Connect</h1><span class="brand-kicker">J57AA · 设备管理</span></div>
+      </div>
+
+      <div class="top-status" aria-live="polite">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="connection-label">未连接</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn primary" id="btn-connect" type="button">连接 BLE</button>
+        <button class="btn compact" id="btn-open-hud" type="button">打开 HUD</button>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <nav class="flow-rail" aria-label="配置流程">
+        <div class="rail-title">工作空间 <span>J57AA</span></div>
+        <div class="step-list" id="step-list"></div>
+        <div class="rail-footer"><span class="rail-footer-mark" aria-hidden="true">SC</span><div><strong>Scope Connect</strong><span>设备配置 · 浏览器直连</span></div></div>
+      </nav>
+
+      <section class="workspace" aria-label="配置工作区">
+        <div class="workspace-head">
+          <div>
+            <span class="section-kicker" id="section-kicker">DEVICE</span>
+            <h2 id="section-title">设备连接</h2>
+            <p class="section-description" id="section-description">连接你的设备，从这里开始。</p>
+          </div>
+          <div class="profile-strip">
+            <span class="profile-caption">当前配置</span>
+            <select id="profile-select" aria-label="当前弹药 Profile"></select>
+            <button class="btn compact" id="btn-new-profile" type="button">新建</button>
+            <button class="btn compact" id="btn-save-profile" type="button">保存</button>
+          </div>
+        </div>
+
+        <!-- ============ 设备 ============ -->
+        <div class="section-panel active" data-panel="device">
+          <div class="device-overview">
+            <span class="device-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="8" y="6" width="16" height="20" rx="4" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="10" width="8" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M14 22h4M4 12h4m-4 8h4m16-8h4m-4 8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="device-identity"><span class="eyebrow">设备型号</span><h3>J57AA-2000A</h3><p>E104-BT5005A · Web Bluetooth</p></div>
+            <p class="device-local-note">连接后读取设备信息<br><span>未连接时仅显示本地配置</span></p>
+          </div>
+
+          <div class="field-band connection-panel">
+            <div class="band-head">
+              <h3>蓝牙链路</h3>
+              <span class="source-pill live">主链路</span>
+            </div>
+            <div class="form-grid">
+              <label>
+                <span>连接方式</span>
+                <select data-bind="connection.mode">
+                  <option value="web-bluetooth">浏览器 BLE</option>
+                  <option value="local-bridge">上位机 Bridge</option>
+                </select>
+              </label>
+              <label>
+                <span>扫描模式</span>
+                <select data-bind="connection.scanMode">
+                  <option value="all">显示全部 BLE</option>
+                  <option value="name">只按设备名</option>
+                  <option value="service">按服务 UUID</option>
+                </select>
+              </label>
+              <label>
+                <span>设备名过滤</span>
+                <input data-bind="connection.namePrefix" type="text" spellcheck="false">
+              </label>
+            </div>
+            <details class="connection-advanced" id="connection-advanced">
+              <summary><span>高级连接设置</span><span class="details-hint">UUID / Bridge</span></summary>
+              <p class="field-help">默认参数适用于当前设备；仅在确认配置不同后修改。</p>
+              <div class="form-grid">
+              <label>
+                <span>Service UUID</span>
+                <input data-bind="connection.serviceUuid" type="text" spellcheck="false">
+              </label>
+              <label>
+                <span>Notify/RX UUID</span>
+                <input data-bind="connection.rxUuid" type="text" spellcheck="false">
+              </label>
+              <label>
+                <span>Write/TX UUID</span>
+                <input data-bind="connection.txUuid" type="text" spellcheck="false">
+              </label>
+              <label>
+                <span>Bridge 地址</span>
+                <input data-bind="connection.bridgeBase" type="text" spellcheck="false">
+              </label>
+              </div>
+            </details>
+            <div class="action-row">
+              <button class="btn primary" id="btn-connect-panel" type="button">连接</button>
+              <button class="btn" id="btn-disconnect" type="button">断开</button>
+              <button class="btn" id="btn-read-env" type="button">读环境</button>
+              <button class="btn" id="btn-listen-range" type="button">监听测距</button>
+            </div>
+          </div>
+
+          <div class="field-band">
+            <div class="band-head">
+              <h3>设备状态</h3>
+              <span class="source-pill" id="adapter-label">未选择</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><span>距离</span><strong id="metric-range">-- m</strong></div>
+              <div class="metric"><span>电量</span><strong id="metric-battery">--</strong></div>
+              <div class="metric"><span>环境</span><strong id="metric-env">手动</strong></div>
+              <div class="metric"><span>解算源</span><strong id="metric-solver">JS</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 弹药 ============ -->
+        <div class="section-panel" data-panel="profile">
+          <div class="field-band">
+            <div class="band-head">
+              <h3>弹药 Profile</h3>
+              <span class="source-pill manual">本地管理</span>
+            </div>
+            <div class="preset-row">
+              <select id="ammo-preset" aria-label="常用弹种预设">
+                <option value="">选择常用弹种</option>
+              </select>
+              <button class="btn compact" id="btn-delete-profile" type="button">删除</button>
+              <button class="btn compact" id="btn-export-profile" type="button">导出</button>
+              <label class="btn compact file-btn">
+                导入
+                <input id="import-profile" type="file" accept="application/json">
+              </label>
+            </div>
+            <div class="profile-info" id="profile-info"></div>
+            <div class="form-grid">
+              <label><span>Profile 名称</span><input data-bind="profile.name" type="text"></label>
+              <label><span>弹药/弹头</span><input data-bind="profile.ammo" type="text"></label>
+              <label><span>弹道模型</span><select data-bind="profile.model"><option>G1</option><option>G2</option><option>GA</option><option>G5</option><option>G6</option><option>G7</option><option>G8</option><option>GL</option></select></label>
+              <label><span>BC</span><input data-bind="profile.bc" data-number type="number" step="0.001" min="0.05"></label>
+              <label><span>初速 m/s</span><input data-bind="profile.velocity_ms" data-number type="number" step="1" min="100"></label>
+              <label><span>弹头重量 g</span><input data-bind="profile.bullet_weight_g" data-number type="number" step="0.01" min="0.5"></label>
+              <label><span>镜高 mm</span><input data-bind="profile.baseline_mm" data-number type="number" step="1" min="0"></label>
+              <label><span>归零距离 m</span><input data-bind="profile.zero_range_m" data-number type="number" step="5" min="25"></label>
+              <label><span>SCI 最低能量 J</span><input data-bind="profile.min_energy_j" data-number type="number" step="50" min="0"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 环境 ============ -->
+        <div class="section-panel" data-panel="environment">
+          <div class="field-band">
+            <div class="band-head">
+              <h3>环境 / 传感器</h3>
+              <span class="source-pill live">BMP388 / SHT40</span>
+            </div>
+            <div class="form-grid env-grid">
+              <label><span>海拔 m</span><input data-bind="environment.altitude_m" data-number type="number" step="1"></label>
+              <label><span>温度 C</span><input data-bind="environment.temp_c" data-number type="number" step="0.5"></label>
+              <label><span>湿度 %</span><input data-bind="environment.humidity_pct" data-number type="number" step="1" min="0" max="100"></label>
+              <label><span>气压 Pa</span><input data-bind="environment.pressure_pa" data-number type="number" step="10"></label>
+            </div>
+            <div class="action-row">
+              <button class="btn primary" id="btn-read-env-panel" type="button">从瞄具读取</button>
+              <button class="btn" id="btn-reset-env" type="button">标准大气</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 目标 ============ -->
+        <div class="section-panel" data-panel="target">
+          <div class="field-band">
+            <div class="band-head">
+              <h3>目标 / Shotcall</h3>
+              <span class="source-pill manual">现场输入</span>
+            </div>
+            <div class="form-grid">
+              <label>
+                <span>目标类型</span>
+                <select data-bind="target.type">
+                  <option value="deer">鹿</option>
+                  <option value="sheep">羊</option>
+                  <option value="boar">野猪</option>
+                  <option value="steel">钢靶</option>
+                </select>
+              </label>
+              <label>
+                <span>姿态</span>
+                <select data-bind="target.pose">
+                  <option value="broadside">侧身</option>
+                  <option value="quartering">斜侧</option>
+                  <option value="frontal">正面</option>
+                </select>
+              </label>
+              <label><span>目标宽度 m</span><input data-bind="target.width_m" data-number type="number" step="0.05" min="0.1"></label>
+              <label><span>SCI 最低能量 J</span><input data-bind="profile.min_energy_j" data-number type="number" step="50" min="0"></label>
+              <label><span>测距 m</span><input data-bind="target.range_m" data-number type="number" step="1" min="5"></label>
+              <label><span>射角 deg</span><input data-bind="target.angle_deg" data-number type="number" step="1" min="-60" max="60"></label>
+              <label><span>横风 m/s</span><input data-bind="target.cross_wind_ms" data-number type="number" step="0.1"></label>
+              <label><span>纵风 m/s</span><input data-bind="target.head_wind_ms" data-number type="number" step="0.1"></label>
+              <label><span>倍率 x</span><input data-bind="hud.zoom_x" data-number type="number" step="1" min="4" max="20"></label>
+            </div>
+            <div class="range-stack">
+              <label><span>测距</span><input data-bind="target.range_m" data-number type="range" min="5" max="2000" step="5"></label>
+              <label><span>倍率</span><input data-bind="hud.zoom_x" data-number type="range" min="4" max="20" step="1"></label>
+              <label><span>横风</span><input data-bind="target.cross_wind_ms" data-number type="range" min="-20" max="20" step="0.5"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ HUD ============ -->
+        <div class="section-panel" data-panel="hud">
+          <div class="field-band">
+            <div class="band-head">
+              <h3>HUD 分区</h3>
+              <span class="source-pill manual">最多 10 区</span>
+            </div>
+            <div class="toggle-grid" id="hud-zone-toggles"></div>
+            <div class="form-grid small-grid">
+              <label><span>单位</span><select data-bind="hud.units"><option value="metric">公制</option><option value="imperial">英制</option></select></label>
+              <label><span>DIST/WIND 互换</span><select data-bind="hud.swapRangeWind"><option value="false">关闭</option><option value="true">开启</option></select></label>
+              <label><span>最小阵列距离 m</span><input data-bind="hud.reticle_min_range_m" data-number type="number" step="10"></label>
+              <label><span>最大阵列距离 m</span><input data-bind="hud.reticle_max_range_m" data-number type="number" step="10"></label>
+              <label><span>10x 每行 mil</span><input data-bind="hud.reticle_mil_per_row_at_10x" data-number type="number" step="0.01"></label>
+              <label><span>阵列行数</span><input data-bind="hud.reticle_rows" data-number type="number" step="1"></label>
+              <label><span>界面主题</span>
+                <select id="theme-select">
+                  <option value="olive">卡其·军绿</option>
+                  <option value="light">亮白·深蓝</option>
+                  <option value="graphite">亮白·石墨</option>
+                  <option value="teal">浅灰·青绿</option>
+                  <option value="warm">米白·猎橙</option>
+                  <option value="red">战术红（深色）</option>
+                  <option value="nv">夜视绿（深色）</option>
+                  <option value="cyan">科技青（深色）</option>
+                  <option value="amber">猎场琥珀（深色）</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 同步 ============ -->
+        <div class="section-panel" data-panel="sync">
+          <div class="field-band">
+            <div class="band-head">
+              <h3>弹道算法验证</h3>
+              <span class="source-pill live">py-ballisticcalc 2.2.10</span>
+            </div>
+            <div class="validation-grid">
+              <div>
+                <strong>1. 参考表</strong>
+                <span>用开源 3DoF 库生成 golden table：drop、wind、TOF、末速、能量。</span>
+              </div>
+              <div>
+                <strong>2. 固件回归</strong>
+                <span>同一输入喂给固件 C，允许误差按距离分档，超过阈值必须查模型/单位。</span>
+              </div>
+              <div>
+                <strong>3. 靶场校准</strong>
+                <span>实测初速、镜高、归零、100-800m 靶纸落点，反校 BC/初速。</span>
+              </div>
+              <div>
+                <strong>4. HUD 验收</strong>
+                <span>确认阵列行列、红点位置、NO SHOT X、TOO FAR/ZOOM OUT 和能量阈值一致。</span>
+              </div>
+            </div>
+            <div class="validation-note">
+              当前网页 JS 是交互预览解算，不作为最终认证。2000m 需选择 .375/.408/.50 等 ELR Profile，并使用 ELR 阵列参数；正式判定以 py-ballisticcalc 参考表、固件 C 输出和实测靶纸三方闭环为准。
+            </div>
+          </div>
+          <div class="field-band">
+            <div class="band-head">
+              <h3>同步 DOPE</h3>
+              <span class="source-pill pending">固件写入命令待定</span>
+            </div>
+            <div class="sync-summary" id="sync-summary"></div>
+            <div class="action-row">
+              <button class="btn primary" id="btn-sync-profile" type="button">同步到瞄具</button>
+              <button class="btn" id="btn-solve-device" type="button">设备解算</button>
+              <button class="btn" id="btn-solve-local" type="button">本地 C 校验</button>
+            </div>
+          </div>
+          <div class="field-band">
+            <div class="band-head">
+              <h3>日志</h3>
+              <button class="btn compact" id="btn-clear-log" type="button">清空</button>
+            </div>
+            <div class="log-box" id="log-box"></div>
+          </div>
+        </div>
+        <!-- ============ 升级 ============ -->
+        <div class="section-panel" data-panel="upgrade">
+          <div class="ota-intro"><span class="ota-intro-badge"><svg aria-hidden="true"><use href="#i-upgrade"/></svg>尚未真机验收</span><p>W515 主控与 N32 副板 APP 均可升级；副板经主控代理通道。</p></div>
+          <div class="ota-console">
+          <div class="ota-page-title"><strong>固件升级</strong><span>先检测双板，再选固件确认</span></div>
+          <div class="ota-targetbar">
+            <span class="ota-tb-label">升级对象</span>
+            <div class="ota-target-row">
+              <label class="ota-target selected" id="ota-target-w515">
+                <input type="radio" name="ota-target" value="w515" checked>
+                <strong>W515 主控</strong>
+                <span>App / Boot</span>
+              </label>
+              <label class="ota-target" id="ota-target-n32">
+                <input type="radio" name="ota-target" value="n32">
+                <strong>N32 测距板</strong>
+                <span>经主控代理</span>
+              </label>
+            </div>
+            <span class="ota-tb-hint" id="ota-target-hint">主控板 App/Boot</span>
+            <div class="ota-probe-row">
+              <button class="btn primary" id="ota-query-status" type="button"><svg aria-hidden="true"><use href="#i-sync"/></svg>检测双板状态</button>
+              <label class="ota-scope"><span>对象</span><select id="ota-probe-scope">
+                <option value="both" selected>双板</option>
+                <option value="main">仅主控</option>
+                <option value="slave">仅副板(信息)</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="ota-cards" aria-live="polite">
+            <section class="ota-upgrade-card" id="ota-device-card" data-target="w515">
+              <div class="ota-card-head">
+                <span class="ota-card-label">当前设备</span>
+                <strong id="ota-main-mode" class="ota-mode-badge ota-dev-only" data-dev="w515">未检测</strong>
+                <strong id="ota-slave-mode" class="ota-mode-badge ota-dev-only" data-dev="n32">未检测</strong>
+              </div>
+              <div class="ota-dev-fields" data-dev="w515">
+                <div class="ota-dev-hero">
+                  <div class="ota-card-model" id="ota-main-model">--</div>
+                  <div class="ota-card-vers" id="ota-main-vers" hidden></div>
+                  <p class="ota-card-id" id="ota-main-info">等待主控身份与地址信息</p>
+                </div>
+                <div class="ota-card-footer"><span>Boot<b id="ota-main-boot">--</b></span><span>APP 大小<b id="ota-main-size">--</b></span><span>APP CRC<b id="ota-main-crc">--</b></span></div>
+              </div>
+              <div class="ota-dev-fields" data-dev="n32">
+                <div class="ota-dev-hero">
+                  <div class="ota-card-model" id="ota-slave-model">--</div>
+                  <div class="ota-card-vers" id="ota-slave-vers" hidden></div>
+                  <p class="ota-card-id" id="ota-slave-info">等待副板自身应答</p>
+                </div>
+                <div class="ota-card-footer"><span>Boot<b id="ota-slave-boot">--</b></span><span>APP 大小<b id="ota-slave-size">--</b></span><span>APP CRC<b id="ota-slave-crc">--</b></span></div>
+              </div>
+            </section>
+            <div class="ota-card-arrow">→</div>
+            <section class="ota-upgrade-card ota-fw-card">
+              <div class="ota-card-head">
+                <span class="ota-card-label">目标固件</span>
+                <button class="ota-online-open" id="ota-online-open" type="button">在线固件库</button>
+              </div>
+              <div class="ota-file-row">
+                <label class="ota-file-btn ota-dropzone" id="ota-dropzone">
+                  <span class="ota-drop-icon">↑</span>
+                  <strong>点击选择或拖入固件</strong>
+                  <span>.bin / .hex · 本地文件</span>
+                  <input id="ota-firmware-file" type="file" accept=".bin,.hex">
+                </label>
+                <div class="ota-fw-hero" id="ota-fw-hero" hidden>
+                  <div class="ota-fw-name" id="ota-fw-name">--</div>
+                  <div class="ota-card-vers"><span class="ver-pill"><span class="k">目标版本</span><b id="ota-fw-version">--</b></span></div>
+                  <p class="ota-file-meta" id="ota-file-meta"></p>
+                  <label class="ota-reselect" for="ota-firmware-file">重新选择本地文件</label>
+                </div>
+              </div>
+              <div class="ota-card-footer"><span>目标<b id="ota-fw-target">--</b></span><span>大小<b id="ota-fw-size">--</b></span><span>CRC<b id="ota-fw-crc">--</b></span></div>
+              <dialog class="ota-online-dialog" id="ota-online-dialog" aria-labelledby="ota-online-title">
+                <div class="ota-dialog-head">
+                  <div><strong id="ota-online-title">在线固件库</strong><span>选择后自动回填目标固件</span></div>
+                  <button class="ota-dialog-close" id="ota-online-close" type="button" aria-label="关闭">×</button>
+                </div>
+                <div class="ota-dialog-tools"><span>官方清单 · SHA-256 核验</span><button class="btn compact" id="ota-online-refresh" type="button">刷新清单</button></div>
+                <div class="ota-online-list" id="ota-online-list"><span class="ota-online-empty">加载中…</span></div>
+              </dialog>
+            </section>
+          </div>
+          <div class="ota-version-compare" id="ota-version-compare" hidden></div>
+          <p class="ota-route-summary">代理通道 <strong id="ota-proxy-state">未检测</strong><span id="ota-state-time">尚无有效状态</span></p>
+          <details class="transfer-details" id="ota-transfer-details" open>
+            <summary>传输与校验参数<span>流式窗口核对</span></summary>
+            <div class="form-grid small-grid">
+              <label><span>传输档位</span><select id="ota-preset">
+                <option value="fast" selected>快 · 180B / 间隔4ms（默认）</option>
+                <option value="steady">稳 · 180B / 间隔25ms（断链保守）</option>
+                <option value="custom">自定义</option>
+              </select></label>
+              <label><span>写入校验</span><input type="text" value="窗口核对 + CRC + APP 回应确认" disabled></label>
+            </div>
+            <div class="form-grid small-grid" id="ota-tuning-custom" style="display:none">
+              <label><span>数据块(40-224B)</span><input type="number" id="ota-tuning-chunk" min="40" max="224" step="4" value="180"></label>
+              <label><span>窗口(1-64包)</span><input type="number" id="ota-tuning-window" min="1" max="64" step="1" value="16"></label>
+              <label><span>包间隔(0-200ms)</span><input type="number" id="ota-tuning-gap" min="0" max="200" step="1" value="25"></label>
+              <label><span>GATT分片(20-244B)</span><input type="number" id="ota-tuning-gatt" min="20" max="244" step="1" value="244"></label>
+              <label><span>RAW空闲(500-30000ms)</span><input type="number" id="ota-tuning-rawidle" min="500" max="30000" step="100" value="2000"></label>
+              <label><span>代理总时长(10-900s)</span><input type="number" id="ota-tuning-total" min="10000" max="900000" step="1000" value="300000"></label>
+              <label><span>代理空闲(1-300s)</span><input type="number" id="ota-tuning-proxyidle" min="1000" max="300000" step="100" value="5000"></label>
+            </div>
+          </details>
+          <label class="ota-check" id="ota-main-only-row" hidden><input type="checkbox" id="ota-main-only">副板状态未确认；我已查看原因，仅恢复 W515 主控 APP</label>
+          <p class="ota-notice">仅支持匹配的固件；请保持稳定供电、亮屏、页面前台。失败不自动重发擦写。</p>
+          </div>
+
+          <div class="field-band" id="ota-progress-band" style="display:none">
+            <div class="band-head">
+              <h3>升级进度</h3>
+              <span class="source-pill pending" id="ota-stage-label">待开始</span>
+            </div>
+            <div class="ota-stage-list" id="ota-stage-list"></div>
+            <div class="ota-progress-bar"><div class="ota-progress-fill" id="ota-progress-fill"></div></div>
+            <div class="ota-stats">
+              <div><span>进度</span><strong id="ota-stat-progress">0%</strong></div>
+              <div><span>速度</span><strong id="ota-stat-speed">-- B/s</strong></div>
+              <div><span>包</span><strong id="ota-stat-packets">--/--</strong></div>
+              <div><span>档位</span><strong id="ota-stat-mode">--</strong></div>
+              <div><span>耗时</span><strong id="ota-stat-elapsed">--</strong></div>
+            </div>
+          </div>
+
+          <section class="ota-dock" aria-label="升级确认区">
+            <div class="dock-heading"><span class="step-number" aria-hidden="true">03</span><div><h3>确认与执行</h3><p class="ota-notice" id="ota-gate-reason" role="status">第一步：检测主控与副板状态</p></div></div>
+            <div class="action-row">
+              <label class="btn" for="ota-firmware-file" style="cursor:pointer">📁 选择固件</label>
+              <button class="btn primary" id="ota-start" type="button" disabled>确认并升级主控</button>
+              <button class="btn" id="ota-abort" type="button" disabled>中止</button>
+            </div>
+          </section>
+          <p class="ota-feedback" id="ota-feedback" role="status" aria-live="polite" hidden></p>
+          <details class="field-band ota-log-panel" id="ota-log-details">
+            <summary>操作日志<span>检测、校验与升级记录</span></summary>
+            <div class="ota-log-tools"><button class="btn compact" id="ota-clear-log" type="button">清空</button></div>
+            <div class="log-box ota-log" id="ota-log-box"></div>
+          </details>
+        </div>
+      </section>
+
+      <aside class="preview-rail" aria-label="瞄具预览" data-expanded="false">
+        <div class="preview-heading"><div><span class="hero-eyebrow">VISUAL PREVIEW</span><h3>界面预览</h3></div><button class="btn compact" id="btn-preview-toggle" type="button" aria-expanded="false" aria-controls="preview-content">展开预览</button><span class="preview-desktop-label">非设备状态</span></div>
+        <div id="preview-content">
+        <p class="preview-disclaimer">本地配置效果示意，不代表设备实时状态。</p>
+        <div class="solve-strip" id="solve-strip">
+          <span id="shot-state">WAIT</span>
+          <strong id="shot-energy">-- J</strong>
+          <em id="shot-margin">--</em>
+        </div>
+
+        <div class="connect-hint" id="connect-hint">
+          <img src="./assets/empty-connect.svg?v=status-first-1" alt="">
+          <div>
+            <strong>瞄具未连接</strong>
+            <span>连接 BLE 后，此处实时显示测距与落点解算</span>
+          </div>
+          <button class="btn compact" id="btn-hint-connect" type="button">连接</button>
+        </div>
+
+        <div class="scope-preview">
+          <div class="scope-hud-top" id="preview-hud-top">
+            <div class="hud-cell primary"><span id="hud-primary-label">DIST</span><strong id="hud-primary-value">--</strong><em id="hud-primary-unit">M</em></div>
+            <div class="hud-cell"><span id="hud-secondary-label">WIND</span><strong id="hud-secondary-value">--</strong><em id="hud-secondary-unit">DOT</em></div>
+            <div class="hud-cell"><span>ANG</span><strong id="hud-angle">0</strong><em>DEG</em></div>
+          </div>
+
+          <div class="target-shape target-deer" id="preview-target">
+            <img id="target-img" src="./assets/targets/deer.svg?v=status-first-1" alt="">
+          </div>
+
+          <div class="reticle-cross horizontal"></div>
+          <div class="reticle-cross vertical"></div>
+          <div class="reticle-dots" id="reticle-dots"></div>
+          <div class="aim-dot" id="aim-dot"></div>
+          <div class="shot-x" id="shot-x">X</div>
+          <div class="hud-fault" id="hud-fault"></div>
+        </div>
+
+        <div class="preview-metrics">
+          <div><span>落点</span><strong id="metric-aim">--</strong></div>
+          <div><span>末速</span><strong id="metric-velocity">-- m/s</strong></div>
+          <div><span>风偏</span><strong id="metric-windage">-- mil</strong></div>
+          <div><span>阵列</span><strong id="metric-reticle">--</strong></div>
+        </div>
+        </div>
+      </aside>
+    </main>
+
+    <nav class="mobile-tabs" id="mobile-tabs" aria-label="移动端导航"></nav>
+  </div>
+
+  <!-- ============ SVG 符号库（currentColor / 主题变量驱动） ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="dglow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="1.4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <symbol id="sym-logo" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".92"/>
+        <path d="M24 4 A20 20 0 0 1 41.3 14" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" filter="url(#dglow)"/>
+        <circle cx="24" cy="24" r="14.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".32"/>
+        <path d="M24 2.8v3.4M24 41.8v3.4M2.8 24h3.4M41.8 24h3.4" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+        <path d="M9.9 9.9l1.8 1.8M36.3 36.3l1.8 1.8M38.1 9.9l-1.8 1.8M11.7 36.3l-1.8 1.8" stroke="currentColor" stroke-width=".9" opacity=".3"/>
+        <path d="M24 10.5v6.5M24 31v6.5M10.5 24h6.5M31 24h6.5" stroke="currentColor" stroke-width="1.3" opacity=".85"/>
+        <circle cx="24" cy="24" r="2.6" fill="var(--accent-hot)" filter="url(#dglow)"/>
+      </symbol>
+      <symbol id="i-device" viewBox="0 0 24 24">
+        <path d="m7 7 10 10-5 5V2l5 5L7 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-profile" viewBox="0 0 24 24">
+        <rect x="7" y="11" width="10" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M7 11c0-3 2-5.6 5-8 3 2.4 5 5 5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7 14.5h10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </symbol>
+      <symbol id="i-environment" viewBox="0 0 24 24">
+        <path d="M10 5a2 2 0 0 1 4 0v8.5a4.5 4.5 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M12 9.5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M17 7.5h2.5M17 11.5h2.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-hud" viewBox="0 0 24 24">
+        <path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-sync" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-upgrade" viewBox="0 0 24 24">
+        <rect x="7" y="13" width="10" height="8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 13V4M8.5 7.5 12 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 16.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script>
+    // ===== 主题切换（独立于 App 逻辑，记忆 + 移动端浏览器栏变色）=====
+    (function () {
+      var map = {
+        olive: "#fdfdfa", light: "#eef1f5", graphite: "#f4f5f7", teal: "#ecf2f1", warm: "#faf6f0",
+        red: "#07090d", nv: "#040906", cyan: "#05080f", amber: "#0b0805"
+      };
+      var root = document.documentElement;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      function apply(t) {
+        if (!map[t]) t = "olive";
+        root.dataset.theme = t;
+        if (meta) meta.content = map[t];
+        var sel = document.getElementById("theme-select");
+        if (sel) sel.value = t;
+        try { localStorage.setItem("app-theme", t); } catch (e) {}
+      }
+      var saved = "olive";
+      try { saved = localStorage.getItem("app-theme") || "olive"; } catch (e) {}
+      apply(saved);
+      document.addEventListener("change", function (ev) {
+        if (ev.target && ev.target.id === "theme-select") apply(ev.target.value);
+      });
+    })();
+  </script>
+  <script type="module" src="./src/app.js?v=ui6-10"></script>
+</body>
+</html>

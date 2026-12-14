@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+_old_trae_backup/
+config/auth.json
+config/github_token.json
+config/repos.json
+config/repo_state.json
+config/summary_cache.json
+config/operation_log.jsonl
